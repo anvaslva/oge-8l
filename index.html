@@ -61,6 +61,11 @@
       </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navFormulasBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 sm:px-3" title="Шпаргалка по формулам">
+          <i data-lucide="book-open" class="h-3.5 w-3.5 text-amber-600"></i>
+          <span class="hidden md:inline">Формулы</span>
+        </button>
+
         <button id="navLeaderboardBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:px-3" title="Рейтинг 8 «Л»">
           <i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-500"></i>
           <span class="hidden md:inline">Рейтинг</span>
@@ -223,6 +228,42 @@
         </div>
       </div>
 
+      <!-- Active Homework Card (shown when teacher assigned HW) -->
+      <div id="homeHomeworkCard" class="hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-5 shadow-md animate-in">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">
+              <i data-lucide="clipboard-list" class="h-3.5 w-3.5"></i>
+              <span>Домашнее задание от учителя</span>
+            </div>
+            <h3 id="hwCardTitle" class="text-lg font-extrabold text-slate-900">Домашка</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
+              <span id="hwCardDue"></span>
+              <span id="hwCardProgress" class="rounded-full bg-white px-2.5 py-0.5 font-extrabold text-amber-800 ring-1 ring-amber-200">0 / 0</span>
+            </div>
+          </div>
+          <button id="btnStartHomework" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-amber-600 active:scale-[0.98]">
+            <i data-lucide="play" class="h-4 w-4"></i>
+            <span id="btnStartHwLabel">Начать ДЗ</span>
+          </button>
+        </div>
+        <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-amber-200/70">
+          <div id="hwCardBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Achievements Strip -->
+      <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="medal" class="h-4 w-4 text-amber-500"></i>
+            <h2 class="text-sm font-extrabold text-slate-900 sm:text-base">Мои достижения</h2>
+          </div>
+          <span id="achCountBadge" class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-extrabold text-amber-700 ring-1 ring-amber-200">0 / 8</span>
+        </div>
+        <div id="achievementsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8"></div>
+      </div>
+
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-900 sm:text-xl">Выбери тему ОГЭ</h2>
@@ -268,10 +309,16 @@
             <span id="qOgeBadge" class="inline-flex items-center gap-1 rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">Задание №6</span>
             <span id="qTopicBadge" class="text-xs font-semibold text-slate-500">Дроби и вычисления</span>
           </div>
-          <button id="btnHint" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 transition hover:bg-amber-100">
+          <div class="flex items-center gap-1.5">
+            <button id="btnQuizFormulas" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">
+              <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+              Формулы
+            </button>
+            <button id="btnHint" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 transition hover:bg-amber-100">
             <i data-lucide="lightbulb" class="h-3.5 w-3.5"></i>
             Подсказка
-          </button>
+            </button>
+          </div>
         </div>
 
         <div id="qText" class="text-lg font-bold leading-relaxed text-slate-900 sm:text-xl"></div>
@@ -508,6 +555,9 @@
         <button data-ttab="access" class="teacher-tab flex-1 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm">
           Ученики и ПИН-коды
         </button>
+        <button data-ttab="homework" class="teacher-tab flex-1 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm">
+          Домашнее задание
+        </button>
         <button data-ttab="analytics" class="teacher-tab flex-1 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm">
           Прогресс по темам
         </button>
@@ -637,12 +687,13 @@
           </div>
 
           <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 class="text-base font-extrabold text-slate-900">Пароль учителя</h3>
-            <p class="mt-0.5 text-xs text-slate-500">По умолчанию: <b>2026</b></p>
-            <div class="mt-3 flex gap-2">
-              <input id="newTeacherPinInput" type="text" inputmode="numeric" maxlength="8" placeholder="Новый ПИН (мин. 4 цифры)"
-                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:bg-white" />
-              <button id="btnSaveTeacherPin" class="rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-700">Сохранить</button>
+            <h3 class="text-base font-extrabold text-slate-900">Аккаунт учителя (Firebase)</h3>
+            <p id="teacherEmailDisplay" class="mt-0.5 text-xs font-medium text-emerald-700">Вход подтверждён сервером Firebase</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="btnTeacherLogout" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">
+                <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+                Выйти из кабинета
+              </button>
             </div>
           </div>
         </div>
@@ -668,6 +719,56 @@
               <tbody id="teacherPinTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB: HOMEWORK BUILDER & TRACKER -->
+      <div id="tTabHomework" class="hidden space-y-6">
+        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Назначить домашнее задание</h3>
+              <p class="text-xs text-slate-500">Отметьте нужные задачи — блок ДЗ появится у всех учеников 8 «Л» на главном экране.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btnHwPickRandom" class="rounded-xl bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-200">5 случайных</button>
+              <button type="button" id="btnHwClear" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200">Очистить</button>
+            </div>
+          </div>
+
+          <div class="mb-4 grid gap-3 sm:grid-cols-3">
+            <div class="sm:col-span-2">
+              <label class="mb-1 block text-xs font-bold text-slate-600">Название ДЗ</label>
+              <input id="hwTitleInput" type="text" placeholder="Например: Подготовка к самостоятельной"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">Срок сдачи (необязательно)</label>
+              <input id="hwDueInput" type="date"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="mb-2 flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Выберите задачи:</span>
+            <span id="hwSelectedCount" class="text-indigo-600">Выбрано: 0</span>
+          </div>
+          <div id="hwTasksPicker" class="max-h-64 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-3"></div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+            <button type="button" id="btnRemoveHomework" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100">Снять текущее ДЗ</button>
+            <button type="button" id="btnPublishHomework" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-indigo-700">
+              <i data-lucide="send" class="h-4 w-4"></i>
+              Задать классу 8 «Л»
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-extrabold text-slate-900">Выполнение ДЗ по ученикам 8 «Л»</h3>
+          </div>
+          <div id="hwStatusList" class="divide-y divide-slate-100 p-2 sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0 lg:grid-cols-3"></div>
         </div>
       </div>
 
@@ -798,6 +899,43 @@
     </div>
   </div>
 
+  <!-- In-page Teacher Firebase Auth Modal -->
+  <div id="teacherAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl animate-in">
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Вход для учителя</h3>
+            <p class="text-xs text-slate-500">Защита через Firebase Auth</p>
+          </div>
+        </div>
+        <button id="btnCloseTeacherAuth" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="teacherAuthForm" class="space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">Email учителя</label>
+          <input id="teacherEmailInput" type="email" required autocomplete="username" placeholder="name@gmail.com"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-violet-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">Пароль</label>
+          <input id="teacherPassInput" type="password" required autocomplete="current-password" placeholder="Ваш пароль от Firebase"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-violet-500 focus:bg-white" />
+        </div>
+        <div id="teacherAuthError" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btnCancelTeacherAuth" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Отмена</button>
+          <button type="submit" id="btnSubmitTeacherAuth" class="rounded-xl bg-violet-600 px-5 py-2 text-sm font-bold text-white hover:bg-violet-700">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- In-page Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl animate-in">
@@ -809,6 +947,80 @@
       <div class="mt-5 flex justify-end gap-2.5">
         <button id="btnCancelReset" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Отмена</button>
         <button id="btnConfirmReset" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulas Cheat-Sheet Modal -->
+  <div id="formulasModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 to-indigo-50 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-900 shadow-sm">
+            <i data-lucide="book-open" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Шпаргалка · Формулы ОГЭ</h3>
+            <p class="text-xs text-slate-500">Всё самое нужное для 8 класса под рукой</p>
+          </div>
+        </div>
+        <button id="btnCloseFormulas" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4 overflow-y-auto p-5 text-sm">
+        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">Формулы сокращённого умножения (ФСУ)</div>
+          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
+            <div>(a + b)² = a² + 2ab + b²</div>
+            <div>(a − b)² = a² − 2ab + b²</div>
+            <div>a² − b² = (a − b)(a + b)</div>
+            <div>(a + b)³ = a³ + 3a²b + 3ab² + b³</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
+          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-violet-700">Квадратные уравнения</div>
+          <div class="space-y-1.5 font-semibold text-slate-800">
+            <div>ax² + bx + c = 0 &nbsp;→&nbsp; <b>D = b² − 4ac</b></div>
+            <div>x<sub>1,2</sub> = (−b ± √D) / (2a)</div>
+            <div>Теорема Виета (для x² + px + q = 0): <b>x₁ + x₂ = −p</b>, <b>x₁ · x₂ = q</b></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
+          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-sky-700">Степени и квадратные корни</div>
+          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
+            <div>a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></div>
+            <div>a<sup>m</sup> : a<sup>n</sup> = a<sup>m−n</sup></div>
+            <div>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></div>
+            <div>a<sup>−n</sup> = 1 / a<sup>n</sup></div>
+            <div>√(ab) = √a · √b</div>
+            <div>√(a / b) = √a / √b</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
+          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700">Геометрия: площади и теорема Пифагора</div>
+          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
+            <div>Пифагор: <b>c² = a² + b²</b></div>
+            <div>Треугольник: <b>S = ½ · a · h</b></div>
+            <div>Параллелограмм: <b>S = a · h</b></div>
+            <div>Ромб: <b>S = ½ · d₁ · d₂</b></div>
+            <div>Трапеция: <b>S = ((a + b) / 2) · h</b></div>
+            <div>Прямоугольный Δ: <b>h<sub>c</sub> = (a · b) / c</b></div>
+            <div>Сумма углов Δ: <b>180°</b></div>
+            <div>Вписанный угол = <b>½ центрального</b></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
+          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-700">Вероятность</div>
+          <div class="font-semibold text-slate-800">
+            Классическая формула: <b>P(A) = m / n</b> (благоприятные исходы ÷ все возможные).<br />
+            Противоположное событие: <b>P(не A) = 1 − P(A)</b>.
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1006,8 +1218,8 @@
         activeStudentId: null,
         soundOn: true,
         requirePin: true,
-        teacherPin: '2026',
         customTasks: [],
+        homework: null,
         students: {}
       };
     }
@@ -1095,6 +1307,7 @@
       fbDb.collection('meta').doc('classSettings').set({
         requirePin: !!db.requirePin,
         customTasks: Array.isArray(db.customTasks) ? db.customTasks : [],
+        homework: db.homework || null,
         updatedAt: Date.now()
       }, { merge: true }).catch(() => {});
     }
@@ -1149,6 +1362,7 @@
           const data = doc.data() || {};
           if (typeof data.requirePin === 'boolean') db.requirePin = data.requirePin;
           if (Array.isArray(data.customTasks)) db.customTasks = data.customTasks;
+          if (data.homework !== undefined) db.homework = data.homework;
           saveDB();
           renderHeader();
         }, () => {});
@@ -1467,20 +1681,6 @@
         } else {
           showPinError('Неверный ПИН-код. Попробуй ещё раз.');
         }
-      } else if (pinState.mode === 'teacher') {
-        if (entered === String(db.teacherPin || '2026')) {
-          closePinModal();
-          playTone('ok');
-          if (pinState.onSuccess) pinState.onSuccess();
-        } else {
-          pinState.value = '';
-          renderPinDots();
-          $('pinError').textContent = 'Неверный пароль учителя.';
-          $('pinError').classList.remove('hidden');
-          $('pinDots').classList.add('animate-shake');
-          setTimeout(() => $('pinDots').classList.remove('animate-shake'), 380);
-          playTone('err');
-        }
       }
     }
 
@@ -1705,6 +1905,53 @@
       }, 95);
     }
 
+    // =========================================================================
+    // ACHIEVEMENTS (АЧИВКИ)
+    // =========================================================================
+    const ACHIEVEMENTS = [
+      { id: 'first', icon: '🎯', title: 'Первый шаг', desc: 'Реши 1 задачу', check: (st) => st.solvedIds.length >= 1 },
+      { id: 'streak3', icon: '🔥', title: 'Горячая серия', desc: '3 верных подряд', check: (st) => st.bestStreak >= 3 },
+      { id: 'streak7', icon: '⚡', title: 'Без промаха', desc: '7 верных подряд', check: (st) => st.bestStreak >= 7 },
+      { id: 'solved15', icon: '🚀', title: 'Боевой настрой', desc: 'Освой 15 задач', check: (st) => st.solvedIds.length >= 15 },
+      { id: 'solved30', icon: '🏆', title: 'Половина пути', desc: 'Освой 30 задач', check: (st) => st.solvedIds.length >= 30 },
+      { id: 'geom5', icon: '📐', title: 'Мастер геометрии', desc: '5 задач геометрии', check: (st) => getAllTasks().filter((t) => t.topic === 'geom' && st.solvedIds.includes(t.id)).length >= 5 },
+      { id: 'part2', icon: '👑', title: 'Покоритель Ч.2', desc: 'Реши задачу №20–23', check: (st) => getAllTasks().filter((t) => t.topic === 'part2' && st.solvedIds.includes(t.id)).length >= 1 },
+      { id: 'xp500', icon: '💎', title: 'Легенда 8 «Л»', desc: 'Набери 500 XP', check: (st) => st.xp >= 500 }
+    ];
+
+    function renderAchievements(st) {
+      const unlocked = ACHIEVEMENTS.filter((a) => a.check(st));
+      $('achCountBadge').textContent = `${unlocked.length} / ${ACHIEVEMENTS.length}`;
+      $('achievementsGrid').innerHTML = ACHIEVEMENTS.map((a) => {
+        const ok = a.check(st);
+        return `
+          <div class="flex flex-col items-center rounded-2xl border p-2.5 text-center transition ${ok ? 'border-amber-200 bg-gradient-to-b from-amber-50 to-white shadow-sm' : 'border-slate-100 bg-slate-50 opacity-50 grayscale'}" title="${a.desc}">
+            <div class="text-2xl leading-none">${a.icon}</div>
+            <div class="mt-1.5 text-[10px] font-extrabold leading-tight text-slate-800">${a.title}</div>
+            <div class="mt-0.5 text-[9px] font-medium text-slate-500">${a.desc}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderHomeHomeworkCard(st) {
+      const card = $('homeHomeworkCard');
+      const hw = db.homework;
+      if (!hw || !Array.isArray(hw.taskIds) || hw.taskIds.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      const validIds = hw.taskIds.filter((id) => getAllTasks().some((t) => t.id === id));
+      if (validIds.length === 0) { card.classList.add('hidden'); return; }
+      const done = validIds.filter((id) => st.solvedIds.includes(id)).length;
+      const pct = Math.round((done / validIds.length) * 100);
+      $('hwCardTitle').textContent = hw.title || 'Домашнее задание';
+      $('hwCardDue').textContent = hw.dueDate ? `Сдать до: ${hw.dueDate}` : 'Без срока';
+      $('hwCardProgress').textContent = done === validIds.length ? `Сдано! ${done} / ${validIds.length}` : `${done} / ${validIds.length} готово`;
+      $('hwCardBar').style.width = `${pct}%`;
+      $('btnStartHwLabel').textContent = done === validIds.length ? 'Повторить ДЗ' : 'Начать ДЗ';
+      card.classList.remove('hidden');
+    }
+
     function renderHome() {
       stopTimer();
       if (!db.activeStudentId) { renderStudentPicker(''); return; }
@@ -1726,6 +1973,8 @@
       $('statAccuracy').textContent = stats.totalAnswered > 0 ? `${Math.round((stats.totalCorrect / stats.totalAnswered) * 100)}%` : '—';
       $('statStreak').textContent = `${stats.bestStreak}`;
 
+      renderHomeHomeworkCard(stats);
+      renderAchievements(stats);
       const mCount = stats.mistakeIds.length;
       $('mistakeCountBadge').textContent = `${mCount}`;
       $('btnStartMistakes').classList.toggle('hidden', mCount === 0);
@@ -1852,20 +2101,76 @@
     // =========================================================================
     // TEACHER PANEL
     // =========================================================================
+    function isTeacherSignedIn() {
+      return !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email && !fbAuth.currentUser.email.endsWith('@oge8l.class'));
+    }
+
     function openTeacherPanel() {
-      openPinModal({
-        mode: 'teacher',
-        title: 'Вход для учителя',
-        sub: 'Пароль по умолчанию: 2026',
-        avatarHtml: '<i data-lucide="shield-check" class="h-7 w-7"></i>',
-        maxLen: String(db.teacherPin || '2026').length,
-        onSuccess: () => renderTeacherPanel()
+      if (isTeacherSignedIn()) {
+        renderTeacherPanel();
+        return;
+      }
+      $('teacherAuthError').classList.add('hidden');
+      $('teacherPassInput').value = '';
+      $('teacherAuthModal').classList.remove('hidden');
+      $('teacherAuthModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => $('teacherEmailInput').focus(), 60);
+    }
+
+    function closeTeacherAuthModal() {
+      $('teacherAuthModal').classList.add('hidden');
+      $('teacherAuthModal').classList.remove('flex');
+    }
+
+    function renderTeacherHomeworkTab() {
+      const allTasks = getAllTasks();
+      const hw = db.homework || { title: '', dueDate: '', taskIds: [] };
+      const selected = new Set(Array.isArray(hw.taskIds) ? hw.taskIds : []);
+      if ($('hwTitleInput') && !$('hwTitleInput').dataset.dirty) $('hwTitleInput').value = hw.title || '';
+      if ($('hwDueInput') && !$('hwDueInput').dataset.dirty) $('hwDueInput').value = hw.dueDate || '';
+
+      $('hwSelectedCount').textContent = `Выбрано: ${selected.size}`;
+      $('hwTasksPicker').innerHTML = allTasks.map((t) => {
+        const checked = selected.has(t.id) ? 'checked' : '';
+        return `
+          <label class="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-xs ring-1 ring-slate-200 transition hover:bg-indigo-50/50">
+            <input type="checkbox" class="hw-task-cb h-4 w-4 rounded text-indigo-600" value="${t.id}" ${checked} />
+            <span class="shrink-0 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-700">${t.oge}</span>
+            <span class="truncate font-medium text-slate-700">${t.question.replace(/<[^>]+>/g, '')}</span>
+          </label>`;
+      }).join('');
+      $('hwTasksPicker').querySelectorAll('.hw-task-cb').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const c = document.querySelectorAll('.hw-task-cb:checked').length;
+          $('hwSelectedCount').textContent = `Выбрано: ${c}`;
+        });
       });
+
+      const activeHwIds = (db.homework && Array.isArray(db.homework.taskIds)) ? db.homework.taskIds : [];
+      $('hwStatusList').innerHTML = activeHwIds.length === 0
+        ? '<p class="col-span-full p-4 text-xs text-slate-500">Домашнее задание пока не задано.</p>'
+        : STUDENTS.map((s) => {
+            const st = getStudentStats(s.id);
+            const done = activeHwIds.filter((id) => st.solvedIds.includes(id)).length;
+            const total = activeHwIds.length;
+            const badge = done === total
+              ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">Сдано ✅</span>'
+              : done > 0
+                ? `<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">${done}/${total}</span>`
+                : `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">0/${total}</span>`;
+            return `<div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs hover:bg-slate-50"><span class="truncate font-semibold text-slate-800">${getShortName(s.fullName)}</span>${badge}</div>`;
+          }).join('');
     }
 
     function renderTeacherPanel() {
       stopTimer();
       renderHeader();
+      if ($('teacherEmailDisplay')) {
+        $('teacherEmailDisplay').textContent = isTeacherSignedIn()
+          ? `Вы вошли как: ${fbAuth.currentUser.email}`
+          : 'Не выполнен серверный вход';
+      }
       document.querySelectorAll('.teacher-tab').forEach((b) => {
         const active = b.dataset.ttab === teacherTab;
         b.className = active
@@ -1874,7 +2179,9 @@
       });
       $('tTabTasks').classList.toggle('hidden', teacherTab !== 'tasks');
       $('tTabAccess').classList.toggle('hidden', teacherTab !== 'access');
+      $('tTabHomework').classList.toggle('hidden', teacherTab !== 'homework');
       $('tTabAnalytics').classList.toggle('hidden', teacherTab !== 'analytics');
+      renderTeacherHomeworkTab();
 
       // Custom tasks list
       const ct = db.customTasks || [];
@@ -1987,6 +2294,10 @@
       if (mode === 'topic') queue = shuffle(allTasks.filter((t) => t.topic === topicId));
       else if (mode === 'mix') queue = shuffle(allTasks).slice(0, 10);
       else if (mode === 'blitz') queue = shuffle(allTasks);
+      else if (mode === 'homework' && db.homework && Array.isArray(db.homework.taskIds)) {
+        queue = allTasks.filter((t) => db.homework.taskIds.includes(t.id));
+        if (queue.length === 0) queue = shuffle(allTasks).slice(0, 5);
+      }
       else if (mode === 'mistakes') {
         queue = allTasks.filter((t) => stats.mistakeIds.includes(t.id));
         if (queue.length === 0) queue = shuffle(allTasks).slice(0, 5);
@@ -2096,6 +2407,7 @@
     function finishQuestion(task, userVal, isCorrect) {
       session.answered = true;
       const stats = getActiveStats();
+      const _prevAch = ACHIEVEMENTS.filter((a) => a.check(stats)).map((a) => a.id);
       stats.totalAnswered += 1; stats.updatedAt = Date.now();
       let gainedXP = 0;
       if (isCorrect) {
@@ -2114,6 +2426,7 @@
         playTone('err');
       }
       saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader();
+      if (isCorrect) { const _newAch = ACHIEVEMENTS.find((a) => a.check(stats) && !_prevAch.includes(a.id)); if (_newAch) showToast(`Новая ачивка: ${_newAch.icon} ${_newAch.title}!`); }
       session.results.push({ task, userVal, isCorrect });
 
       const banner = $('feedbackBanner'), iconWrap = $('feedbackIconWrap');
@@ -2333,19 +2646,93 @@
       renderTeacherPanel();
       showToast(db.requirePin ? 'Вход по ПИН-коду включён' : 'Режим доски: вход без ПИН-кода');
     });
-    $('btnSaveTeacherPin').addEventListener('click', () => {
-      const val = $('newTeacherPinInput').value.trim();
-      if (!/^\d{4,8}$/.test(val)) {
-        showToast('Пароль должен содержать от 4 до 8 цифр');
+    $('btnCloseTeacherAuth').addEventListener('click', closeTeacherAuthModal);
+    $('btnCancelTeacherAuth').addEventListener('click', closeTeacherAuthModal);
+    $('teacherAuthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('teacherEmailInput').value.trim();
+      const pass = $('teacherPassInput').value;
+      const errEl = $('teacherAuthError');
+      errEl.classList.add('hidden');
+
+      if (!fbAuth) {
+        errEl.textContent = 'Нет подключения к Firebase. Проверьте интернет.';
+        errEl.classList.remove('hidden');
         return;
       }
-      db.teacherPin = val;
-      saveDB();
-      $('newTeacherPinInput').value = '';
-      showToast('Пароль учителя обновлён!');
+      if (email.endsWith('@oge8l.class')) {
+        errEl.textContent = 'Введите вашу личную почту учителя, а не аккаунт ученика.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = $('btnSubmitTeacherAuth');
+      btn.disabled = true; btn.textContent = 'Вход...';
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+        closeTeacherAuthModal();
+        playTone('ok');
+        showToast('Добро пожаловать в кабинет учителя!');
+        renderTeacherPanel();
+      } catch (err) {
+        errEl.textContent = 'Неверный email или пароль учителя.';
+        errEl.classList.remove('hidden');
+        playTone('err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Войти';
+      }
+    });
+
+    $('btnTeacherLogout').addEventListener('click', async () => {
+      if (fbAuth) { try { await fbAuth.signOut(); } catch (e) {} }
+      showToast('Вы вышли из кабинета учителя');
+      if (db.activeStudentId) renderHome();
+      else renderStudentPicker('');
     });
 
     // Quiz controls
+    // Formulas Cheat-Sheet Modal
+    const openFormulas = () => { $('formulasModal').classList.remove('hidden'); $('formulasModal').classList.add('flex'); if (window.lucide) lucide.createIcons(); };
+    const closeFormulas = () => { $('formulasModal').classList.add('hidden'); $('formulasModal').classList.remove('flex'); };
+    $('navFormulasBtn').addEventListener('click', openFormulas);
+    $('btnQuizFormulas').addEventListener('click', openFormulas);
+    $('btnCloseFormulas').addEventListener('click', closeFormulas);
+    $('formulasModal').addEventListener('click', (e) => { if (e.target === $('formulasModal')) closeFormulas(); });
+
+    // Homework Start & Teacher HW Builder
+    $('btnStartHomework').addEventListener('click', () => startSession('homework'));
+    $('hwTitleInput').addEventListener('input', () => { $('hwTitleInput').dataset.dirty = '1'; });
+    $('hwDueInput').addEventListener('input', () => { $('hwDueInput').dataset.dirty = '1'; });
+    $('btnHwPickRandom').addEventListener('click', () => {
+      const cbs = Array.from(document.querySelectorAll('.hw-task-cb'));
+      cbs.forEach((c) => { c.checked = false; });
+      shuffle(cbs).slice(0, 5).forEach((c) => { c.checked = true; });
+      $('hwSelectedCount').textContent = `Выбрано: ${Math.min(5, cbs.length)}`;
+    });
+    $('btnHwClear').addEventListener('click', () => {
+      document.querySelectorAll('.hw-task-cb').forEach((c) => { c.checked = false; });
+      $('hwSelectedCount').textContent = 'Выбрано: 0';
+    });
+    $('btnPublishHomework').addEventListener('click', () => {
+      const ids = Array.from(document.querySelectorAll('.hw-task-cb:checked')).map((c) => c.value);
+      if (ids.length === 0) { showToast('Отметьте хотя бы одну задачу для ДЗ'); return; }
+      const title = $('hwTitleInput').value.trim() || 'Домашнее задание';
+      const dueDate = $('hwDueInput').value || '';
+      db.homework = { title, dueDate, taskIds: ids, updatedAt: Date.now() };
+      delete $('hwTitleInput').dataset.dirty;
+      delete $('hwDueInput').dataset.dirty;
+      saveDB(); syncClassMetaToCloud();
+      renderTeacherHomeworkTab();
+      showToast(`ДЗ назначено всему 8 «Л» (${ids.length} задач)!`);
+    });
+    $('btnRemoveHomework').addEventListener('click', () => {
+      db.homework = null;
+      delete $('hwTitleInput').dataset.dirty;
+      delete $('hwDueInput').dataset.dirty;
+      saveDB(); syncClassMetaToCloud();
+      renderTeacherHomeworkTab();
+      showToast('Домашнее задание снято');
+    });
+
     $('btnBackHome').addEventListener('click', renderHome);
     $('btnResHome').addEventListener('click', renderHome);
     $('btnStartMix').addEventListener('click', () => startSession('mix'));
