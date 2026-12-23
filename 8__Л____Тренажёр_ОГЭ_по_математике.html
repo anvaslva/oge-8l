@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8 «Л» · Тренажёр ОГЭ по математике</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 45%, #f3e8ff 100%);
+      min-height: 100vh;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.15em;
+      font-size: 0.9em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.25em 0.08em;
+    }
+    .frac > span:last-child {
+      padding: 0.08em 0.25em 0;
+    }
+    .sqrt-wrap {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+    }
+    .sqrt-rad {
+      border-top: 1.5px solid currentColor;
+      padding: 0 0.2em 0 0.1em;
+      margin-left: -0.05em;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    .animate-pop {
+      animation: pop 0.25s ease-out;
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    .roulette-active {
+      animation: pulseRing 0.55s ease-out infinite;
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      transform: scale(1.03);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.16);
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+    }
+    .progress-stripe {
+      background-image: linear-gradient(45deg, rgba(255,255,255,0.18) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.18) 75%, transparent 75%, transparent);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-indigo-100/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <button id="brandBtn" class="flex shrink-0 items-center gap-2.5 text-left transition hover:opacity-85">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
+          <i data-lucide="sigma" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold leading-tight text-slate-900 sm:text-base">ОГЭ · 8 «Л»</div>
+          <div class="text-[11px] font-medium text-indigo-600">Тренажёр по математике</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Leaderboard Nav Button -->
+        <button id="navLeaderboardBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:px-3" title="Рейтинг 8 «Л» и панель учителя">
+          <i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-500"></i>
+          <span class="hidden sm:inline">Рейтинг класса</span>
+        </button>
+
+        <!-- Active Student Switcher Pill -->
+        <button id="navProfileBtn" class="inline-flex max-w-[160px] items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 py-1 pl-1 pr-2.5 text-xs font-bold text-indigo-800 transition hover:bg-indigo-100 sm:max-w-[230px]" title="Сменить ученика">
+          <span id="hdrAvatar" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-extrabold text-white">?</span>
+          <span id="hdrStudentName" class="truncate">Выбрать ученика</span>
+          <i data-lucide="chevron-down" class="h-3.5 w-3.5 shrink-0 text-indigo-500"></i>
+        </button>
+
+        <div class="hidden items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200/80 md:flex" title="Лучшая серия">
+          <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-500"></i>
+          <span id="hdrStreak">0</span>
+        </div>
+        <div class="hidden items-center gap-1 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700 ring-1 ring-violet-200/80 sm:flex" title="Опыт (XP)">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-violet-500"></i>
+          <span id="hdrXP">0 XP</span>
+        </div>
+        <button id="soundToggle" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" title="Включить или выключить звук" aria-label="Звук">
+          <i data-lucide="volume-2" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- ==================== VIEW 0: STUDENT PICKER ==================== -->
+    <section id="viewStudents" class="hidden animate-in space-y-6">
+      <div class="flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 text-white shadow-xl shadow-indigo-200/60 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+            <i data-lucide="users" class="h-3.5 w-3.5 text-amber-300"></i>
+            <span>8 «Л» класс · 29 учеников</span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Кто сегодня решает ОГЭ?</h1>
+          <p class="text-sm text-indigo-100">Выбери своё имя или запусти рулетку, чтобы вызвать ученика к доске.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="btnRoulette" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-900 shadow-lg transition hover:scale-[1.03] hover:bg-amber-300 active:scale-[0.98]">
+            <i data-lucide="dices" class="h-4 w-4"></i>
+            Кто к доске?
+          </button>
+          <button id="btnPickerToLeaderboard" class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/25">
+            <i data-lucide="trophy" class="h-4 w-4 text-amber-300"></i>
+            Рейтинг
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1 sm:max-w-sm">
+          <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input id="studentSearch" type="text" placeholder="Поиск по фамилии или имени..."
+            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100" />
+        </div>
+        <div id="rouletteBanner" class="hidden items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-900 animate-in">
+          <i data-lucide="sparkles" class="h-4 w-4 text-amber-500"></i>
+          <span>К доске идёт: <strong id="rouletteWinnerName"></strong></span>
+          <button id="btnOpenWinner" class="ml-1 rounded-lg bg-amber-400 px-3 py-1 text-xs font-extrabold text-slate-900 hover:bg-amber-300">Начать →</button>
+        </div>
+      </div>
+
+      <!-- Students Grid -->
+      <div id="studentsGrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="viewHome" class="animate-in space-y-7">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 text-white shadow-xl shadow-indigo-200/70 sm:p-8">
+        <div class="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-fuchsia-400/20 blur-2xl"></div>
+
+        <div class="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div class="max-w-xl space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                <i data-lucide="award" class="h-3.5 w-3.5 text-amber-300"></i>
+                <span id="heroLevel">Уровень 1 · Новичок</span>
+              </div>
+              <button id="btnSwitchStudentHero" class="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm transition hover:bg-white/30">
+                <i data-lucide="user-check" class="h-3.5 w-3.5"></i>
+                <span id="heroStudentName">Ученик 8 «Л»</span>
+              </button>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              8 «Л», прокачаем ОГЭ вместе!
+            </h1>
+            <p class="text-sm leading-relaxed text-indigo-100 sm:text-base">
+              25 типовых задач с наглядными чертежами, подсказками и пошаговым разбором решений. Все результаты сохраняются в твоём профиле!
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button id="btnStartMix" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-md transition hover:scale-[1.02] hover:bg-indigo-50 active:scale-[0.98]">
+                <i data-lucide="shuffle" class="h-4 w-4"></i>
+                Микс (10 задач)
+              </button>
+              <button id="btnStartBlitz" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-900 shadow-md transition hover:scale-[1.02] hover:bg-amber-300 active:scale-[0.98]">
+                <i data-lucide="zap" class="h-4 w-4"></i>
+                Блиц на 2 мин
+              </button>
+              <button id="btnStartMistakes" class="hidden inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:scale-[1.02] hover:bg-rose-400 active:scale-[0.98]">
+                <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                Ошибки (<span id="mistakeCountBadge">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Progress Stats -->
+          <div class="grid grid-cols-3 gap-2.5 rounded-2xl bg-white/15 p-4 backdrop-blur-sm sm:gap-4 md:min-w-[270px]">
+            <div class="text-center">
+              <div id="statSolved" class="text-xl font-extrabold sm:text-2xl">0/25</div>
+              <div class="text-[11px] font-medium text-indigo-100">Освоено</div>
+            </div>
+            <div class="border-x border-white/20 text-center">
+              <div id="statAccuracy" class="text-xl font-extrabold sm:text-2xl">—</div>
+              <div class="text-[11px] font-medium text-indigo-100">Точность</div>
+            </div>
+            <div class="text-center">
+              <div id="statStreak" class="text-xl font-extrabold sm:text-2xl">0</div>
+              <div class="text-[11px] font-medium text-indigo-100">Рекорд</div>
+            </div>
+            <div class="col-span-3 pt-1">
+              <div class="mb-1 flex justify-between text-[11px] font-medium text-indigo-100">
+                <span>До следующего уровня</span>
+                <span id="xpProgressLabel">0 / 100 XP</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-white/20">
+                <div id="xpProgressBar" class="h-full rounded-full bg-amber-300 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="col-span-3 flex gap-2 pt-1">
+              <button id="btnCopyMyCodeHome" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
+                <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
+                Код результата
+              </button>
+              <button id="btnHomeToLeaderboard" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
+                <i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-300"></i>
+                Рейтинг
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topics Grid -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-slate-900 sm:text-xl">Выбери тему ОГЭ</h2>
+          <div class="flex items-center gap-2">
+            <button id="btnResetStats" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-700">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              Сбросить профиль
+            </button>
+          </div>
+        </div>
+
+        <div id="topicsGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ==================== -->
+    <section id="viewQuiz" class="hidden animate-in mx-auto max-w-3xl space-y-5">
+      <!-- Quiz Top Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="btnBackHome" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:text-sm">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          К темам
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <div id="quizTimerWrap" class="hidden items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-800 ring-1 ring-amber-300 sm:text-sm">
+            <i data-lucide="timer" class="h-4 w-4"></i>
+            <span id="quizTimer">02:00</span>
+          </div>
+          <div id="quizStreakBadge" class="hidden items-center gap-1 rounded-full bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-700 ring-1 ring-orange-200">
+            <i data-lucide="flame" class="h-3.5 w-3.5 text-orange-500"></i>
+            <span id="quizStreak">0</span>
+          </div>
+          <div class="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 sm:text-sm">
+            <span id="quizCounter">1 / 10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+        <div id="quizProgressBar" class="progress-stripe h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="questionCard" class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/60 sm:p-8">
+        <!-- Badges -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qOgeBadge" class="inline-flex items-center gap-1 rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">Задание №6</span>
+            <span id="qTopicBadge" class="text-xs font-semibold text-slate-500">Дроби и вычисления</span>
+          </div>
+          <button id="btnHint" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 transition hover:bg-amber-100">
+            <i data-lucide="lightbulb" class="h-3.5 w-3.5"></i>
+            Подсказка
+          </button>
+        </div>
+
+        <!-- Question Text -->
+        <div id="qText" class="text-lg font-bold leading-relaxed text-slate-900 sm:text-xl"></div>
+
+        <!-- Optional Expression Highlight -->
+        <div id="qExpr" class="hidden my-4 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-4 text-center text-xl font-bold text-slate-900 sm:text-2xl"></div>
+
+        <!-- Optional SVG Diagram -->
+        <div id="qSvgWrap" class="hidden my-5 flex justify-center overflow-x-auto rounded-2xl border border-slate-100 bg-slate-50/80 p-4"></div>
+
+        <!-- Hint Box -->
+        <div id="qHintBox" class="hidden mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900 animate-in">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="lightbulb" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600"></i>
+            <div id="qHintText"></div>
+          </div>
+        </div>
+
+        <!-- Answer Area: Choice -->
+        <div id="answerChoiceWrap" class="hidden mt-6 grid gap-3 sm:grid-cols-2"></div>
+
+        <!-- Answer Area: Numeric Input -->
+        <div id="answerInputWrap" class="hidden mt-6 space-y-3">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+            <div class="relative flex-1">
+              <input id="answerInput" type="text" inputmode="decimal" autocomplete="off"
+                placeholder="Введите ответ (например: 0,25 или -3)"
+                class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-lg font-bold text-slate-900 transition placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100" />
+            </div>
+            <button id="btnSubmitInput" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.98] sm:text-base">
+              Проверить
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Быстрый ввод:</span>
+            <button type="button" data-insert="-" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-bold text-slate-700 transition hover:bg-slate-100">−</button>
+            <button type="button" data-insert="," class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-bold text-slate-700 transition hover:bg-slate-100">,</button>
+            <span class="ml-auto hidden sm:inline">Нажми <kbd class="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px]">Enter</kbd></span>
+          </div>
+        </div>
+
+        <!-- Feedback Panel -->
+        <div id="feedbackPanel" class="hidden mt-6 space-y-4 animate-in">
+          <div id="feedbackBanner" class="flex items-start gap-3 rounded-2xl p-4">
+            <div id="feedbackIconWrap" class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"></div>
+            <div class="flex-1">
+              <div id="feedbackTitle" class="text-base font-extrabold"></div>
+              <div id="feedbackSub" class="mt-0.5 text-sm"></div>
+            </div>
+            <div id="feedbackXP" class="hidden shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-xs font-extrabold text-emerald-700"></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+              Пошаговое решение
+            </div>
+            <div id="feedbackSolution" class="space-y-1.5 text-sm leading-relaxed text-slate-700"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btnNextQuestion" class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-slate-800 active:scale-[0.98]">
+              <span id="btnNextLabel">Следующая задача</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS ==================== -->
+    <section id="viewResults" class="hidden animate-in mx-auto max-w-3xl space-y-6">
+      <div class="rounded-3xl border border-slate-200/80 bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
+        <div id="resEmoji" class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-3xl">🎉</div>
+        <h2 id="resHeading" class="text-2xl font-extrabold text-slate-900 sm:text-3xl">Отличная работа!</h2>
+        <p id="resSub" class="mt-1 text-sm text-slate-500 sm:text-base">Результат сохранён в твоём профиле.</p>
+
+        <div class="mx-auto mt-6 grid max-w-lg grid-cols-3 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200/80">
+            <div id="resScore" class="text-2xl font-extrabold text-emerald-700">0/10</div>
+            <div class="mt-0.5 text-xs font-semibold text-emerald-800/70">Правильно</div>
+          </div>
+          <div class="rounded-2xl bg-indigo-50 p-4 ring-1 ring-indigo-200/80">
+            <div id="resPct" class="text-2xl font-extrabold text-indigo-700">0%</div>
+            <div class="mt-0.5 text-xs font-semibold text-indigo-800/70">Точность</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200/80">
+            <div id="resXP" class="text-2xl font-extrabold text-amber-700">+0</div>
+            <div class="mt-0.5 text-xs font-semibold text-amber-800/70">XP получено</div>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-wrap justify-center gap-2.5">
+          <button id="btnCopyCodeResult" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            Скопировать код для учителя
+          </button>
+          <button id="btnRetryMistakes" class="hidden inline-flex items-center gap-2 rounded-xl bg-rose-500 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-rose-600">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            Разобрать ошибки
+          </button>
+          <button id="btnPlayAgain" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-indigo-700">
+            <i data-lucide="repeat" class="h-4 w-4"></i>
+            Ещё раз
+          </button>
+          <button id="btnResHome" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+            <i data-lucide="layout-grid" class="h-4 w-4"></i>
+            К темам
+          </button>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-md sm:p-6">
+        <h3 class="mb-4 text-base font-extrabold text-slate-900">Разбор ответов</h3>
+        <div id="resReviewList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CLASS LEADERBOARD & TEACHER PANEL ==================== -->
+    <section id="viewLeaderboard" class="hidden animate-in space-y-6">
+      <div class="flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300 ring-1 ring-amber-400/30">
+            <i data-lucide="trophy" class="h-3.5 w-3.5"></i>
+            <span>Рейтинг и журнал учителя</span>
+          </div>
+          <h2 class="text-2xl font-extrabold sm:text-3xl">Таблица результатов 8 «Л»</h2>
+          <p class="text-sm text-indigo-200/85">Нажми на любого ученика, чтобы открыть его профиль, или импортируй коды результатов.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnLbRoulette" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-slate-900 transition hover:bg-amber-300">
+            <i data-lucide="dices" class="h-4 w-4"></i>
+            Кто к доске?
+          </button>
+          <button id="btnLbBack" class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Назад
+          </button>
+        </div>
+      </div>
+
+      <!-- Class Summary KPIs -->
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Учеников в классе</div>
+          <div id="lbTotalStudents" class="mt-1 text-2xl font-extrabold text-slate-900">29</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Начали решать</div>
+          <div id="lbActiveStudents" class="mt-1 text-2xl font-extrabold text-indigo-600">0</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Всего ответов</div>
+          <div id="lbTotalAnswers" class="mt-1 text-2xl font-extrabold text-emerald-600">0</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Средняя точность</div>
+          <div id="lbAvgAccuracy" class="mt-1 text-2xl font-extrabold text-amber-600">—</div>
+        </div>
+      </div>
+
+      <!-- Teacher Actions Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap gap-2">
+          <button id="btnOpenImportCode" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 sm:text-sm">
+            <i data-lucide="clipboard-paste" class="h-4 w-4"></i>
+            Вставить код ученика
+          </button>
+          <button id="btnExportCsv" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 sm:text-sm">
+            <i data-lucide="file-spreadsheet" class="h-4 w-4"></i>
+            Скачать CSV (Excel)
+          </button>
+          <button id="btnExportJson" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 sm:text-sm">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            Сохранить копию
+          </button>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 sm:text-sm">
+            <i data-lucide="upload" class="h-4 w-4"></i>
+            Загрузить копию
+            <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <button id="btnResetClass" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+          Сбросить весь класс
+        </button>
+      </div>
+
+      <!-- Top 3 Podium (shown when >= 1 student has XP) -->
+      <div id="lbPodium" class="hidden grid gap-3 sm:grid-cols-3"></div>
+
+      <!-- Sort Controls + Table -->
+      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
+          <div class="text-sm font-extrabold text-slate-900">Полный список 8 «Л»</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400">Сортировка:</span>
+            <button data-sort="xp" class="sort-btn rounded-lg px-2.5 py-1 font-bold transition">По XP</button>
+            <button data-sort="solved" class="sort-btn rounded-lg px-2.5 py-1 font-bold transition">По задачам</button>
+            <button data-sort="accuracy" class="sort-btn rounded-lg px-2.5 py-1 font-bold transition">По точности</button>
+            <button data-sort="name" class="sort-btn rounded-lg px-2.5 py-1 font-bold transition">По алфавиту</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3 text-center w-12">#</th>
+                <th class="px-4 py-3">Ученик</th>
+                <th class="px-4 py-3 text-center">Уровень</th>
+                <th class="px-4 py-3 text-center">XP</th>
+                <th class="px-4 py-3 text-center">Освоено</th>
+                <th class="px-4 py-3 text-center">Точность</th>
+                <th class="px-4 py-3 text-center">Рекорд</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- In-page Import Code Modal -->
+  <div id="importCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl animate-in">
+      <div class="mb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
+            <i data-lucide="clipboard-paste" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Вставить код ученика</h3>
+            <p class="text-xs text-slate-500">Обновит результат в таблице 8 «Л»</p>
+          </div>
+        </div>
+        <button id="btnCloseImportModal" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <textarea id="importCodeTextarea" rows="4" placeholder="Вставьте сюда код вида OGE8L-..."
+        class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 transition focus:border-indigo-500 focus:bg-white"></textarea>
+      <div id="importCodeError" class="hidden mt-2 text-xs font-semibold text-rose-600"></div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="btnCancelImportCode" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Отмена</button>
+        <button id="btnApplyImportCode" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-700">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Reset Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl animate-in">
+      <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+        <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+      </div>
+      <h3 id="resetModalTitle" class="text-lg font-extrabold text-slate-900">Сбросить прогресс?</h3>
+      <p id="resetModalDesc" class="mt-1.5 text-sm text-slate-600"></p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="btnCancelReset" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Отмена</button>
+        <button id="btnConfirmReset" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xl">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: CLASS 8 «Л» ROSTER (29 STUDENTS)
+    // =========================================================================
+    const CLASS_NAME = '8 «Л»';
+    const STUDENTS = [
+      { id: 's01', fullName: 'Балаян Борис Гарегинович' },
+      { id: 's02', fullName: 'Герасимова Евгения Андреевна' },
+      { id: 's03', fullName: 'Гилемханов Артём Айратович' },
+      { id: 's04', fullName: 'Дей Руслан Артёмович' },
+      { id: 's05', fullName: 'Дей Ярослав Артёмович' },
+      { id: 's06', fullName: 'Дубовицкая Елизавета Дмитриевна' },
+      { id: 's07', fullName: 'Кабак Леонид Владимирович' },
+      { id: 's08', fullName: 'Кожененкова Татьяна Анатольевна' },
+      { id: 's09', fullName: 'Колясте Максим Игоревич' },
+      { id: 's10', fullName: 'Коровкина Алёна Дмитриевна' },
+      { id: 's11', fullName: 'Коровкина Арина Дмитриевна' },
+      { id: 's12', fullName: 'Манасян Кимик Варданович' },
+      { id: 's13', fullName: 'Мухортов Владислав' },
+      { id: 's14', fullName: 'Нестайко Артём Сергеевич' },
+      { id: 's15', fullName: 'Пасечник Виктория Андреевна' },
+      { id: 's16', fullName: 'Погуца Мария' },
+      { id: 's17', fullName: 'Путова Ксения Степановна' },
+      { id: 's18', fullName: 'Радионов Тимофей Андреевич' },
+      { id: 's19', fullName: 'Рамазанов Тимур Арсланович' },
+      { id: 's20', fullName: 'Скляр Дмитрий Максимович' },
+      { id: 's21', fullName: 'Слюсарь Борис Станиславович' },
+      { id: 's22', fullName: 'Строева Екатерина Ефимовна' },
+      { id: 's23', fullName: 'Субботин Фёдор Иванович' },
+      { id: 's24', fullName: 'Терляков Илья Олегович' },
+      { id: 's25', fullName: 'Урюмцев Тимур Максимович' },
+      { id: 's26', fullName: 'Ушакова Оксана Денисовна' },
+      { id: 's27', fullName: 'Фирсов Петр Николаевич' },
+      { id: 's28', fullName: 'Харитонович Анна Сергеевна' },
+      { id: 's29', fullName: 'Шостак Артём' }
+    ];
+
+    const AVATAR_COLORS = [
+      'from-indigo-500 to-blue-600',
+      'from-violet-500 to-purple-600',
+      'from-emerald-500 to-teal-600',
+      'from-rose-500 to-pink-600',
+      'from-amber-500 to-orange-600',
+      'from-sky-500 to-cyan-600'
+    ];
+
+    function getShortName(fullName) {
+      const parts = fullName.trim().split(/\s+/);
+      return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : fullName;
+    }
+
+    function getInitials(fullName) {
+      const parts = fullName.trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return fullName.slice(0, 2).toUpperCase();
+    }
+
+    function getAvatarGrad(idx) {
+      return AVATAR_COLORS[idx % AVATAR_COLORS.length];
+    }
+
+    // =========================================================================
+    // DATA: TOPICS & 25 VERIFIED OGE (8th GRADE) MATH TASKS
+    // =========================================================================
+    const TOPICS = [
+      {
+        id: 'calc', oge: '№6', title: 'Дроби и вычисления',
+        desc: 'Обыкновенные и десятичные дроби, порядок действий',
+        icon: 'calculator', color: 'from-sky-500 to-blue-600',
+        soft: 'bg-sky-50 text-sky-700 ring-sky-200'
+      },
+      {
+        id: 'line', oge: '№7', title: 'Координатная прямая',
+        desc: 'Сравнение чисел, знаки выражений и корни на прямой',
+        icon: 'move-horizontal', color: 'from-emerald-500 to-teal-600',
+        soft: 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+      },
+      {
+        id: 'powers', oge: '№8', title: 'Степени и корни',
+        desc: 'Свойства степеней с целым показателем и квадратные корни',
+        icon: 'superscript', color: 'from-violet-500 to-purple-600',
+        soft: 'bg-violet-50 text-violet-700 ring-violet-200'
+      },
+      {
+        id: 'eq', oge: '№9', title: 'Уравнения',
+        desc: 'Линейные, неполные и полные квадратные уравнения',
+        icon: 'equal', color: 'from-indigo-500 to-blue-600',
+        soft: 'bg-indigo-50 text-indigo-700 ring-indigo-200'
+      },
+      {
+        id: 'prob', oge: '№10', title: 'Вероятность',
+        desc: 'Классическая формула вероятности: m / n',
+        icon: 'dices', color: 'from-amber-500 to-orange-600',
+        soft: 'bg-amber-50 text-amber-700 ring-amber-200'
+      },
+      {
+        id: 'geom', oge: '№15–18', title: 'Геометрия',
+        desc: 'Теорема Пифагора, углы, площади фигур и задачи на клетках',
+        icon: 'triangle', color: 'from-rose-500 to-pink-600',
+        soft: 'bg-rose-50 text-rose-700 ring-rose-200'
+      }
+    ];
+
+    const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+    const sq = (x) => `<span class="sqrt-wrap"><span>&radic;</span><span class="sqrt-rad">${x}</span></span>`;
+
+    const TASKS = [
+      // --- №6 Дроби и вычисления ---
+      {
+        id: 'c1', topic: 'calc', oge: '№6', type: 'input',
+        question: 'Найдите значение выражения. Ответ запишите в виде десятичной дроби.',
+        expr: `${frac(1, 4)} + 0,07`,
+        answer: '0.32', displayAnswer: '0,32',
+        hint: `Переведи обыкновенную дробь ${frac(1, 4)} в десятичную: раздели 1 на 4.`,
+        solution: [
+          `Переведём дробь ${frac(1, 4)} в десятичную: 1 : 4 = 0,25.`,
+          `Сложим числа: 0,25 + 0,07 = <b>0,32</b>.`
+        ]
+      },
+      {
+        id: 'c2', topic: 'calc', oge: '№6', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: `(${frac(1, 2)} &minus; ${frac(1, 3)}) &middot; 6`,
+        answer: '1', displayAnswer: '1',
+        hint: 'Можно раскрыть скобки и умножить каждую дробь на 6, либо сначала привести к общему знаменателю 6.',
+        solution: [
+          `Приведём дроби к общему знаменателю 6: ${frac(3, 6)} &minus; ${frac(2, 6)} = ${frac(1, 6)}.`,
+          `Умножим на 6: ${frac(1, 6)} &middot; 6 = <b>1</b>.`
+        ]
+      },
+      {
+        id: 'c3', topic: 'calc', oge: '№6', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: `${frac('6,9', '2,3')} &minus; 1,4`,
+        answer: '1.6', displayAnswer: '1,6',
+        hint: 'Обрати внимание, что 6,9 делится на 2,3 нацело (как 69 на 23).',
+        solution: [
+          `Умножим числитель и знаменатель на 10: ${frac(69, 23)} = 3.`,
+          `Вычтем 1,4: 3 &minus; 1,4 = <b>1,6</b>.`
+        ]
+      },
+      {
+        id: 'c4', topic: 'calc', oge: '№6', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: `4,5 &middot; 5,4 &minus; 6,1`,
+        answer: '18.2', displayAnswer: '18,2',
+        hint: 'Сначала выполни умножение 4,5 · 5,4 (можно представить 4,5 как 9/2).',
+        solution: [
+          `Вычислим произведение: 4,5 &middot; 5,4 = 4,5 &middot; 5 + 4,5 &middot; 0,4 = 22,5 + 1,8 = 24,3.`,
+          `Вычтем 6,1: 24,3 &minus; 6,1 = <b>18,2</b>.`
+        ]
+      },
+
+      // --- №7 Координатная прямая ---
+      {
+        id: 'l1', topic: 'line', oge: '№7', type: 'choice',
+        question: 'На координатной прямой отмечена точка A. Какому из перечисленных чисел соответствует эта точка?',
+        svg: `
+          <svg viewBox="0 0 380 86" class="w-full max-w-md" aria-label="Координатная прямая с точкой A">
+            <line x1="20" y1="50" x2="360" y2="50" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="366,50 356,45 356,55" fill="#334155"/>
+            <line x1="70" y1="42" x2="70" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="70" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">4</text>
+            <line x1="150" y1="42" x2="150" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="150" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">5</text>
+            <line x1="230" y1="42" x2="230" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="230" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">6</text>
+            <line x1="310" y1="42" x2="310" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="310" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">7</text>
+            <circle cx="212" cy="50" r="6" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+            <text x="212" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#4f46e5">A</text>
+          </svg>
+        `,
+        options: [sq(28), sq(33), sq(38), sq(42)],
+        answer: 1, displayAnswer: sq(33),
+        hint: 'Возведи числа 5 и 6 в квадрат: получится 25 и 36. Точка A расположена между ними, заметно ближе к 6.',
+        solution: [
+          `Заметим, что 5 = ${sq(25)} и 6 = ${sq(36)}.`,
+          `Числа ${sq(38)} и ${sq(42)} больше 6 — они не подходят.`,
+          `Сравним ${sq(28)} и ${sq(33)}: 28 ближе к 25 (пятёрке), а 33 ближе к 36 (шестёрке).`,
+          `Точка A расположена ближе к 6, значит это <b>${sq(33)}</b>.`
+        ]
+      },
+      {
+        id: 'l2', topic: 'line', oge: '№7', type: 'choice',
+        question: 'На координатной прямой отмечены числа <i>a</i> и <i>b</i>. Какое из следующих утверждений <b>неверно</b>?',
+        svg: `
+          <svg viewBox="0 0 380 86" class="w-full max-w-md" aria-label="Координатная прямая с точками a и b">
+            <line x1="20" y1="50" x2="360" y2="50" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="366,50 356,45 356,55" fill="#334155"/>
+            <line x1="160" y1="42" x2="160" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="160" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">0</text>
+            <circle cx="100" cy="50" r="6" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+            <text x="100" y="34" text-anchor="middle" font-size="15" font-style="italic" font-weight="800" fill="#e11d48">a</text>
+            <circle cx="275" cy="50" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>
+            <text x="275" y="34" text-anchor="middle" font-size="15" font-style="italic" font-weight="800" fill="#059669">b</text>
+          </svg>
+        `,
+        options: ['a + b > 0', 'b − a > 0', 'a · b < 0', 'a² · b < 0'],
+        answer: 3, displayAnswer: 'a² · b < 0',
+        hint: 'Подставь удобные числа, например a = −1 и b = 2, и проверь каждое неравенство. Помни, что квадрат любого ненулевого числа положителен!',
+        solution: [
+          `По рисунку: <i>a</i> &lt; 0, <i>b</i> &gt; 0 и |<i>b</i>| &gt; |<i>a</i>|. Возьмём <i>a</i> = &minus;1, <i>b</i> = 2.`,
+          `Проверим: a + b = 1 &gt; 0 (верно); b &minus; a = 3 &gt; 0 (верно); a &middot; b = &minus;2 &lt; 0 (верно).`,
+          `А вот a&sup2; &middot; b = (&minus;1)&sup2; &middot; 2 = 2 &gt; 0. Значит утверждение <b>a&sup2; &middot; b &lt; 0</b> неверно.`
+        ]
+      },
+      {
+        id: 'l3', topic: 'line', oge: '№7', type: 'choice',
+        question: `Между какими соседними целыми числами заключено число ${sq(54)}?`,
+        options: ['5 и 6', '6 и 7', '7 и 8', '8 и 9'],
+        answer: 2, displayAnswer: '7 и 8',
+        hint: 'Вспомни таблицу квадратов: какие два соседних квадрата окружают число 54?',
+        solution: [
+          `Найдём ближайшие точные квадраты: 49 &lt; 54 &lt; 64.`,
+          `Извлечём квадратный корень: ${sq(49)} &lt; ${sq(54)} &lt; ${sq(64)}, то есть <b>7 &lt; ${sq(54)} &lt; 8</b>.`
+        ]
+      },
+      {
+        id: 'l4', topic: 'line', oge: '№7', type: 'choice',
+        question: 'На координатной прямой отмечено число <i>a</i>. Какое из утверждений является <b>верным</b>?',
+        svg: `
+          <svg viewBox="0 0 380 86" class="w-full max-w-md" aria-label="Координатная прямая с точкой a между 0 и 1">
+            <line x1="20" y1="50" x2="360" y2="50" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="366,50 356,45 356,55" fill="#334155"/>
+            <line x1="120" y1="42" x2="120" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="120" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">0</text>
+            <line x1="220" y1="42" x2="220" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="220" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">1</text>
+            <line x1="320" y1="42" x2="320" y2="58" stroke="#334155" stroke-width="2"/>
+            <text x="320" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">2</text>
+            <circle cx="162" cy="50" r="6" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+            <text x="162" y="34" text-anchor="middle" font-size="15" font-style="italic" font-weight="800" fill="#4f46e5">a</text>
+          </svg>
+        `,
+        options: ['1 − a < 0', 'a − 1 > 0', 'a − 2 < 0', '−a > 0'],
+        answer: 2, displayAnswer: 'a − 2 < 0',
+        hint: 'Число a находится между 0 и 1 (например, a ≈ 0,4). Подставь его в каждый вариант.',
+        solution: [
+          `Возьмём примерное значение <i>a</i> = 0,4.`,
+          `1 &minus; 0,4 = 0,6 &gt; 0 (не подходит); 0,4 &minus; 1 = &minus;0,6 &lt; 0 (не подходит); &minus;0,4 &lt; 0 (не подходит).`,
+          `0,4 &minus; 2 = &minus;1,6 &lt; 0 — значит верно утверждение <b>a &minus; 2 &lt; 0</b>.`
+        ]
+      },
+
+      // --- №8 Степени и корни ---
+      {
+        id: 'p1', topic: 'powers', oge: '№8', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: sq('4 &middot; 16 &middot; 9'),
+        answer: '24', displayAnswer: '24',
+        hint: 'Не перемножай числа под корнем! Извлеки корень из каждого множителя отдельно.',
+        solution: [
+          `Используем свойство корня из произведения: ${sq('4 &middot; 16 &middot; 9')} = ${sq(4)} &middot; ${sq(16)} &middot; ${sq(9)}.`,
+          `Получим: 2 &middot; 4 &middot; 3 = <b>24</b>.`
+        ]
+      },
+      {
+        id: 'p2', topic: 'powers', oge: '№8', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: '3<sup>&minus;7</sup> &middot; 3<sup>10</sup>',
+        answer: '27', displayAnswer: '27',
+        hint: 'При умножении степеней с одинаковым основанием показатели складываются.',
+        solution: [
+          `Сложим показатели: 3<sup>&minus;7 + 10</sup> = 3<sup>3</sup>.`,
+          `Вычислим: 3<sup>3</sup> = 3 &middot; 3 &middot; 3 = <b>27</b>.`
+        ]
+      },
+      {
+        id: 'p3', topic: 'powers', oge: '№8', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: `(${sq(12)} &minus; ${sq(3)}) &middot; ${sq(3)}`,
+        answer: '3', displayAnswer: '3',
+        hint: `Раскрой скобки: умножь ${sq(12)} на ${sq(3)} и ${sq(3)} на ${sq(3)}.`,
+        solution: [
+          `Раскроем скобки: ${sq('12 &middot; 3')} &minus; ${sq('3 &middot; 3')} = ${sq(36)} &minus; ${sq(9)}.`,
+          `Извлечём корни: 6 &minus; 3 = <b>3</b>.`
+        ]
+      },
+      {
+        id: 'p4', topic: 'powers', oge: '№8', type: 'input',
+        question: 'Найдите значение выражения.',
+        expr: '2<sup>8</sup> &middot; (2<sup>&minus;3</sup>)<sup>2</sup>',
+        answer: '4', displayAnswer: '4',
+        hint: 'При возведении степени в степень показатели перемножаются: (−3) · 2 = −6.',
+        solution: [
+          `Раскроем скобки: (2<sup>&minus;3</sup>)<sup>2</sup> = 2<sup>&minus;6</sup>.`,
+          `Сложим показатели: 2<sup>8</sup> &middot; 2<sup>&minus;6</sup> = 2<sup>8 &minus; 6</sup> = 2<sup>2</sup> = <b>4</b>.`
+        ]
+      },
+
+      // --- №9 Уравнения ---
+      {
+        id: 'e1', topic: 'eq', oge: '№9', type: 'input',
+        question: 'Решите уравнение.',
+        expr: '5<i>x</i> &minus; 7 = 2<i>x</i> + 8',
+        answer: '5', displayAnswer: '5',
+        hint: 'Перенеси слагаемые с x в левую часть, а числа — в правую, меняя знаки на противоположные.',
+        solution: [
+          `Перенесём слагаемые: 5<i>x</i> &minus; 2<i>x</i> = 8 + 7.`,
+          `Упростим: 3<i>x</i> = 15, откуда <i>x</i> = 15 : 3 = <b>5</b>.`
+        ]
+      },
+      {
+        id: 'e2', topic: 'eq', oge: '№9', type: 'input',
+        question: 'Решите уравнение. Если оно имеет более одного корня, в ответе укажите меньший из них.',
+        expr: '<i>x</i><sup>2</sup> &minus; 9 = 0',
+        answer: '-3', displayAnswer: '−3',
+        hint: 'Перенеси 9 вправо и вспомни, что квадратное уравнение вида x² = a даёт два корня: +√a и −√a.',
+        solution: [
+          `<i>x</i><sup>2</sup> = 9 &rArr; <i>x</i><sub>1</sub> = 3, <i>x</i><sub>2</sub> = &minus;3.`,
+          `Меньший из корней равен <b>&minus;3</b>.`
+        ]
+      },
+      {
+        id: 'e3', topic: 'eq', oge: '№9', type: 'input',
+        question: 'Решите уравнение. Если оно имеет более одного корня, в ответе укажите больший из них.',
+        expr: '<i>x</i><sup>2</sup> &minus; 7<i>x</i> + 12 = 0',
+        answer: '4', displayAnswer: '4',
+        hint: 'По теореме Виета: сумма корней равна 7, а произведение равно 12. Какие это числа?',
+        solution: [
+          `По теореме Виета: <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = 7, <i>x</i><sub>1</sub> &middot; <i>x</i><sub>2</sub> = 12.`,
+          `Подходят числа 3 и 4 (проверка через дискриминант: D = 49 &minus; 48 = 1).`,
+          `Больший из корней равен <b>4</b>.`
+        ]
+      },
+      {
+        id: 'e4', topic: 'eq', oge: '№9', type: 'input',
+        question: 'Решите уравнение.',
+        expr: '3(<i>x</i> + 2) = 2<i>x</i> &minus; 1',
+        answer: '-7', displayAnswer: '−7',
+        hint: 'Сначала раскрой скобки в левой части: 3 · x + 3 · 2.',
+        solution: [
+          `Раскроем скобки: 3<i>x</i> + 6 = 2<i>x</i> &minus; 1.`,
+          `Перенесём слагаемые: 3<i>x</i> &minus; 2<i>x</i> = &minus;1 &minus; 6 &rArr; <i>x</i> = <b>&minus;7</b>.`
+        ]
+      },
+
+      // --- №10 Вероятность ---
+      {
+        id: 'pr1', topic: 'prob', oge: '№10', type: 'input',
+        question: 'На тарелке лежат пирожки: 4 с мясом, 8 с капустой и 3 с вишней. Катя наугад выбирает один пирожок. Найдите вероятность того, что он окажется с вишней.',
+        answer: '0.2', displayAnswer: '0,2',
+        hint: 'Посчитай сначала ОБЩЕЕ количество пирожков, а затем раздели число пирожков с вишней на общее число.',
+        solution: [
+          `Всего пирожков на тарелке: 4 + 8 + 3 = 15.`,
+          `Благоприятных исходов (с вишней): 3.`,
+          `Вероятность: P = ${frac(3, 15)} = ${frac(1, 5)} = <b>0,2</b>.`
+        ]
+      },
+      {
+        id: 'pr2', topic: 'prob', oge: '№10', type: 'input',
+        question: 'На экзамене 25 билетов, Андрей не выучил 3 из них. Найдите вероятность того, что ему попадётся выученный билет.',
+        answer: '0.88', displayAnswer: '0,88',
+        hint: 'Будь внимателен: спрашивают про ВЫУЧЕННЫЙ билет. Сначала найди их количество: 25 − 3.',
+        solution: [
+          `Количество выученных билетов: 25 &minus; 3 = 22.`,
+          `Вероятность: P = ${frac(22, 25)} = ${frac(88, 100)} = <b>0,88</b>.`
+        ]
+      },
+      {
+        id: 'pr3', topic: 'prob', oge: '№10', type: 'input',
+        question: 'В случайном эксперименте симметричную монету бросают дважды. Найдите вероятность того, что орёл выпадет ровно один раз.',
+        answer: '0.5', displayAnswer: '0,5',
+        hint: 'Выпиши все возможные комбинации из двух бросков (их всего 4): ОО, ОР, РО, РР.',
+        solution: [
+          `Все возможные исходы: ОО, ОР, РО, РР — всего 4 исхода.`,
+          `Подходят только ОР и РО — 2 исхода.`,
+          `Вероятность: P = ${frac(2, 4)} = <b>0,5</b>.`
+        ]
+      },
+      {
+        id: 'pr4', topic: 'prob', oge: '№10', type: 'input',
+        question: 'В фирме такси в данный момент свободно 20 машин: 3 чёрных, 6 жёлтых и 11 зелёных. По вызову выехала одна из машин. Найдите вероятность того, что приедет жёлтое такси.',
+        answer: '0.3', displayAnswer: '0,3',
+        hint: 'Раздели число жёлтых машин на общее количество свободных машин.',
+        solution: [
+          `Всего свободных машин: 20. Жёлтых: 6.`,
+          `Вероятность: P = ${frac(6, 20)} = ${frac(3, 10)} = <b>0,3</b>.`
+        ]
+      },
+
+      // --- №15–18 Геометрия ---
+      {
+        id: 'g1', topic: 'geom', oge: '№15', type: 'input',
+        question: 'В прямоугольном треугольнике ABC (∠C = 90°) катет AC = 6, катет BC = 8. Найдите гипотенузу AB.',
+        svg: `
+          <svg viewBox="0 0 260 155" class="w-full max-w-xs" aria-label="Прямоугольный треугольник ABC">
+            <polygon points="50,125 210,125 50,35" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polyline points="50,109 66,109 66,125" fill="none" stroke="#4f46e5" stroke-width="2"/>
+            <text x="38" y="34" font-size="14" font-weight="800" fill="#1e293b">A</text>
+            <text x="218" y="132" font-size="14" font-weight="800" fill="#1e293b">B</text>
+            <text x="34" y="134" font-size="14" font-weight="800" fill="#1e293b">C</text>
+            <text x="32" y="84" font-size="13" font-weight="700" fill="#4f46e5">6</text>
+            <text x="130" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#4f46e5">8</text>
+            <text x="138" y="72" font-size="14" font-weight="800" fill="#e11d48">?</text>
+          </svg>
+        `,
+        answer: '10', displayAnswer: '10',
+        hint: 'Примени теорему Пифагора: c² = a² + b² (это классический «египетский» треугольник 3–4–5, увеличенный в 2 раза).',
+        solution: [
+          `По теореме Пифагора: AB<sup>2</sup> = AC<sup>2</sup> + BC<sup>2</sup> = 6<sup>2</sup> + 8<sup>2</sup> = 36 + 64 = 100.`,
+          `Отсюда AB = ${sq(100)} = <b>10</b>.`
+        ]
+      },
+      {
+        id: 'g2', topic: 'geom', oge: '№15', type: 'input',
+        question: 'В равнобедренном треугольнике ABC с основанием AC внешний угол при вершине C равен 125°. Найдите величину угла ABC. Ответ дайте в градусах.',
+        svg: `
+          <svg viewBox="0 0 300 155" class="w-full max-w-xs" aria-label="Равнобедренный треугольник с внешним углом 125°">
+            <line x1="40" y1="125" x2="275" y2="125" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="50,125 130,30 210,125" fill="#fce7f3" stroke="#db2777" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="84" y1="74" x2="96" y2="82" stroke="#db2777" stroke-width="2"/>
+            <line x1="176" y1="74" x2="164" y2="82" stroke="#db2777" stroke-width="2"/>
+            <path d="M 196,108 A 22 22 0 0 1 232,125" fill="none" stroke="#4f46e5" stroke-width="2"/>
+            <text x="234" y="112" font-size="12" font-weight="800" fill="#4f46e5">125°</text>
+            <text x="35" y="132" font-size="14" font-weight="800" fill="#1e293b">A</text>
+            <text x="130" y="21" text-anchor="middle" font-size="14" font-weight="800" fill="#1e293b">B</text>
+            <text x="206" y="143" font-size="14" font-weight="800" fill="#1e293b">C</text>
+            <text x="130" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#db2777">?</text>
+          </svg>
+        `,
+        answer: '70', displayAnswer: '70',
+        hint: 'Найди внутренний угол C как смежный с внешним углом 125°. Углы при основании равнобедренного треугольника равны!',
+        solution: [
+          `Внутренний &ang;BCA смежный с углом 125&deg;: &ang;BCA = 180&deg; &minus; 125&deg; = 55&deg;.`,
+          `Так как треугольник равнобедренный (AB = BC), &ang;BAC = &ang;BCA = 55&deg;.`,
+          `Сумма углов треугольника равна 180&deg;: &ang;ABC = 180&deg; &minus; (55&deg; + 55&deg;) = <b>70&deg;</b>.`
+        ]
+      },
+      {
+        id: 'g3', topic: 'geom', oge: '№17', type: 'input',
+        question: 'Найдите площадь трапеции, основания которой равны 5 и 9, а высота равна 6.',
+        svg: `
+          <svg viewBox="0 0 280 145" class="w-full max-w-xs" aria-label="Трапеция с основаниями 5 и 9 и высотой 6">
+            <polygon points="40,115 240,115 190,35 80,35" fill="#d1fae5" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="95" y1="35" x2="95" y2="115" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5 3"/>
+            <polyline points="95,103 107,103 107,115" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+            <text x="135" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">5</text>
+            <text x="140" y="135" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">9</text>
+            <text x="103" y="80" font-size="13" font-weight="800" fill="#4f46e5">h = 6</text>
+          </svg>
+        `,
+        answer: '42', displayAnswer: '42',
+        hint: 'Вспомни формулу площади трапеции: полусумма оснований, умноженная на высоту.',
+        solution: [
+          `Формула площади: S = ${frac('a + b', 2)} &middot; h.`,
+          `Подставим значения: S = ${frac('5 + 9', 2)} &middot; 6 = 7 &middot; 6 = <b>42</b>.`
+        ]
+      },
+      {
+        id: 'g4', topic: 'geom', oge: '№17', type: 'input',
+        question: 'Диагональ прямоугольника равна 13, а одна из его сторон равна 5. Найдите площадь прямоугольника.',
+        svg: `
+          <svg viewBox="0 0 260 140" class="w-full max-w-xs" aria-label="Прямоугольник со стороной 5 и диагональю 13">
+            <rect x="45" y="30" width="170" height="80" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <line x1="45" y1="110" x2="215" y2="30" stroke="#4f46e5" stroke-width="2.5"/>
+            <polyline points="201,110 201,96 215,96" fill="none" stroke="#d97706" stroke-width="1.8"/>
+            <text x="225" y="74" font-size="13" font-weight="800" fill="#d97706">5</text>
+            <text x="122" y="64" font-size="13" font-weight="800" fill="#4f46e5">13</text>
+            <text x="130" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#64748b">?</text>
+          </svg>
+        `,
+        answer: '60', displayAnswer: '60',
+        hint: 'Сначала найди вторую сторону по теореме Пифагора (13² − 5²), затем перемножь стороны.',
+        solution: [
+          `По теореме Пифагора найдём вторую сторону: b = ${sq('13² − 5²')} = ${sq('169 − 25')} = ${sq(144)} = 12.`,
+          `Площадь прямоугольника: S = 5 &middot; 12 = <b>60</b>.`
+        ]
+      },
+      {
+        id: 'g5', topic: 'geom', oge: '№18', type: 'input',
+        question: 'На клетчатой бумаге с размером клетки 1×1 изображён треугольник ABC. Найдите его площадь.',
+        svg: `
+          <svg viewBox="0 0 240 165" class="w-full max-w-xs" aria-label="Треугольник на клетчатой бумаге 1 на 1">
+            <g stroke="#cbd5e1" stroke-width="1">
+              <line x1="20" y1="20" x2="220" y2="20"/>
+              <line x1="20" y1="45" x2="220" y2="45"/>
+              <line x1="20" y1="70" x2="220" y2="70"/>
+              <line x1="20" y1="95" x2="220" y2="95"/>
+              <line x1="20" y1="120" x2="220" y2="120"/>
+              <line x1="20" y1="145" x2="220" y2="145"/>
+              <line x1="20" y1="20" x2="20" y2="145"/>
+              <line x1="45" y1="20" x2="45" y2="145"/>
+              <line x1="70" y1="20" x2="70" y2="145"/>
+              <line x1="95" y1="20" x2="95" y2="145"/>
+              <line x1="120" y1="20" x2="120" y2="145"/>
+              <line x1="145" y1="20" x2="145" y2="145"/>
+              <line x1="170" y1="20" x2="170" y2="145"/>
+              <line x1="195" y1="20" x2="195" y2="145"/>
+              <line x1="220" y1="20" x2="220" y2="145"/>
+            </g>
+            <polygon points="45,120 195,120 120,20" fill="rgba(79,70,229,0.22)" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="120" y1="20" x2="120" y2="120" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="45" cy="120" r="3" fill="#4f46e5"/>
+            <circle cx="195" cy="120" r="3" fill="#4f46e5"/>
+            <circle cx="120" cy="20" r="3" fill="#4f46e5"/>
+            <text x="36" y="137" font-size="12" font-weight="800" fill="#1e293b">A</text>
+            <text x="120" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">B</text>
+            <text x="199" y="137" font-size="12" font-weight="800" fill="#1e293b">C</text>
+          </svg>
+        `,
+        answer: '12', displayAnswer: '12',
+        hint: 'Посчитай по клеткам длину основания AC и длину высоты, проведённой из вершины B.',
+        solution: [
+          `Длина основания AC = 6 клеток.`,
+          `Высота из вершины B к основанию AC = 4 клетки.`,
+          `Площадь треугольника: S = ${frac(1, 2)} &middot; 6 &middot; 4 = <b>12</b>.`
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE & PERSISTENCE (PER-STUDENT IN CLASS 8 «Л»)
+    // =========================================================================
+    const STORAGE_KEY = 'oge8l_class_trainer_v1';
+    const emptyStudentStats = () => ({
+      xp: 0,
+      bestStreak: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      solvedIds: [],
+      mistakeIds: [],
+      updatedAt: null
+    });
+
+    function defaultDB() {
+      return {
+        activeStudentId: null,
+        soundOn: true,
+        students: {}
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultDB();
+        const parsed = JSON.parse(raw);
+        return { ...defaultDB(), ...parsed, students: parsed.students || {} };
+      } catch (e) {
+        return defaultDB();
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    let db = loadDB();
+    let lbSort = 'xp';
+    let resetMode = 'student'; // 'student' | 'class'
+    let rouletteTimer = null;
+    let rouletteWinnerId = null;
+
+    function getStudentById(id) {
+      return STUDENTS.find((s) => s.id === id) || STUDENTS[0];
+    }
+
+    function getStudentStats(id) {
+      if (!db.students[id]) db.students[id] = emptyStudentStats();
+      return { ...emptyStudentStats(), ...db.students[id] };
+    }
+
+    function getActiveStats() {
+      const id = db.activeStudentId || STUDENTS[0].id;
+      if (!db.students[id]) db.students[id] = emptyStudentStats();
+      return db.students[id];
+    }
+
+    let session = {
+      mode: 'mix',
+      topicId: null,
+      queue: [],
+      index: 0,
+      streak: 0,
+      hintUsed: false,
+      answered: false,
+      sessionXP: 0,
+      results: [],
+      timerId: null,
+      secondsLeft: 120
+    };
+
+    // Web Audio API synthesized sound effects
+    let audioCtx = null;
+    function playTone(type) {
+      if (!db.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'err') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'finish') {
+          osc.type = 'sine';
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            osc.frequency.setValueAtTime(f, now + i * 0.09);
+          });
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+          osc.start(now);
+          osc.stop(now + 0.52);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const el = $('toast');
+      $('toastText').textContent = text;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function getLevelInfo(xp) {
+      const levels = [
+        { min: 0, max: 100, title: 'Новичок', num: 1 },
+        { min: 100, max: 250, title: 'Исследователь', num: 2 },
+        { min: 250, max: 450, title: 'Знаток ОГЭ', num: 3 },
+        { min: 450, max: 700, title: 'Мастер решений', num: 4 },
+        { min: 700, max: 1000, title: 'Профи математики', num: 5 }
+      ];
+      let cur = levels[levels.length - 1];
+      for (const lv of levels) {
+        if (xp < lv.max) { cur = lv; break; }
+      }
+      const inLevel = xp - cur.min;
+      const span = Math.max(1, cur.max - cur.min);
+      return {
+        num: cur.num,
+        title: cur.title,
+        pct: Math.min(100, Math.round((inLevel / span) * 100)),
+        label: xp >= 1000 ? `${xp} XP (Максимум!)` : `${inLevel} / ${span} XP`
+      };
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeNumberInput(str) {
+      if (!str) return '';
+      return str.trim().replace(/\s+/g, '').replace(/−/g, '-').replace(/,/g, '.');
+    }
+
+    function numbersEqual(userRaw, expectedStr) {
+      const norm = normalizeNumberInput(userRaw);
+      if (norm === '' || !/^[-+]?\d+(\.\d+)?$/.test(norm)) return false;
+      const u = parseFloat(norm);
+      const e = parseFloat(expectedStr);
+      if (Number.isNaN(u) || Number.isNaN(e)) return false;
+      return Math.abs(u - e) < 1e-6;
+    }
+
+    function showView(viewId) {
+      ['viewStudents', 'viewHome', 'viewQuiz', 'viewResults', 'viewLeaderboard'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stopTimer() {
+      if (session.timerId) {
+        clearInterval(session.timerId);
+        session.timerId = null;
+      }
+    }
+
+    // Result Share Code encoding/decoding (UTF-8 safe Base64)
+    function encodeResultCode(studentId) {
+      const st = getStudentStats(studentId);
+      const payload = {
+        v: 1,
+        id: studentId,
+        xp: st.xp,
+        bs: st.bestStreak,
+        ta: st.totalAnswered,
+        tc: st.totalCorrect,
+        s: st.solvedIds,
+        m: st.mistakeIds,
+        t: Date.now()
+      };
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return 'OGE8L-' + btoa(bin);
+    }
+
+    function decodeResultCode(raw) {
+      const cleaned = raw.trim().replace(/\s+/g, '');
+      if (!cleaned.startsWith('OGE8L-')) throw new Error('Код должен начинаться с «OGE8L-».');
+      const b64 = cleaned.slice(6);
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const jsonStr = new TextDecoder().decode(bytes);
+      const data = JSON.parse(jsonStr);
+      if (!data.id || !STUDENTS.some((s) => s.id === data.id)) {
+        throw new Error('Ученик из кода не найден в списке 8 «Л».');
+      }
+      return data;
+    }
+
+    // =========================================================================
+    // RENDER: HEADER
+    // =========================================================================
+    function renderHeader() {
+      if (db.activeStudentId) {
+        const student = getStudentById(db.activeStudentId);
+        const st = getStudentStats(student.id);
+        $('hdrAvatar').textContent = getInitials(student.fullName);
+        $('hdrStudentName').textContent = getShortName(student.fullName);
+        $('hdrXP').textContent = `${st.xp} XP`;
+        $('hdrStreak').textContent = `${st.bestStreak}`;
+      } else {
+        $('hdrAvatar').textContent = '8Л';
+        $('hdrStudentName').textContent = 'Выбрать ученика';
+        $('hdrXP').textContent = '0 XP';
+        $('hdrStreak').textContent = '0';
+      }
+      const icon = db.soundOn ? 'volume-2' : 'volume-x';
+      $('soundToggle').innerHTML = `<i data-lucide="${icon}" class="h-4 w-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RENDER: STUDENT PICKER
+    // =========================================================================
+    function renderStudentPicker(filterQuery = '') {
+      stopTimer();
+      renderHeader();
+      const q = filterQuery.trim().toLowerCase();
+      const list = STUDENTS.filter((s) => s.fullName.toLowerCase().includes(q));
+      const grid = $('studentsGrid');
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Ученик с таким именем не найден.</div>`;
+      } else {
+        grid.innerHTML = list.map((s) => {
+          const origIdx = STUDENTS.findIndex((x) => x.id === s.id);
+          const st = getStudentStats(s.id);
+          const isActive = db.activeStudentId === s.id;
+          const acc = st.totalAnswered > 0 ? Math.round((st.totalCorrect / st.totalAnswered) * 100) + '%' : '—';
+          const parts = s.fullName.split(/\s+/);
+          const mainName = parts.length >= 2 ? `${parts[0]} ${parts[1]}` : s.fullName;
+          const patronymic = parts.length >= 3 ? parts.slice(2).join(' ') : '';
+          return `
+            <button type="button" data-pick="${s.id}" class="student-card card-hover flex items-center gap-3.5 rounded-2xl border-2 ${isActive ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200/90 bg-white'} p-4 text-left shadow-sm">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${getAvatarGrad(origIdx)} text-sm font-extrabold text-white shadow-sm">
+                ${getInitials(s.fullName)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-extrabold text-slate-900 sm:text-base">${mainName}</div>
+                ${patronymic ? `<div class="truncate text-[11px] font-medium text-slate-500">${patronymic}</div>` : ''}
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span class="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700">${st.xp} XP</span>
+                  <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">${st.solvedIds.length}/${TASKS.length}</span>
+                  <span class="text-slate-400">Точн. ${acc}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => selectStudent(btn.dataset.pick));
+        });
+      }
+
+      if (window.lucide) lucide.createIcons();
+      showView('viewStudents');
+    }
+
+    function selectStudent(id) {
+      db.activeStudentId = id;
+      saveDB();
+      $('rouletteBanner').classList.add('hidden');
+      $('rouletteBanner').classList.remove('flex');
+      renderHome();
+    }
+
+    function runRoulette() {
+      if (rouletteTimer) clearInterval(rouletteTimer);
+      $('studentSearch').value = '';
+      renderStudentPicker('');
+      $('rouletteBanner').classList.add('hidden');
+      $('rouletteBanner').classList.remove('flex');
+
+      const cards = Array.from(document.querySelectorAll('#studentsGrid .student-card'));
+      if (cards.length === 0) return;
+
+      let step = 0;
+      const totalSteps = 18 + Math.floor(Math.random() * 8);
+      let prevIdx = -1;
+
+      rouletteTimer = setInterval(() => {
+        if (prevIdx >= 0 && cards[prevIdx]) cards[prevIdx].classList.remove('roulette-active');
+        const idx = Math.floor(Math.random() * cards.length);
+        cards[idx].classList.add('roulette-active');
+        cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        prevIdx = idx;
+        playTone('tick');
+        step += 1;
+
+        if (step >= totalSteps) {
+          clearInterval(rouletteTimer);
+          rouletteTimer = null;
+          rouletteWinnerId = cards[idx].dataset.pick;
+          const winner = getStudentById(rouletteWinnerId);
+          $('rouletteWinnerName').textContent = getShortName(winner.fullName);
+          $('rouletteBanner').classList.remove('hidden');
+          $('rouletteBanner').classList.add('flex');
+          playTone('ok');
+          if (window.confetti) confetti({ particleCount: 55, spread: 60, origin: { y: 0.45 } });
+        }
+      }, 95);
+    }
+
+    // =========================================================================
+    // RENDER: HOME
+    // =========================================================================
+    function renderHome() {
+      stopTimer();
+      if (!db.activeStudentId) {
+        renderStudentPicker('');
+        return;
+      }
+      renderHeader();
+
+      const student = getStudentById(db.activeStudentId);
+      const stats = getActiveStats();
+      const lv = getLevelInfo(stats.xp);
+
+      $('heroStudentName').textContent = getShortName(student.fullName);
+      $('heroLevel').textContent = `Уровень ${lv.num} · ${lv.title}`;
+      $('xpProgressLabel').textContent = lv.label;
+      $('xpProgressBar').style.width = `${lv.pct}%`;
+
+      $('statSolved').textContent = `${stats.solvedIds.length}/${TASKS.length}`;
+      const acc = stats.totalAnswered > 0
+        ? `${Math.round((stats.totalCorrect / stats.totalAnswered) * 100)}%`
+        : '—';
+      $('statAccuracy').textContent = acc;
+      $('statStreak').textContent = `${stats.bestStreak}`;
+
+      const mCount = stats.mistakeIds.length;
+      $('mistakeCountBadge').textContent = `${mCount}`;
+      $('btnStartMistakes').classList.toggle('hidden', mCount === 0);
+
+      const grid = $('topicsGrid');
+      grid.innerHTML = TOPICS.map((t) => {
+        const tTasks = TASKS.filter((q) => q.topic === t.id);
+        const solvedCount = tTasks.filter((q) => stats.solvedIds.includes(q.id)).length;
+        const pct = Math.round((solvedCount / tTasks.length) * 100);
+        return `
+          <button type="button" data-topic="${t.id}" class="card-hover group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-sm">
+            <div>
+              <div class="mb-3 flex items-start justify-between gap-2">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${t.color} text-white shadow-sm transition group-hover:scale-105">
+                  <i data-lucide="${t.icon}" class="h-5 w-5"></i>
+                </div>
+                <span class="rounded-lg px-2.5 py-1 text-xs font-extrabold ring-1 ${t.soft}">${t.oge}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${t.title}</h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">${t.desc}</p>
+            </div>
+            <div class="mt-5">
+              <div class="mb-1.5 flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-500">Освоено ${solvedCount} из ${tTasks.length}</span>
+                <span class="${pct === 100 ? 'text-emerald-600' : 'text-indigo-600'}">${pct}%</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => startSession('topic', btn.dataset.topic));
+      });
+
+      if (window.lucide) lucide.createIcons();
+      showView('viewHome');
+    }
+
+    // =========================================================================
+    // RENDER: CLASS LEADERBOARD
+    // =========================================================================
+    function renderLeaderboard() {
+      stopTimer();
+      renderHeader();
+
+      const rows = STUDENTS.map((s, idx) => {
+        const st = getStudentStats(s.id);
+        const accuracy = st.totalAnswered > 0 ? Math.round((st.totalCorrect / st.totalAnswered) * 100) : -1;
+        return { student: s, origIdx: idx, st, accuracy, lv: getLevelInfo(st.xp) };
+      });
+
+      // Summary KPIs
+      const activeRows = rows.filter((r) => r.st.totalAnswered > 0);
+      const totalAnswers = rows.reduce((acc, r) => acc + r.st.totalAnswered, 0);
+      const totalCorrect = rows.reduce((acc, r) => acc + r.st.totalCorrect, 0);
+      $('lbTotalStudents').textContent = `${STUDENTS.length}`;
+      $('lbActiveStudents').textContent = `${activeRows.length}`;
+      $('lbTotalAnswers').textContent = `${totalAnswers}`;
+      $('lbAvgAccuracy').textContent = totalAnswers > 0 ? `${Math.round((totalCorrect / totalAnswers) * 100)}%` : '—';
+
+      // Podium (always by XP)
+      const byXp = [...rows].sort((a, b) => b.st.xp - a.st.xp || b.st.solvedIds.length - a.st.solvedIds.length);
+      const podium = $('lbPodium');
+      if (byXp[0] && byXp[0].st.xp > 0) {
+        const medals = [
+          { badge: '🥇 1 место', cls: 'border-amber-300 bg-gradient-to-br from-amber-50 to-yellow-50' },
+          { badge: '🥈 2 место', cls: 'border-slate-300 bg-gradient-to-br from-slate-50 to-white' },
+          { badge: '🥉 3 место', cls: 'border-orange-300 bg-gradient-to-br from-orange-50 to-amber-50/40' }
+        ];
+        const top3 = byXp.slice(0, 3).filter((r) => r.st.xp > 0);
+        podium.innerHTML = top3.map((r, i) => `
+          <button type="button" data-lbpick="${r.student.id}" class="card-hover flex items-center gap-3 rounded-2xl border-2 ${medals[i].cls} p-4 text-left shadow-sm">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${getAvatarGrad(r.origIdx)} text-xs font-extrabold text-white shadow-sm">
+              ${getInitials(r.student.fullName)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-extrabold text-slate-600">${medals[i].badge}</div>
+              <div class="truncate text-sm font-extrabold text-slate-900">${getShortName(r.student.fullName)}</div>
+              <div class="text-xs font-bold text-indigo-700">${r.st.xp} XP · ${r.st.solvedIds.length}/${TASKS.length}</div>
+            </div>
+          </button>
+        `).join('');
+        podium.classList.remove('hidden');
+        podium.querySelectorAll('[data-lbpick]').forEach((b) => {
+          b.addEventListener('click', () => selectStudent(b.dataset.lbpick));
+        });
+      } else {
+        podium.classList.add('hidden');
+      }
+
+      // Sort controls styling
+      document.querySelectorAll('.sort-btn').forEach((btn) => {
+        const active = btn.dataset.sort === lbSort;
+        btn.className = active
+          ? 'sort-btn rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white'
+          : 'sort-btn rounded-lg bg-slate-100 px-2.5 py-1 font-bold text-slate-600 hover:bg-slate-200';
+      });
+
+      // Sort table
+      const sorted = [...rows].sort((a, b) => {
+        if (lbSort === 'xp') return b.st.xp - a.st.xp || b.st.solvedIds.length - a.st.solvedIds.length || a.student.fullName.localeCompare(b.student.fullName, 'ru');
+        if (lbSort === 'solved') return b.st.solvedIds.length - a.st.solvedIds.length || b.st.xp - a.st.xp || a.student.fullName.localeCompare(b.student.fullName, 'ru');
+        if (lbSort === 'accuracy') return b.accuracy - a.accuracy || b.st.totalAnswered - a.st.totalAnswered || a.student.fullName.localeCompare(b.student.fullName, 'ru');
+        return a.student.fullName.localeCompare(b.student.fullName, 'ru');
+      });
+
+      const tbody = $('lbTableBody');
+      tbody.innerHTML = sorted.map((r, i) => {
+        const isCurrent = db.activeStudentId === r.student.id;
+        return `
+          <tr data-rowpick="${r.student.id}" class="cursor-pointer transition hover:bg-indigo-50/50 ${isCurrent ? 'bg-indigo-50/40' : ''}">
+            <td class="px-4 py-3 text-center text-xs font-extrabold text-slate-400">${i + 1}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2.5">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${getAvatarGrad(r.origIdx)} text-[10px] font-extrabold text-white">
+                  ${getInitials(r.student.fullName)}
+                </div>
+                <div class="font-semibold text-slate-900">${r.student.fullName}</div>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Ур. ${r.lv.num}</span>
+            </td>
+            <td class="px-4 py-3 text-center font-extrabold text-indigo-700">${r.st.xp}</td>
+            <td class="px-4 py-3 text-center font-semibold text-slate-700">${r.st.solvedIds.length}/${TASKS.length}</td>
+            <td class="px-4 py-3 text-center font-semibold ${r.accuracy >= 80 ? 'text-emerald-600' : r.accuracy >= 50 ? 'text-amber-600' : 'text-slate-400'}">
+              ${r.accuracy >= 0 ? r.accuracy + '%' : '—'}
+            </td>
+            <td class="px-4 py-3 text-center font-bold text-amber-600">${r.st.bestStreak}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-rowpick]').forEach((tr) => {
+        tr.addEventListener('click', () => selectStudent(tr.dataset.rowpick));
+      });
+
+      if (window.lucide) lucide.createIcons();
+      showView('viewLeaderboard');
+    }
+
+    // =========================================================================
+    // SESSION FLOW
+    // =========================================================================
+    function startSession(mode, topicId = null) {
+      if (!db.activeStudentId) {
+        renderStudentPicker('');
+        return;
+      }
+      stopTimer();
+      const stats = getActiveStats();
+      let queue = [];
+      if (mode === 'topic') {
+        queue = shuffle(TASKS.filter((t) => t.topic === topicId));
+      } else if (mode === 'mix') {
+        queue = shuffle(TASKS).slice(0, 10);
+      } else if (mode === 'blitz') {
+        queue = shuffle(TASKS);
+      } else if (mode === 'mistakes') {
+        queue = TASKS.filter((t) => stats.mistakeIds.includes(t.id));
+        if (queue.length === 0) queue = shuffle(TASKS).slice(0, 5);
+      }
+
+      session = {
+        mode, topicId, queue, index: 0, streak: 0,
+        hintUsed: false, answered: false, sessionXP: 0,
+        results: [], timerId: null, secondsLeft: 120
+      };
+
+      const isBlitz = mode === 'blitz';
+      $('quizTimerWrap').classList.toggle('hidden', !isBlitz);
+      $('quizTimerWrap').classList.toggle('flex', isBlitz);
+      if (isBlitz) {
+        updateTimerText();
+        session.timerId = setInterval(() => {
+          session.secondsLeft -= 1;
+          updateTimerText();
+          if (session.secondsLeft <= 0) {
+            stopTimer();
+            showResults();
+          }
+        }, 1000);
+      }
+
+      showView('viewQuiz');
+      renderQuestion();
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(Math.max(0, session.secondsLeft) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, session.secondsLeft) % 60).padStart(2, '0');
+      $('quizTimer').textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const task = session.queue[session.index];
+      if (!task) { showResults(); return; }
+      session.hintUsed = false;
+      session.answered = false;
+
+      const topicObj = TOPICS.find((t) => t.id === task.topic);
+      $('qOgeBadge').textContent = `Задание ${task.oge}`;
+      $('qTopicBadge').textContent = topicObj ? topicObj.title : '';
+      $('qText').innerHTML = task.question;
+
+      if (task.expr) {
+        $('qExpr').innerHTML = task.expr;
+        $('qExpr').classList.remove('hidden');
+      } else {
+        $('qExpr').classList.add('hidden');
+      }
+
+      if (task.svg) {
+        $('qSvgWrap').innerHTML = task.svg;
+        $('qSvgWrap').classList.remove('hidden');
+      } else {
+        $('qSvgWrap').classList.add('hidden');
+      }
+
+      $('qHintBox').classList.add('hidden');
+      $('btnHint').disabled = false;
+      $('btnHint').classList.remove('opacity-50');
+      $('feedbackPanel').classList.add('hidden');
+
+      const totalLabel = session.mode === 'blitz' ? `Блиц · #${session.index + 1}` : `${session.index + 1} / ${session.queue.length}`;
+      $('quizCounter').textContent = totalLabel;
+      const pct = session.mode === 'blitz'
+        ? Math.min(100, Math.round(((120 - session.secondsLeft) / 120) * 100))
+        : Math.round((session.index / session.queue.length) * 100);
+      $('quizProgressBar').style.width = `${Math.max(4, pct)}%`;
+
+      $('quizStreak').textContent = `${session.streak}`;
+      $('quizStreakBadge').classList.toggle('hidden', session.streak < 2);
+      $('quizStreakBadge').classList.toggle('flex', session.streak >= 2);
+
+      if (task.type === 'choice') {
+        $('answerInputWrap').classList.add('hidden');
+        const wrap = $('answerChoiceWrap');
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = task.options.map((opt, idx) => `
+          <button type="button" data-opt="${idx}" class="opt-btn flex items-center gap-3 rounded-2xl border-2 border-slate-200 bg-slate-50/70 px-4 py-3.5 text-left text-base font-bold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50/60 active:scale-[0.98]">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-extrabold text-slate-500 ring-1 ring-slate-200">${idx + 1}</span>
+            <span class="flex-1">${opt}</span>
+          </button>
+        `).join('');
+        wrap.querySelectorAll('.opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => handleChoice(parseInt(btn.dataset.opt, 10)));
+        });
+      } else {
+        $('answerChoiceWrap').classList.add('hidden');
+        $('answerInputWrap').classList.remove('hidden');
+        const inp = $('answerInput');
+        inp.value = '';
+        inp.disabled = false;
+        inp.className = 'w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-lg font-bold text-slate-900 transition placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100';
+        $('btnSubmitInput').disabled = false;
+        $('btnSubmitInput').classList.remove('opacity-50');
+        setTimeout(() => inp.focus(), 60);
+      }
+
+      const isLast = session.mode !== 'blitz' && session.index === session.queue.length - 1;
+      $('btnNextLabel').textContent = isLast ? 'Посмотреть итоги' : 'Следующая задача';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleChoice(idx) {
+      if (session.answered) return;
+      const task = session.queue[session.index];
+      const isCorrect = idx === task.answer;
+      const buttons = $('answerChoiceWrap').querySelectorAll('.opt-btn');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/60');
+        if (i === task.answer) {
+          btn.className = 'opt-btn flex items-center gap-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3.5 text-left text-base font-bold text-emerald-900 animate-pop';
+        } else if (i === idx && !isCorrect) {
+          btn.className = 'opt-btn flex items-center gap-3 rounded-2xl border-2 border-rose-500 bg-rose-50 px-4 py-3.5 text-left text-base font-bold text-rose-900 animate-shake';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+      finishQuestion(task, task.options[idx], isCorrect);
+    }
+
+    function handleInputSubmit() {
+      if (session.answered) return;
+      const task = session.queue[session.index];
+      const inp = $('answerInput');
+      const raw = inp.value;
+      if (normalizeNumberInput(raw) === '') {
+        inp.classList.add('border-rose-400', 'animate-shake');
+        setTimeout(() => inp.classList.remove('animate-shake'), 380);
+        inp.focus();
+        return;
+      }
+      const isCorrect = numbersEqual(raw, task.answer);
+      inp.disabled = true;
+      $('btnSubmitInput').disabled = true;
+      $('btnSubmitInput').classList.add('opacity-50');
+      inp.className = isCorrect
+        ? 'w-full rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3.5 text-lg font-bold text-emerald-900 animate-pop'
+        : 'w-full rounded-2xl border-2 border-rose-500 bg-rose-50 px-4 py-3.5 text-lg font-bold text-rose-900 animate-shake';
+      finishQuestion(task, raw.trim(), isCorrect);
+    }
+
+    function finishQuestion(task, userVal, isCorrect) {
+      session.answered = true;
+      const stats = getActiveStats();
+      stats.totalAnswered += 1;
+      stats.updatedAt = Date.now();
+
+      let gainedXP = 0;
+      if (isCorrect) {
+        stats.totalCorrect += 1;
+        session.streak += 1;
+        if (session.streak > stats.bestStreak) stats.bestStreak = session.streak;
+        gainedXP = session.hintUsed ? 10 : 15;
+        if (session.streak >= 3) gainedXP += 5;
+        stats.xp += gainedXP;
+        session.sessionXP += gainedXP;
+        if (!stats.solvedIds.includes(task.id)) stats.solvedIds.push(task.id);
+        stats.mistakeIds = stats.mistakeIds.filter((id) => id !== task.id);
+        playTone('ok');
+      } else {
+        session.streak = 0;
+        if (!stats.mistakeIds.includes(task.id)) stats.mistakeIds.push(task.id);
+        playTone('err');
+      }
+
+      saveDB();
+      renderHeader();
+      session.results.push({ task, userVal, isCorrect });
+
+      const banner = $('feedbackBanner');
+      const iconWrap = $('feedbackIconWrap');
+      if (isCorrect) {
+        banner.className = 'flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900';
+        iconWrap.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white';
+        iconWrap.innerHTML = '<i data-lucide="check" class="h-4 w-4"></i>';
+        $('feedbackTitle').textContent = session.streak >= 3 ? `Верно! Серия: ${session.streak} подряд` : 'Правильно!';
+        $('feedbackSub').innerHTML = `Ответ: <b>${task.displayAnswer}</b>`;
+        $('feedbackXP').textContent = `+${gainedXP} XP`;
+        $('feedbackXP').classList.remove('hidden');
+      } else {
+        banner.className = 'flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900';
+        iconWrap.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white';
+        iconWrap.innerHTML = '<i data-lucide="x" class="h-4 w-4"></i>';
+        $('feedbackTitle').textContent = 'Не совсем так — разберём решение!';
+        $('feedbackSub').innerHTML = `Правильный ответ: <b>${task.displayAnswer}</b>`;
+        $('feedbackXP').classList.add('hidden');
+      }
+
+      $('feedbackSolution').innerHTML = task.solution
+        .map((line, i) => `<div class="flex gap-2"><span class="font-bold text-indigo-600">${i + 1}.</span><span>${line}</span></div>`)
+        .join('');
+
+      $('feedbackPanel').classList.remove('hidden');
+      $('btnHint').disabled = true;
+      $('btnHint').classList.add('opacity-50');
+
+      const pct = session.mode === 'blitz'
+        ? Math.min(100, Math.round(((120 - session.secondsLeft) / 120) * 100))
+        : Math.round(((session.index + 1) / session.queue.length) * 100);
+      $('quizProgressBar').style.width = `${pct}%`;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (session.mode === 'blitz') {
+        if (session.secondsLeft <= 0) { showResults(); return; }
+        session.index += 1;
+        if (session.index >= session.queue.length) session.queue = session.queue.concat(shuffle(TASKS));
+        renderQuestion();
+        return;
+      }
+      session.index += 1;
+      if (session.index >= session.queue.length) showResults();
+      else renderQuestion();
+    }
+
+    // =========================================================================
+    // RESULTS VIEW
+    // =========================================================================
+    function showResults() {
+      stopTimer();
+      playTone('finish');
+
+      const student = getStudentById(db.activeStudentId);
+      const total = session.results.length;
+      const correct = session.results.filter((r) => r.isCorrect).length;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      $('resScore').textContent = `${correct}/${total}`;
+      $('resPct').textContent = `${pct}%`;
+      $('resXP').textContent = `+${session.sessionXP}`;
+
+      if (pct >= 80) {
+        $('resEmoji').textContent = '🏆';
+        $('resHeading').textContent = `Браво, ${getShortName(student.fullName)}!`;
+        $('resSub').textContent = 'Мощный результат — так держать на ОГЭ!';
+        if (window.confetti) confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } else if (pct >= 50) {
+        $('resEmoji').textContent = '💪';
+        $('resHeading').textContent = 'Хорошая работа!';
+        $('resSub').textContent = 'Результат сохранён в профиле 8 «Л».';
+      } else {
+        $('resEmoji').textContent = '📚';
+        $('resHeading').textContent = 'Отличная разминка!';
+        $('resSub').textContent = 'Посмотри разбор ошибок ниже — это самый быстрый рост.';
+      }
+
+      const mistakes = session.results.filter((r) => !r.isCorrect);
+      $('btnRetryMistakes').classList.toggle('hidden', mistakes.length === 0);
+
+      $('resReviewList').innerHTML = total === 0
+        ? '<p class="text-sm text-slate-500">За это время не было дано ни одного ответа.</p>'
+        : session.results.map((r) => `
+          <div class="rounded-2xl border ${r.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} p-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200">${r.task.oge}</span>
+                  <span class="text-xs font-semibold text-slate-700">${r.task.question}</span>
+                </div>
+                ${r.task.expr ? `<div class="mt-1 text-sm font-bold text-slate-900">${r.task.expr}</div>` : ''}
+                <div class="mt-1.5 flex flex-wrap gap-3 text-xs">
+                  <span class="${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'} font-semibold">Твой ответ: ${r.userVal}</span>
+                  ${!r.isCorrect ? `<span class="font-bold text-slate-800">Правильный: ${r.task.displayAnswer}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${r.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">
+                <i data-lucide="${r.isCorrect ? 'check' : 'x'}" class="h-4 w-4"></i>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      if (window.lucide) lucide.createIcons();
+      showView('viewResults');
+    }
+
+    // =========================================================================
+    // TEACHER EXPORT / IMPORT HELPERS
+    // =========================================================================
+    function exportCsv() {
+      const headers = ['№', 'ФИО', 'Уровень', 'XP', 'Освоено из 25', 'Всего ответов', 'Правильных', 'Точность %', 'Лучшая серия'];
+      const lines = [headers.join(';')];
+      STUDENTS.forEach((s, i) => {
+        const st = getStudentStats(s.id);
+        const acc = st.totalAnswered > 0 ? Math.round((st.totalCorrect / st.totalAnswered) * 100) : 0;
+        const lv = getLevelInfo(st.xp).num;
+        lines.push([i + 1, `"${s.fullName}"`, lv, st.xp, st.solvedIds.length, st.totalAnswered, st.totalCorrect, acc, st.bestStreak].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `oge_8L_results.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Файл CSV скачан для Excel');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `oge_8L_backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия класса сохранена');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    $('brandBtn').addEventListener('click', () => (db.activeStudentId ? renderHome() : renderStudentPicker($('studentSearch').value)));
+    $('navProfileBtn').addEventListener('click', () => renderStudentPicker(''));
+    $('btnSwitchStudentHero').addEventListener('click', () => renderStudentPicker(''));
+    $('navLeaderboardBtn').addEventListener('click', renderLeaderboard);
+    $('btnPickerToLeaderboard').addEventListener('click', renderLeaderboard);
+    $('btnHomeToLeaderboard').addEventListener('click', renderLeaderboard);
+    $('btnLbBack').addEventListener('click', () => (db.activeStudentId ? renderHome() : renderStudentPicker('')));
+
+    $('btnRoulette').addEventListener('click', runRoulette);
+    $('btnLbRoulette').addEventListener('click', runRoulette);
+    $('btnOpenWinner').addEventListener('click', () => { if (rouletteWinnerId) selectStudent(rouletteWinnerId); });
+    $('studentSearch').addEventListener('input', (e) => renderStudentPicker(e.target.value));
+
+    $('btnBackHome').addEventListener('click', renderHome);
+    $('btnResHome').addEventListener('click', renderHome);
+    $('btnStartMix').addEventListener('click', () => startSession('mix'));
+    $('btnStartBlitz').addEventListener('click', () => startSession('blitz'));
+    $('btnStartMistakes').addEventListener('click', () => startSession('mistakes'));
+    $('btnPlayAgain').addEventListener('click', () => startSession(session.mode, session.topicId));
+    $('btnRetryMistakes').addEventListener('click', () => startSession('mistakes'));
+
+    $('btnSubmitInput').addEventListener('click', handleInputSubmit);
+    $('answerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (session.answered) nextQuestion();
+        else handleInputSubmit();
+      }
+    });
+
+    document.querySelectorAll('[data-insert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        const inp = $('answerInput');
+        inp.value += btn.dataset.insert;
+        inp.focus();
+      });
+    });
+
+    $('btnHint').addEventListener('click', () => {
+      if (session.answered) return;
+      const task = session.queue[session.index];
+      session.hintUsed = true;
+      $('qHintText').innerHTML = task.hint;
+      $('qHintBox').classList.remove('hidden');
+      $('btnHint').disabled = true;
+      $('btnHint').classList.add('opacity-50');
+    });
+
+    $('btnNextQuestion').addEventListener('click', nextQuestion);
+
+    $('soundToggle').addEventListener('click', () => {
+      db.soundOn = !db.soundOn;
+      saveDB();
+      renderHeader();
+    });
+
+    // Copy student share code
+    function handleCopyMyCode() {
+      if (!db.activeStudentId) return;
+      const code = encodeResultCode(db.activeStudentId);
+      copyTextFallback(code);
+      showToast('Код результата скопирован! Отправь его учителю.');
+    }
+    $('btnCopyMyCodeHome').addEventListener('click', handleCopyMyCode);
+    $('btnCopyCodeResult').addEventListener('click', handleCopyMyCode);
+
+    // Import code modal
+    $('btnOpenImportCode').addEventListener('click', () => {
+      $('importCodeTextarea').value = '';
+      $('importCodeError').classList.add('hidden');
+      $('importCodeModal').classList.remove('hidden');
+      $('importCodeModal').classList.add('flex');
+      setTimeout(() => $('importCodeTextarea').focus(), 60);
+    });
+    const closeImportModal = () => {
+      $('importCodeModal').classList.add('hidden');
+      $('importCodeModal').classList.remove('flex');
+    };
+    $('btnCloseImportModal').addEventListener('click', closeImportModal);
+    $('btnCancelImportCode').addEventListener('click', closeImportModal);
+    $('btnApplyImportCode').addEventListener('click', () => {
+      try {
+        const data = decodeResultCode($('importCodeTextarea').value);
+        db.students[data.id] = {
+          xp: Number(data.xp) || 0,
+          bestStreak: Number(data.bs) || 0,
+          totalAnswered: Number(data.ta) || 0,
+          totalCorrect: Number(data.tc) || 0,
+          solvedIds: Array.isArray(data.s) ? data.s : [],
+          mistakeIds: Array.isArray(data.m) ? data.m : [],
+          updatedAt: data.t || Date.now()
+        };
+        saveDB();
+        closeImportModal();
+        renderLeaderboard();
+        const st = getStudentById(data.id);
+        showToast(`Обновлено: ${getShortName(st.fullName)} (${data.xp} XP)`);
+      } catch (err) {
+        $('importCodeError').textContent = err.message || 'Неверный формат кода.';
+        $('importCodeError').classList.remove('hidden');
+      }
+    });
+
+    // Export CSV / JSON & Import JSON
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnExportJson').addEventListener('click', exportJson);
+    $('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed.students !== 'object') throw new Error('bad');
+          db = { ...defaultDB(), ...parsed };
+          saveDB();
+          renderLeaderboard();
+          showToast('Резервная копия класса загружена');
+        } catch (err) {
+          showToast('Не удалось прочитать файл копии');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Sort buttons
+    document.querySelectorAll('.sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lbSort = btn.dataset.sort;
+        renderLeaderboard();
+      });
+    });
+
+    // Reset modal (student or entire class)
+    $('btnResetStats').addEventListener('click', () => {
+      resetMode = 'student';
+      const student = getStudentById(db.activeStudentId);
+      $('resetModalTitle').textContent = `Сбросить профиль?`;
+      $('resetModalDesc').textContent = `Прогресс ученика ${getShortName(student.fullName)} (XP, серия и решённые задачи) будет очищен.`;
+      $('resetModal').classList.remove('hidden');
+      $('resetModal').classList.add('flex');
+    });
+    $('btnResetClass').addEventListener('click', () => {
+      resetMode = 'class';
+      $('resetModalTitle').textContent = 'Сбросить весь класс 8 «Л»?';
+      $('resetModalDesc').textContent = 'Результаты всех 29 учеников будут очищены. Перед этим можно сохранить резервную копию.';
+      $('resetModal').classList.remove('hidden');
+      $('resetModal').classList.add('flex');
+    });
+    $('btnCancelReset').addEventListener('click', () => {
+      $('resetModal').classList.add('hidden');
+      $('resetModal').classList.remove('flex');
+    });
+    $('btnConfirmReset').addEventListener('click', () => {
+      if (resetMode === 'student' && db.activeStudentId) {
+        db.students[db.activeStudentId] = emptyStudentStats();
+        saveDB();
+        $('resetModal').classList.add('hidden');
+        $('resetModal').classList.remove('flex');
+        renderHome();
+        showToast('Профиль сброшен');
+      } else {
+        db.students = {};
+        saveDB();
+        $('resetModal').classList.add('hidden');
+        $('resetModal').classList.remove('flex');
+        renderLeaderboard();
+        showToast('Результаты класса очищены');
+      }
+    });
+
+    // Global keyboard shortcuts during quiz
+    document.addEventListener('keydown', (e) => {
+      if ($('viewQuiz').classList.contains('hidden')) return;
+      const task = session.queue[session.index];
+      if (!task) return;
+      if (e.key === 'Enter' && session.answered && document.activeElement !== $('answerInput')) {
+        e.preventDefault();
+        nextQuestion();
+      } else if (!session.answered && task.type === 'choice' && ['1', '2', '3', '4'].includes(e.key)) {
+        handleChoice(parseInt(e.key, 10) - 1);
+      }
+    });
+
+    // Initial render: show student picker first if no active student selected
+    if (db.activeStudentId && STUDENTS.some((s) => s.id === db.activeStudentId)) {
+      renderHome();
+    } else {
+      renderStudentPicker('');
+    }
+  </script>
+</body>
+</html>
