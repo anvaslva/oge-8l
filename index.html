@@ -160,9 +160,11 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span id="heroLevel" class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm">Уровень 1 · Новичок</span>
                   <button id="btnSwitchStudentHero" class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm transition hover:bg-white/30">
+                    <span id="heroBadgeEmoji" class="hidden"></span>
                     <span id="heroStudentName">Ученик 8 «Л»</span>
                     <i data-lucide="repeat" class="h-3 w-3"></i>
                   </button>
+                  <span id="heroCustomTitle" class="hidden inline-flex items-center rounded-full bg-amber-300/90 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 shadow-sm"></span>
                 </div>
                 <button id="btnEditAvatarText" class="text-xs font-semibold text-indigo-100 underline decoration-indigo-300/60 underline-offset-2 transition hover:text-white">
                   Изменить аватарку или ПИН
@@ -214,14 +216,21 @@
                 <div id="xpProgressBar" class="h-full rounded-full bg-amber-300 transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
-            <div class="col-span-3 flex gap-2 pt-1">
-              <button id="btnCopyMyCodeHome" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
-                <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
-                Код результата
+            <div class="col-span-3 flex items-center justify-between gap-2 pt-1">
+              <button id="btnOpenShop" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-950 shadow-sm transition hover:bg-amber-300 active:scale-[0.98]">
+                <span>🪙</span>
+                <span id="heroCoins">50</span>
+                <span>· Магазин</span>
               </button>
               <button id="btnHomeToLeaderboard" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
                 <i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-300"></i>
                 Рейтинг
+              </button>
+            </div>
+            <div class="col-span-3">
+              <button id="btnCopyMyCodeHome" class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
+                <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
+                Код результата
               </button>
             </div>
           </div>
@@ -1012,6 +1021,33 @@
   </div>
 
   <!-- Formulas Cheat-Sheet Modal -->
+  <!-- Shop Modal (Coins: Frames, Titles, Medals) -->
+  <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-400 text-xl shadow-sm">🪙</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Магазин 8 «Л»</h3>
+            <p class="text-xs font-semibold text-slate-600">Твой баланс: <b id="shopCoinBalance" class="text-amber-700">50 🪙</b></p>
+          </div>
+        </div>
+        <button id="btnCloseShop" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="flex gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+        <button type="button" data-shoptab="frame" class="shop-tab rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition">Рамки</button>
+        <button type="button" data-shoptab="title" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Титулы</button>
+        <button type="button" data-shoptab="badge" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Медали</button>
+      </div>
+      <div id="shopGrid" class="grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2"></div>
+      <div class="border-t border-slate-100 bg-slate-50 px-5 py-3 text-center text-[11px] font-semibold text-slate-500">
+        Зарабатывай 🪙 за каждую решённую задачу: 10 (обычная), 20 (Часть 2 / ЕГЭ), 30 (Олимпиада) и ×2 за Задачу дня!
+      </div>
+    </div>
+  </div>
+
   <div id="formulasModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
       <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 to-indigo-50 px-5 py-4">
@@ -1401,7 +1437,8 @@
       xp: 0, bestStreak: 0, totalAnswered: 0, totalCorrect: 0,
       solvedIds: [], mistakeIds: [], updatedAt: null,
       pin: null, avatarEmoji: null, avatarPhoto: null, avatarColorIdx: null,
-      dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null
+      dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
+      coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null
     });
 
     function defaultDB() {
@@ -1492,6 +1529,11 @@
         dailyDoneDate: st.dailyDoneDate || null,
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
         freezeUsedDate: st.freezeUsedDate || null,
+        coins: typeof st.coins === 'number' ? st.coins : 50,
+        ownedItems: Array.isArray(st.ownedItems) ? st.ownedItems : [],
+        activeFrame: st.activeFrame || null,
+        activeTitle: st.activeTitle || null,
+        activeBadge: st.activeBadge || null,
         hasAccount: true,
         updatedAt: Date.now()
       };
@@ -1539,6 +1581,11 @@
               dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
               freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
               freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
+              coins: typeof data.coins === 'number' ? data.coins : local.coins,
+              ownedItems: Array.isArray(data.ownedItems) ? data.ownedItems : local.ownedItems,
+              activeFrame: data.activeFrame !== undefined ? data.activeFrame : local.activeFrame,
+              activeTitle: data.activeTitle !== undefined ? data.activeTitle : local.activeTitle,
+              activeBadge: data.activeBadge !== undefined ? data.activeBadge : local.activeBadge,
               updatedAt: data.updatedAt || local.updatedAt
             };
           });
@@ -2194,6 +2241,131 @@
       return msg;
     }
 
+    const SHOP_ITEMS = [
+      // Рамки для аватарки
+      { id: 'fr_gold', type: 'frame', name: 'Золотая', price: 80, ringClass: 'ring-4 ring-amber-400 shadow-lg shadow-amber-300/60', preview: 'bg-amber-100 ring-4 ring-amber-400' },
+      { id: 'fr_emerald', type: 'frame', name: 'Изумруд', price: 90, ringClass: 'ring-4 ring-emerald-400 shadow-lg shadow-emerald-300/60', preview: 'bg-emerald-50 ring-4 ring-emerald-400' },
+      { id: 'fr_neon', type: 'frame', name: 'Неон', price: 100, ringClass: 'ring-4 ring-cyan-400 shadow-lg shadow-cyan-400/70', preview: 'bg-cyan-50 ring-4 ring-cyan-400' },
+      { id: 'fr_ruby', type: 'frame', name: 'Рубин', price: 100, ringClass: 'ring-4 ring-rose-500 shadow-lg shadow-rose-400/60', preview: 'bg-rose-50 ring-4 ring-rose-500' },
+      { id: 'fr_violet', type: 'frame', name: 'Космос', price: 130, ringClass: 'ring-4 ring-fuchsia-500 shadow-lg shadow-purple-400/70', preview: 'bg-fuchsia-50 ring-4 ring-fuchsia-500' },
+      { id: 'fr_legend', type: 'frame', name: 'Легенда', price: 200, ringClass: 'ring-4 ring-amber-300 outline outline-2 outline-offset-2 outline-fuchsia-500 shadow-lg shadow-amber-300/70', preview: 'bg-gradient-to-br from-amber-100 to-fuchsia-100 ring-4 ring-amber-300' },
+      // Титулы
+      { id: 'ti_fipi', type: 'title', name: 'Агент ФИПИ', price: 90, desc: 'Секретный статус в рейтинге' },
+      { id: 'ti_brain', type: 'title', name: 'Главный по формулам', price: 100, desc: 'Знаток всех шпаргалок' },
+      { id: 'ti_speed', type: 'title', name: 'Спидраннер 8 «Л»', price: 110, desc: 'Для тех, кто решает быстрее всех' },
+      { id: 'ti_pyth', type: 'title', name: 'Повелитель Пифагора', price: 120, desc: 'Гроза любой геометрии' },
+      { id: 'ti_zero', type: 'title', name: 'Без единой ошибки', price: 150, desc: 'Снайперская точность' },
+      { id: 'ti_king', type: 'title', name: 'Легенда ОГЭ', price: 220, desc: 'Высший титул 8 «Л»' },
+      // Медали
+      { id: 'bg_rocket', type: 'badge', name: 'Ракета', icon: '🚀', price: 80 },
+      { id: 'bg_star', type: 'badge', name: 'Суперзвезда', icon: '🌟', price: 90 },
+      { id: 'bg_owl', type: 'badge', name: 'Мудрая сова', icon: '🦉', price: 100 },
+      { id: 'bg_diamond', type: 'badge', name: 'Бриллиант', icon: '💎', price: 120 },
+      { id: 'bg_crown', type: 'badge', name: 'Корона', icon: '👑', price: 150 },
+      { id: 'bg_trophy', type: 'badge', name: 'Кубок 8 «Л»', icon: '🏆', price: 180 }
+    ];
+
+    let shopTab = 'frame';
+    function getShopItem(id) { return SHOP_ITEMS.find((x) => x.id === id) || null; }
+    function getFrameClass(st) {
+      const it = st && st.activeFrame ? getShopItem(st.activeFrame) : null;
+      return it ? it.ringClass : '';
+    }
+    function getTitleText(st) {
+      const it = st && st.activeTitle ? getShopItem(st.activeTitle) : null;
+      return it ? it.name : '';
+    }
+    function getBadgeIcon(st) {
+      const it = st && st.activeBadge ? getShopItem(st.activeBadge) : null;
+      return it ? it.icon : '';
+    }
+
+    function openShopModal() {
+      if (!db.activeStudentId) return;
+      renderShop();
+      const m = $('shopModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeShopModal() {
+      const m = $('shopModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderShop() {
+      const st = getActiveStats();
+      const coins = typeof st.coins === 'number' ? st.coins : 50;
+      const owned = Array.isArray(st.ownedItems) ? st.ownedItems : [];
+      $('shopCoinBalance').textContent = `${coins} 🪙`;
+
+      document.querySelectorAll('.shop-tab').forEach((btn) => {
+        btn.className = btn.dataset.shoptab === shopTab
+          ? 'shop-tab rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition'
+          : 'shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100';
+      });
+
+      const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : st.activeBadge);
+      const items = SHOP_ITEMS.filter((it) => it.type === shopTab);
+      $('shopGrid').innerHTML = items.map((it) => {
+        const isOwned = owned.includes(it.id);
+        const isEquipped = activeId === it.id;
+        let previewHtml = '';
+        if (it.type === 'frame') {
+          previewHtml = `<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-extrabold text-slate-700 ${it.preview}">8Л</div>`;
+        } else if (it.type === 'badge') {
+          previewHtml = `<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-3xl ring-1 ring-amber-200">${it.icon}</div>`;
+        } else {
+          previewHtml = `<div class="mx-auto inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900 ring-1 ring-amber-300">${it.name}</div>`;
+        }
+        let btnHtml = '';
+        if (isEquipped) {
+          btnHtml = `<button type="button" data-shop-action="unequip" data-shop-id="${it.id}" class="w-full rounded-xl bg-emerald-100 px-3 py-2 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-200">Надето · Снять</button>`;
+        } else if (isOwned) {
+          btnHtml = `<button type="button" data-shop-action="equip" data-shop-id="${it.id}" class="w-full rounded-xl bg-indigo-600 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700">Надеть</button>`;
+        } else {
+          const afford = coins >= it.price;
+          btnHtml = `<button type="button" data-shop-action="buy" data-shop-id="${it.id}" ${afford ? '' : 'disabled'} class="w-full rounded-xl bg-amber-400 px-3 py-2 text-xs font-extrabold text-amber-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-45">Купить · ${it.price} 🪙</button>`;
+        }
+        return `
+          <div class="flex flex-col justify-between gap-3 rounded-2xl border ${isEquipped ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 text-center shadow-sm">
+            <div class="space-y-2">
+              ${previewHtml}
+              <div class="text-sm font-extrabold text-slate-900">${it.name}</div>
+              ${it.desc ? `<div class="text-[11px] font-medium text-slate-500">${it.desc}</div>` : ''}
+            </div>
+            ${btnHtml}
+          </div>`;
+      }).join('');
+
+      $('shopGrid').querySelectorAll('[data-shop-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.shopId;
+          const act = btn.dataset.shopAction;
+          const it = getShopItem(id);
+          if (!it) return;
+          const cur = getActiveStats();
+          if (!Array.isArray(cur.ownedItems)) cur.ownedItems = [];
+          const field = it.type === 'frame' ? 'activeFrame' : (it.type === 'title' ? 'activeTitle' : 'activeBadge');
+          if (act === 'buy') {
+            if ((cur.coins || 0) < it.price) return;
+            cur.coins -= it.price;
+            if (!cur.ownedItems.includes(id)) cur.ownedItems.push(id);
+            cur[field] = id;
+            showToast(`Куплено и надето: ${it.name}!`);
+          } else if (act === 'equip') {
+            cur[field] = id;
+            showToast(`Надето: ${it.name}`);
+          } else if (act === 'unequip') {
+            cur[field] = null;
+            showToast('Снято');
+          }
+          cur.updatedAt = Date.now();
+          saveDB(); syncStudentToCloud(db.activeStudentId);
+          renderShop(); renderHome();
+        });
+      });
+    }
+
     function renderHomeDailyAndStreak(st) {
       const today = getTodayKey();
       const dt = getDailyTask();
@@ -2265,6 +2437,21 @@
       const allTasks = getAllTasks();
 
       $('heroAvatarInner').innerHTML = renderAvatarHTML(student.id, 'text-2xl');
+      const heroFrame = getFrameClass(stats);
+      $('btnEditAvatarHero').className = heroFrame
+        ? `group relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/20 text-lg font-extrabold text-white transition hover:scale-105 ${heroFrame}`
+        : 'group relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/20 text-lg font-extrabold text-white ring-2 ring-white/40 transition hover:scale-105';
+      const heroBadge = getBadgeIcon(stats);
+      if ($('heroBadgeEmoji')) {
+        $('heroBadgeEmoji').textContent = heroBadge;
+        $('heroBadgeEmoji').classList.toggle('hidden', !heroBadge);
+      }
+      const heroTitle = getTitleText(stats);
+      if ($('heroCustomTitle')) {
+        $('heroCustomTitle').textContent = heroTitle;
+        $('heroCustomTitle').classList.toggle('hidden', !heroTitle);
+      }
+      if ($('heroCoins')) $('heroCoins').textContent = `${typeof stats.coins === 'number' ? stats.coins : 50}`;
       $('heroStudentName').textContent = getShortName(student.fullName);
       $('heroLevel').textContent = `Уровень ${lv.num} · ${lv.title}`;
       $('heroTaskTotalCount').textContent = `${allTasks.length}`;
@@ -2382,10 +2569,16 @@
           <td class="px-4 py-3 text-center text-xs font-extrabold text-slate-400">${i + 1}</td>
           <td class="px-4 py-3">
             <div class="flex items-center gap-2.5">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${getAvatarGradient(r.student.id)} text-[10px] font-extrabold text-white">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${getAvatarGradient(r.student.id)} text-[10px] font-extrabold text-white ${getFrameClass(r.st)}">
                 ${renderAvatarHTML(r.student.id, 'text-base')}
               </div>
-              <div class="font-semibold text-slate-900">${r.student.fullName}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slate-900">
+                  <span>${getBadgeIcon(r.st)}</span>
+                  <span>${r.student.fullName}</span>
+                </div>
+                ${getTitleText(r.st) ? `<div class="mt-0.5 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">${getTitleText(r.st)}</div>` : ''}
+              </div>
             </div>
           </td>
           <td class="px-4 py-3 text-center"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Ур. ${r.lv.num}</span></td>
@@ -2733,6 +2926,11 @@
         const streakToast = updateDayStreakOnSolve(stats);
         if (isFreshDaily) setTimeout(() => showToast('🌟 Задача дня выполнена! ×2 XP начислено!'), 200);
         else if (streakToast) setTimeout(() => showToast(streakToast), 200);
+        let baseCoins = task.topic === 'olymp' ? 30 : ((task.isPart2 || task.topic === 'ege_plan') ? 20 : 10);
+        if (isFreshDaily) baseCoins *= 2;
+        const gainedCoins = baseCoins + (session.streak >= 3 ? 5 : 0);
+        stats.coins = (typeof stats.coins === 'number' ? stats.coins : 50) + gainedCoins;
+        session.lastGainedCoins = gainedCoins;
         stats.xp += gainedXP; session.sessionXP += gainedXP;
         if (!stats.solvedIds.includes(task.id)) stats.solvedIds.push(task.id);
         stats.mistakeIds = stats.mistakeIds.filter((id) => id !== task.id);
@@ -2753,7 +2951,7 @@
         iconWrap.innerHTML = '<i data-lucide="check" class="h-4 w-4"></i>';
         $('feedbackTitle').textContent = session.streak >= 3 ? `Верно! Серия: ${session.streak} подряд` : 'Правильно!';
         $('feedbackSub').innerHTML = `Ответ: <b>${task.displayAnswer}</b>`;
-        $('feedbackXP').textContent = `+${gainedXP} XP`; $('feedbackXP').classList.remove('hidden');
+        $('feedbackXP').textContent = `+${gainedXP} XP · +${session.lastGainedCoins || 10} 🪙`; $('feedbackXP').classList.remove('hidden');
       } else {
         banner.className = 'flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900';
         iconWrap.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white';
@@ -3018,6 +3216,12 @@
     // Homework Start & Teacher HW Builder
     $('btnStartHomework').addEventListener('click', () => startSession('homework'));
     $('btnStartDaily').addEventListener('click', () => startSession('daily'));
+    $('btnOpenShop').addEventListener('click', openShopModal);
+    $('btnCloseShop').addEventListener('click', closeShopModal);
+    $('shopModal').addEventListener('click', (e) => { if (e.target === $('shopModal')) closeShopModal(); });
+    document.querySelectorAll('.shop-tab').forEach((btn) => {
+      btn.addEventListener('click', () => { shopTab = btn.dataset.shoptab; renderShop(); });
+    });
     $('btnBuyFreeze').addEventListener('click', () => {
       if (!db.activeStudentId) return;
       const stats = getActiveStats();
