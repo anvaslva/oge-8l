@@ -431,6 +431,33 @@
         </div>
       </div>
 
+      <!-- Weekly Grand Prize Card -->
+      <div id="homeWeeklyPrizeCard" class="rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 p-4 shadow-md sm:p-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-3">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-2xl shadow-md shadow-amber-200">
+              🏆
+            </div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-amber-900 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-amber-100">Суперприз недели</span>
+                <span id="weeklyCountdown" class="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300">Итоги в воскресенье</span>
+              </div>
+              <div id="weeklyPrizeTitle" class="text-base font-black text-slate-900 sm:text-lg">Секретный суперприз от Мамы Владимировны 🏆</div>
+              <div id="weeklyPrevWinner" class="hidden text-[11px] font-bold text-amber-800"></div>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-3 rounded-2xl border border-amber-200 bg-white/90 px-4 py-2.5 shadow-sm">
+            <div id="weeklyLeaderAvatar" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-extrabold text-white">8Л</div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wide text-amber-700">Сейчас лидирует</div>
+              <div id="weeklyLeaderName" class="text-sm font-black text-slate-900">Пока нет лидера</div>
+              <div id="weeklyLeaderXp" class="text-[11px] font-bold text-indigo-700">0 XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Calendar of Upcoming Tests & Quizzes -->
       <div id="homeExamsCard" class="hidden rounded-3xl border border-rose-200 bg-white p-4 shadow-sm sm:p-5">
         <div class="mb-3 flex items-center justify-between gap-2">
@@ -1143,6 +1170,28 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Teacher: Weekly Grand Prize -->
+      <div class="rounded-3xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-5 shadow-sm sm:p-6">
+        <div class="mb-3 flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-xl shadow-sm">🏆</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Суперприз по итогам недели</h3>
+            <p class="text-xs font-medium text-slate-600">Меняйте описание приза и награждайте текущего лидера класса одной кнопкой</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <input id="wpTitleInput" type="text" placeholder="Например: Пятёрка в журнал и шоколадка!"
+            class="w-full flex-1 rounded-xl border border-amber-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-amber-500" />
+          <button id="btnSaveWeeklyPrize" type="button" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-amber-600">
+            Сохранить приз
+          </button>
+          <button id="btnAwardWeeklyLeader" type="button" class="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-amber-600">
+            Наградить лидера (+200 🪙 / +150 XP)
+          </button>
+        </div>
+        <div id="wpTeacherStatus" class="mt-2 text-xs font-semibold text-amber-900"></div>
       </div>
 
       <!-- Teacher: Exams & Study Materials Calendar -->
@@ -2047,6 +2096,7 @@
         customTasks: [],
         homework: null,
         exams: [],
+        weeklyPrize: null,
         students: {}
       };
     }
@@ -2148,6 +2198,7 @@
         customTasks: Array.isArray(db.customTasks) ? db.customTasks : [],
         homework: db.homework || null,
         exams: Array.isArray(db.exams) ? db.exams : [],
+        weeklyPrize: db.weeklyPrize || null,
         updatedAt: Date.now()
       }, { merge: true }).catch(() => {});
     }
@@ -2227,10 +2278,11 @@
           if (Array.isArray(data.customTasks)) db.customTasks = data.customTasks;
           if (data.homework !== undefined) db.homework = data.homework;
           if (Array.isArray(data.exams)) db.exams = data.exams;
+          if (data.weeklyPrize !== undefined) db.weeklyPrize = data.weeklyPrize;
           saveDB();
           renderHeader();
           const vh = document.getElementById('viewHome');
-          if (vh && !vh.classList.contains('hidden')) { renderHomeHomeworkCard(getActiveStats()); renderHomeExamsCard(); }
+          if (vh && !vh.classList.contains('hidden')) { renderHomeHomeworkCard(getActiveStats()); renderHomeWeeklyPrize(); renderHomeExamsCard(); }
         }, () => {});
       } catch (e) {
         setCloudStatus(false, 'Офлайн');
@@ -3316,6 +3368,65 @@
       return `${d} ${months[m - 1] || m} ${y}`;
     }
 
+    function getWeeklyLeader() {
+      const sorted = STUDENTS.map((s) => ({ student: s, st: getStudentStats(s.id) }))
+        .sort((a, b) => (Number(b.st.xp) || 0) - (Number(a.st.xp) || 0));
+      return sorted[0] && (Number(sorted[0].st.xp) || 0) > 0 ? sorted[0] : null;
+    }
+
+    function getCountdownToSundayEnd() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Sun
+      const daysUntilSun = day === 0 ? 0 : 7 - day;
+      const target = new Date(now);
+      target.setDate(now.getDate() + daysUntilSun);
+      target.setHours(23, 59, 59, 999);
+      const diffMs = Math.max(0, target.getTime() - now.getTime());
+      const d = Math.floor(diffMs / 86400000);
+      const h = Math.floor((diffMs % 86400000) / 3600000);
+      return d > 0 ? `До итогов: ${d} дн. ${h} ч.` : `До итогов: ${h} ч.`;
+    }
+
+    function renderHomeWeeklyPrize() {
+      const wp = db.weeklyPrize || {};
+      const titleEl = $('weeklyPrizeTitle');
+      if (titleEl) titleEl.textContent = wp.title || 'Секретный суперприз от Мамы Владимировны 🏆';
+      const cdEl = $('weeklyCountdown');
+      if (cdEl) cdEl.textContent = getCountdownToSundayEnd();
+      const prevEl = $('weeklyPrevWinner');
+      if (prevEl) {
+        if (wp.lastWinnerName) {
+          prevEl.textContent = `Прошлый победитель: ${wp.lastWinnerName} 🎉`;
+          prevEl.classList.remove('hidden');
+        } else {
+          prevEl.classList.add('hidden');
+        }
+      }
+      const leader = getWeeklyLeader();
+      if (leader) {
+        $('weeklyLeaderName').textContent = getShortName(leader.student.fullName);
+        $('weeklyLeaderXp').textContent = `${Number(leader.st.xp) || 0} XP`;
+        $('weeklyLeaderAvatar').className = `flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${getAvatarGradient(leader.student.id)} text-xs font-extrabold text-white ${getFrameClass(leader.st)}`;
+        $('weeklyLeaderAvatar').innerHTML = renderAvatarHTML(leader.student.id, 'text-lg');
+      } else {
+        $('weeklyLeaderName').textContent = 'Стань первым!';
+        $('weeklyLeaderXp').textContent = '0 XP';
+      }
+    }
+
+    function renderTeacherWeeklyPrize() {
+      const inp = $('wpTitleInput');
+      const stEl = $('wpTeacherStatus');
+      const wp = db.weeklyPrize || {};
+      if (inp && document.activeElement !== inp) inp.value = wp.title || '';
+      if (stEl) {
+        const leader = getWeeklyLeader();
+        stEl.textContent = leader
+          ? `Текущий лидер: ${leader.student.fullName} (${Number(leader.st.xp) || 0} XP)${wp.lastWinnerName ? ' · Последняя награда: ' + wp.lastWinnerName : ''}`
+          : 'Пока никто не набрал XP';
+      }
+    }
+
     function renderHomeExamsCard() {
       const card = $('homeExamsCard');
       const list = $('homeExamsList');
@@ -3396,7 +3507,8 @@
           const eid = b.dataset.delexam;
           db.exams = (Array.isArray(db.exams) ? db.exams : []).filter((x) => x.id !== eid);
           saveDB(); syncClassMetaToCloud();
-          renderTeacherExamsList();
+          renderTeacherWeeklyPrize();
+      renderTeacherExamsList();
           showToast('Работа удалена из календаря');
         });
       });
@@ -3535,6 +3647,7 @@
       applyTheme(stats.activeTheme || 'classic');
       renderHomeDailyAndStreak(stats);
       renderHomeHomeworkCard(stats);
+      renderHomeWeeklyPrize();
       renderHomeExamsCard();
       renderAchievements(stats);
       renderGapMap(stats);
@@ -5064,6 +5177,33 @@
     $('formulasModal').addEventListener('click', (e) => { if (e.target === $('formulasModal')) closeFormulas(); });
 
     // Homework Start & Teacher HW Builder
+    const _btnSaveWp = $('btnSaveWeeklyPrize');
+    if (_btnSaveWp) {
+      _btnSaveWp.addEventListener('click', () => {
+        const title = $('wpTitleInput').value.trim() || 'Секретный суперприз от Мамы Владимировны 🏆';
+        db.weeklyPrize = { ...(db.weeklyPrize || {}), title };
+        saveDB(); syncClassMetaToCloud();
+        renderTeacherWeeklyPrize();
+        showToast('Суперприз недели обновлён!');
+      });
+    }
+    const _btnAwardWp = $('btnAwardWeeklyLeader');
+    if (_btnAwardWp) {
+      _btnAwardWp.addEventListener('click', () => {
+        const leader = getWeeklyLeader();
+        if (!leader) { showToast('Пока нет лидера для награждения'); return; }
+        const target = getStudentStats(leader.student.id);
+        target.xp = (Number(target.xp) || 0) + 150;
+        target.coins = (typeof target.coins === 'number' ? target.coins : 50) + 200;
+        target.updatedAt = Date.now();
+        db.students[leader.student.id] = target;
+        db.weeklyPrize = { ...(db.weeklyPrize || {}), lastWinnerName: getShortName(leader.student.fullName), lastAwardedAt: Date.now() };
+        saveDB(); syncStudentToCloud(leader.student.id); syncClassMetaToCloud();
+        renderTeacherWeeklyPrize();
+        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 } });
+        showToast(`🏆 Награждён(а): ${getShortName(leader.student.fullName)} (+200 🪙 / +150 XP)!`);
+      });
+    }
     const _exForm = $('teacherExamForm');
     if (_exForm) {
       _exForm.addEventListener('submit', (e) => {
