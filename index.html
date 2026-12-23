@@ -4763,8 +4763,35 @@
           baseXP *= 2;
           stats.dailyDoneDate = todayKey;
         }
+        // Anti-farming XP decay when repeating the same task or grinding the same topic
+        const isStaticRepeat = !String(task.id).startsWith('gen_') && Array.isArray(stats.solvedIds) && stats.solvedIds.includes(task.id);
+        if (!stats.topicSolvesToday || stats.topicSolvesDate !== todayKey) {
+          stats.topicSolvesDate = todayKey;
+          stats.topicSolvesToday = {};
+        }
+        const topicCountToday = (stats.topicSolvesToday[task.topic] || 0) + 1;
+        stats.topicSolvesToday[task.topic] = topicCountToday;
+        let repeatMult = 1;
+        let repeatTag = '';
+        if (!isFreshDaily) {
+          if (isStaticRepeat) {
+            repeatMult = 0.35;
+            repeatTag = 'повтор задачи';
+          } else if (topicCountToday > 20) {
+            repeatMult = 0.25;
+            repeatTag = 'частый повтор темы';
+          } else if (topicCountToday > 10) {
+            repeatMult = 0.5;
+            repeatTag = 'повтор темы';
+          }
+        }
+        session.lastRepeatTag = repeatTag;
         gainedXP = session.hintUsed ? Math.round(baseXP * 0.67) : baseXP;
-        if (session.streak >= 3) gainedXP += 5;
+        if (repeatMult < 1) {
+          gainedXP = Math.max(3, Math.round(gainedXP * repeatMult));
+        }
+        if (session.streak >= 3 && repeatMult === 1) gainedXP += 5;
+        else if (session.streak >= 3) gainedXP += 2;
         const streakToast = updateDayStreakOnSolve(stats);
         if (isFreshDaily) setTimeout(() => showToast('🌟 Задача дня выполнена! ×2 XP начислено!'), 200);
         else if (streakToast) setTimeout(() => showToast(streakToast), 200);
@@ -4810,7 +4837,7 @@
         $('feedbackTitle').textContent = session.streak >= 3 ? `Вот умница! Серия: ${session.streak} подряд` : 'Вот умница!';
         if (typeof window.mamaSay === 'function') window.mamaSay('ok', session.streak >= 3 ? `Вот умница! Уже ${session.streak} подряд — так держать! ✨` : 'Вот умница! Точно в цель! ✨');
         $('feedbackSub').innerHTML = `Ответ: <b>${task.displayAnswer}</b>`;
-        $('feedbackXP').textContent = `+${gainedXP} XP · +${session.lastGainedCoins || 10} 🪙`; $('feedbackXP').classList.remove('hidden');
+        $('feedbackXP').textContent = `+${gainedXP} XP${session.lastRepeatTag ? ` (${session.lastRepeatTag})` : ''} · +${session.lastGainedCoins || 10} 🪙`; $('feedbackXP').classList.remove('hidden');
       } else {
         banner.className = 'flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900';
         iconWrap.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white';
