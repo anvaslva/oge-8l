@@ -3502,15 +3502,196 @@
     // =========================================================================
     // QUIZ SESSION
     // =========================================================================
-    function startSession(mode, topicId = null) {
+    // =========================================================================
+    // PROCEDURAL TASK GENERATOR (INFINITE FRESH VARIANTS — NO MEMORIZING!)
+    // =========================================================================
+    const _ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const _pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const _fmt = (n) => String(n).replace('.', ',').replace('-', '−');
+    let _genSeq = 1;
+
+    function generateRandomTask(topicId) {
+      const id = `gen_${topicId}_${Date.now()}_${_genSeq++}`;
+      const supported = ['calc', 'powers', 'eq', 'prob', 'formulas', 'alg8', 'geom8', 'geom', 'review'];
+      const t = supported.includes(topicId) ? topicId : _pick(supported);
+
+      if (t === 'calc') {
+        const mode = _ri(0, 2);
+        if (mode === 0) {
+          const a = _ri(12, 89) / 10;
+          const b = _ri(11, 69) / 10;
+          const c = _ri(2, 9);
+          const ans = Math.round((a + b) * c * 100) / 100;
+          return { id, topic: 'calc', oge: '№6 · 🎲', type: 'input', question: `Вычислите значение выражения: (${_fmt(a)} + ${_fmt(b)}) &middot; ${c}.`, answer: String(ans), displayAnswer: _fmt(ans), hint: 'Сначала выполни сложение в скобках, затем умножь на число.', solution: [`${_fmt(a)} + ${_fmt(b)} = ${_fmt(Math.round((a+b)*10)/10)}.`, `Умножаем на ${c}: <b>${_fmt(ans)}</b>.`] };
+        }
+        if (mode === 1) {
+          const d = _pick([2, 4, 5, 8, 10]);
+          const n1 = _ri(1, d * 2 - 1);
+          const n2 = _ri(1, d - 1);
+          const ans = Math.round(((n1 + n2) / d) * 1000) / 1000;
+          return { id, topic: 'calc', oge: '№6 · 🎲', type: 'input', question: `Вычислите ${frac(n1, d)} + ${frac(n2, d)} и запишите ответ в виде десятичной дроби.`, answer: String(ans), displayAnswer: _fmt(ans), hint: 'Знаменатели одинаковые — сложи числители, затем раздели на знаменатель.', solution: [`${frac(n1 + n2, d)} = <b>${_fmt(ans)}</b>.`] };
+        }
+        const a = _ri(2, 9) * _ri(2, 5);
+        const b = _ri(11, 49);
+        const c = _ri(2, 8);
+        const ans = a - b + c * 2;
+        return { id, topic: 'calc', oge: '№6 · 🎲', type: 'input', question: `Найдите значение выражения: ${a} − ${b} + ${c} &middot; 2.`, answer: String(ans), displayAnswer: _fmt(ans), hint: 'Сначала умножение, потом слева направо вычитание и сложение.', solution: [`${c} &middot; 2 = ${c*2}.`, `${a} − ${b} + ${c*2} = <b>${_fmt(ans)}</b>.`] };
+      }
+
+      if (t === 'powers') {
+        if (_ri(0, 1) === 0) {
+          const base = _pick([2, 3, 5]);
+          const m = _ri(4, 9), n = _ri(2, 6);
+          const diff = _ri(1, 3);
+          const k = m + n - diff;
+          const ans = Math.pow(base, diff);
+          return { id, topic: 'powers', oge: '№8 · 🎲', type: 'input', question: `Найдите значение выражения: ${frac(`${base}<sup>${m}</sup> &middot; ${base}<sup>${n}</sup>`, `${base}<sup>${k}</sup>`)}.`, answer: String(ans), displayAnswer: String(ans), hint: 'При умножении показатели складываются, при делении — вычитаются.', solution: [`${base}<sup>${m}+${n}−${k}</sup> = ${base}<sup>${diff}</sup> = <b>${ans}</b>.`] };
+        }
+        const a = _ri(2, 9), b = _ri(2, 9);
+        const ans = a * b;
+        return { id, topic: 'powers', oge: '№8 · 🎲', type: 'input', question: `Вычислите ${sq(`${a*a} &middot; ${b*b}`)}.`, answer: String(ans), displayAnswer: String(ans), hint: 'Корень из произведения равен произведению корней.', solution: [`${sq(a*a)} &middot; ${sq(b*b)} = ${a} &middot; ${b} = <b>${ans}</b>.`] };
+      }
+
+      if (t === 'eq') {
+        if (_ri(0, 1) === 0) {
+          const a = _ri(2, 9);
+          const x = _ri(-9, 12);
+          const b = _ri(-15, 15);
+          const c = a * x + b;
+          const sign = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+          return { id, topic: 'eq', oge: '№9 · 🎲', type: 'input', question: `Решите уравнение: ${a}x ${sign} = ${_fmt(c)}.`, answer: String(x), displayAnswer: _fmt(x), hint: 'Перенеси свободное число вправо с противоположным знаком, затем раздели на коэффициент при x.', solution: [`${a}x = ${_fmt(c)} − (${_fmt(b)}) = ${_fmt(a*x)}.`, `x = <b>${_fmt(x)}</b>.`] };
+        }
+        const r1 = _ri(-7, 6);
+        let r2 = _ri(-6, 9);
+        if (r2 === r1) r2 += 2;
+        const small = Math.min(r1, r2), big = Math.max(r1, r2);
+        const askBig = _ri(0, 1) === 1;
+        const p = -(r1 + r2), q = r1 * r2;
+        const ps = p === 0 ? '' : (p > 0 ? ` + ${p}x` : ` − ${Math.abs(p)}x`);
+        const qs = q === 0 ? '' : (q > 0 ? ` + ${q}` : ` − ${Math.abs(q)}`);
+        const ans = askBig ? big : small;
+        return { id, topic: 'eq', oge: '№9 · 🎲', type: 'input', question: `Решите уравнение x<sup>2</sup>${ps}${qs} = 0. В ответ запишите <b>${askBig ? 'больший' : 'меньший'}</b> корень.`, answer: String(ans), displayAnswer: _fmt(ans), hint: 'По теореме Виета: сумма корней равна −b, произведение равно c.', solution: [`Корни уравнения: ${_fmt(small)} и ${_fmt(big)}.`, `${askBig ? 'Больший' : 'Меньший'} корень: <b>${_fmt(ans)}</b>.`] };
+      }
+
+      if (t === 'prob') {
+        const pair = _pick([[1,4],[1,5],[2,5],[3,5],[4,5],[1,2],[3,4],[3,10],[7,10],[9,10],[1,8],[3,8],[5,8],[7,8]]);
+        const mult = _ri(2, 6);
+        const m = pair[0] * mult, n = pair[1] * mult;
+        const ans = Math.round((m / n) * 1000) / 1000;
+        const item = _pick(['шаров', 'ручек', 'пирожков', 'билетов', 'карандашей']);
+        const adj = _pick(['синих', 'красных', 'зелёных', 'с вишней', 'выигрышных']);
+        return { id, topic: 'prob', oge: '№10 · 🎲', type: 'input', question: `В наборе всего ${n} ${item}, из них ${m} — ${adj}. Найдите вероятность того, что случайно выбранный предмет окажется из этой группы.`, answer: String(ans), displayAnswer: _fmt(ans), hint: 'P(A) = благоприятные / все возможные.', solution: [`P = ${frac(m, n)} = <b>${_fmt(ans)}</b>.`] };
+      }
+
+      if (t === 'formulas') {
+        if (_ri(0, 1) === 0) {
+          const m = _ri(3, 18), a = _ri(2, 12), F = m * a;
+          return { id, topic: 'formulas', oge: '№12 · 🎲', type: 'input', question: `Сила вычисляется по формуле F = m &middot; a. Найдите ускорение a, если F = ${F}, m = ${m}.`, answer: String(a), displayAnswer: String(a), hint: 'Вырази a = F / m.', solution: [`a = ${F} : ${m} = <b>${a}</b>.`] };
+        }
+        const a = _ri(4, 19), b = _ri(3, 15), P = 2 * (a + b);
+        return { id, topic: 'formulas', oge: '№12 · 🎲', type: 'input', question: `Периметр прямоугольника равен P = 2(a + b). Найдите сторону b, если P = ${P}, a = ${a}.`, answer: String(b), displayAnswer: String(b), hint: 'Сначала раздели периметр на 2, затем вычти известную сторону a.', solution: [`a + b = ${P} : 2 = ${a+b}.`, `b = ${a+b} − ${a} = <b>${b}</b>.`] };
+      }
+
+      if (t === 'alg8') {
+        const mode = _ri(0, 2);
+        if (mode === 0) {
+          const x = _pick([-6,-5,-4,-3,-2,2,3,4,5,6]);
+          const y = _pick([-5,-4,-3,-2,2,3,4,5]);
+          const k = x * y;
+          return { id, topic: 'alg8', oge: '8 кл · 🎲', type: 'input', question: `График гиперболы y = ${frac('k', 'x')} проходит через точку (${_fmt(x)}; ${_fmt(y)}). Найдите коэффициент k.`, answer: String(k), displayAnswer: _fmt(k), hint: 'Подставь координаты: k = x · y.', solution: [`k = (${_fmt(x)}) &middot; (${_fmt(y)}) = <b>${_fmt(k)}</b>.`] };
+        }
+        if (mode === 1) {
+          const a = _ri(1, 3), b = _ri(-9, 9), c = _ri(-6, 6);
+          const D = b * b - 4 * a * c;
+          const bs = b >= 0 ? `+ ${b}x` : `− ${Math.abs(b)}x`;
+          const cs = c >= 0 ? `+ ${c}` : `− ${Math.abs(c)}`;
+          return { id, topic: 'alg8', oge: '8 кл · 🎲', type: 'input', question: `Найдите дискриминант квадратного уравнения ${a === 1 ? '' : a}x<sup>2</sup> ${bs} ${cs} = 0.`, answer: String(D), displayAnswer: _fmt(D), hint: 'D = b² − 4ac. Следи за знаками!', solution: [`D = (${_fmt(b)})<sup>2</sup> − 4 &middot; ${a} &middot; (${_fmt(c)}) = ${b*b} − (${_fmt(4*a*c)}) = <b>${_fmt(D)}</b>.`] };
+        }
+        const a = _ri(2, 6), xMax = _ri(-4, 9), b = _ri(-10, 10);
+        const rhs = a * (xMax + 1) + b;
+        const bs = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+        return { id, topic: 'alg8', oge: '8 кл · 🎲', type: 'input', question: `Найдите наибольшее целое решение неравенства ${a}x ${bs} &lt; ${_fmt(rhs)}.`, answer: String(xMax), displayAnswer: _fmt(xMax), hint: 'Перенеси свободное число вправо и раздели на коэффициент при x. Знак строгий (<)!', solution: [`${a}x &lt; ${_fmt(rhs - b)} → x &lt; ${_fmt(xMax + 1)}.`, `Наибольшее целое число строго меньше ${_fmt(xMax + 1)} — это <b>${_fmt(xMax)}</b>.`] };
+      }
+
+      if (t === 'geom8') {
+        const mode = _ri(0, 2);
+        if (mode === 0) {
+          const n = _ri(5, 12);
+          const ans = 180 * (n - 2);
+          return { id, topic: 'geom8', oge: '8 кл · 🎲', type: 'input', question: `Найдите сумму углов (в градусах) выпуклого ${n}-угольника.`, answer: String(ans), displayAnswer: String(ans), hint: 'Формула: 180° · (n − 2).', solution: [`180&deg; &middot; (${n} − 2) = <b>${ans}&deg;</b>.`] };
+        }
+        if (mode === 1) {
+          const d1 = _ri(3, 12) * 2, d2 = _ri(3, 11) * 2;
+          const S = (d1 * d2) / 2;
+          return { id, topic: 'geom8', oge: '8 кл · 🎲', type: 'input', question: `Диагонали ромба равны ${d1} и ${d2}. Найдите площадь ромба.`, answer: String(S), displayAnswer: String(S), hint: 'S = ½ · d₁ · d₂.', solution: [`S = ${frac(`${d1} &middot; ${d2}`, 2)} = <b>${S}</b>.`] };
+        }
+        const a = _ri(4, 16), b = _ri(6, 20), h = _ri(3, 12);
+        const S = ((a + b) * h) / 2;
+        return { id, topic: 'geom8', oge: '8 кл · 🎲', type: 'input', question: `Основания трапеции равны ${a} и ${b}, а высота равна ${h}. Найдите площадь трапеции.`, answer: String(S), displayAnswer: _fmt(S), hint: 'S = ((a + b) / 2) · h.', solution: [`S = ${frac(`${a} + ${b}`, 2)} &middot; ${h} = <b>${_fmt(S)}</b>.`] };
+      }
+
+      if (t === 'geom') {
+        const mode = _ri(0, 2);
+        if (mode === 0) {
+          const base = _pick([[3,4,5],[5,12,13],[8,15,17]]);
+          const k = _ri(1, 4);
+          const a = base[0]*k, b = base[1]*k, c = base[2]*k;
+          return { id, topic: 'geom', oge: '№15 · 🎲', type: 'input', question: `Катеты прямоугольного треугольника равны ${a} и ${b}. Найдите гипотенузу.`, answer: String(c), displayAnswer: String(c), hint: 'По теореме Пифагора: c² = a² + b².', solution: [`c = ${sq(`${a*a} + ${b*b}`)} = ${sq(c*c)} = <b>${c}</b>.`] };
+        }
+        if (mode === 1) {
+          const u1 = _ri(25, 75), u2 = _ri(25, 80);
+          const u3 = 180 - u1 - u2;
+          return { id, topic: 'geom', oge: '№15 · 🎲', type: 'input', question: `Два угла треугольника равны ${u1}&deg; и ${u2}&deg;. Найдите третий угол (в градусах).`, answer: String(u3), displayAnswer: String(u3), hint: 'Сумма углов любого треугольника 180°.', solution: [`180&deg; − ${u1}&deg; − ${u2}&deg; = <b>${u3}&deg;</b>.`] };
+        }
+        const insc = _ri(18, 72);
+        return { id, topic: 'geom', oge: '№16 · 🎲', type: 'input', question: `Вписанный угол равен ${insc}&deg;. Найдите центральный угол, опирающийся на ту же дугу (в градусах).`, answer: String(insc * 2), displayAnswer: String(insc * 2), hint: 'Центральный угол в 2 раза больше вписанного.', solution: [`2 &middot; ${insc}&deg; = <b>${insc*2}&deg;</b>.`] };
+      }
+
+      // review (5–7 класс)
+      if (_ri(0, 1) === 0) {
+        const price = _ri(4, 25) * 20;
+        const pct = _pick([10, 15, 20, 25, 30, 50]);
+        const disc = Math.round(price * pct / 100);
+        const ans = price - disc;
+        return { id, topic: 'review', oge: '6 кл · 🎲', type: 'input', question: `Товар стоил ${price} рублей. Цену снизили на ${pct}%. Сколько рублей стоит товар после скидки?`, answer: String(ans), displayAnswer: String(ans), hint: `Найди ${pct}% от ${price} и вычти из цены.`, solution: [`Скидка: ${disc} руб. Новая цена: ${price} − ${disc} = <b>${ans}</b> руб.`] };
+      }
+      const a = _ri(21, 59), b = _ri(11, a - 2);
+      const ans = a * a - b * b;
+      return { id, topic: 'review', oge: '7 кл · 🎲', type: 'input', question: `Вычислите, используя разность квадратов: ${a}<sup>2</sup> − ${b}<sup>2</sup>.`, answer: String(ans), displayAnswer: String(ans), hint: 'a² − b² = (a − b)(a + b).', solution: [`(${a} − ${b})(${a} + ${b}) = ${a-b} &middot; ${a+b} = <b>${ans}</b>.`] };
+    }
+
+        function startSession(mode, topicId = null) {
       if (!db.activeStudentId) { renderStudentPicker(''); return; }
       stopTimer();
       const stats = getActiveStats();
       const allTasks = getAllTasks();
       let queue = [];
-      if (mode === 'topic') queue = shuffle(allTasks.filter((t) => t.topic === topicId));
-      else if (mode === 'mix') queue = shuffle(allTasks).slice(0, 10);
-      else if (mode === 'blitz') queue = shuffle(allTasks);
+      const _solvedSet = new Set(stats.solvedIds || []);
+      const _prioritizeUnsolved = (arr) => [
+        ...shuffle(arr.filter((t) => !_solvedSet.has(t.id))),
+        ...shuffle(arr.filter((t) => _solvedSet.has(t.id)))
+      ];
+      const _genTopics = ['calc', 'powers', 'eq', 'prob', 'formulas', 'alg8', 'geom8', 'geom', 'review'];
+
+      if (mode === 'topic') {
+        const staticTopic = _prioritizeUnsolved(allTasks.filter((t) => t.topic === topicId));
+        if (_genTopics.includes(topicId)) {
+          const fresh = Array.from({ length: 6 }, () => generateRandomTask(topicId));
+          queue = [...fresh, ...staticTopic.slice(0, 6)];
+        } else {
+          queue = staticTopic;
+        }
+      }
+      else if (mode === 'mix') {
+        const fresh = shuffle(_genTopics).slice(0, 5).map((tp) => generateRandomTask(tp));
+        const unseenStatic = _prioritizeUnsolved(allTasks).slice(0, 5);
+        queue = shuffle([...fresh, ...unseenStatic]);
+      }
+      else if (mode === 'blitz') {
+        const fresh = Array.from({ length: 15 }, () => generateRandomTask(_pick(_genTopics)));
+        const unseenStatic = _prioritizeUnsolved(allTasks).slice(0, 15);
+        queue = shuffle([...fresh, ...unseenStatic]);
+      }
       else if (mode === 'daily') {
         const dt = getDailyTask();
         queue = dt ? [dt] : shuffle(allTasks).slice(0, 1);
@@ -3670,12 +3851,12 @@
           }
           setTimeout(() => showLevelUpModal(newLv, bonusCoins, bonusFreeze), 350);
         }
-        if (!stats.solvedIds.includes(task.id)) stats.solvedIds.push(task.id);
+        if (!String(task.id).startsWith('gen_') && !stats.solvedIds.includes(task.id)) stats.solvedIds.push(task.id);
         stats.mistakeIds = stats.mistakeIds.filter((id) => id !== task.id);
         playTone('ok');
       } else {
         session.streak = 0;
-        if (!stats.mistakeIds.includes(task.id)) stats.mistakeIds.push(task.id);
+        if (!String(task.id).startsWith('gen_') && !stats.mistakeIds.includes(task.id)) stats.mistakeIds.push(task.id);
         playTone('err');
       }
       saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader();
