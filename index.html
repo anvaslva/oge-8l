@@ -2247,11 +2247,14 @@
               freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
               wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
               activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
-              coins: typeof data.coins === 'number' ? data.coins : local.coins,
-              ownedItems: Array.isArray(data.ownedItems) ? data.ownedItems : local.ownedItems,
-              activeFrame: data.activeFrame !== undefined ? data.activeFrame : local.activeFrame,
-              activeTitle: data.activeTitle !== undefined ? data.activeTitle : local.activeTitle,
-              activeBadge: data.activeBadge !== undefined ? data.activeBadge : local.activeBadge,
+              coins: (cloudTs > localTs && typeof data.coins === 'number' && Number.isFinite(data.coins)) ? Math.max(0, data.coins) : safeNum(local.coins, 50),
+              ownedItems: Array.from(new Set([
+                ...(Array.isArray(local.ownedItems) ? local.ownedItems : []),
+                ...(Array.isArray(data.ownedItems) ? data.ownedItems : [])
+              ])),
+              activeFrame: (cloudTs > localTs && data.activeFrame !== undefined) ? data.activeFrame : local.activeFrame,
+              activeTitle: (cloudTs > localTs && data.activeTitle !== undefined) ? data.activeTitle : local.activeTitle,
+              activeBadge: (cloudTs > localTs && data.activeBadge !== undefined) ? data.activeBadge : local.activeBadge,
               updatedAt: Math.max(localTs, cloudTs) || null
             };
           });
@@ -3086,6 +3089,15 @@
       const st = getActiveStats();
       if ((st.coins || 0) < 800) { showToast('Нужно 800 🪙 для открытия сундука'); return; }
       caseOpening = true;
+      // Deduct coins IMMEDIATELY so closing the modal or stale cloud snapshots can never refund/skip payment
+      st.coins = Math.max(0, (typeof st.coins === 'number' ? st.coins : 50) - 800);
+      st.updatedAt = Date.now();
+      saveDB(); syncStudentToCloud(db.activeStudentId);
+      const balEl = $('shopCoinBalance');
+      if (balEl) balEl.textContent = `${st.coins} 🪙`;
+      const hcEl = $('heroCoins');
+      if (hcEl) hcEl.textContent = `${st.coins}`;
+
       const btn = $('btnOpenLootCase');
       const chest = $('lootChestEmoji');
       const resBox = $('lootDropResult');
@@ -3096,7 +3108,6 @@
       setTimeout(() => {
         if (chest) { chest.classList.remove('animate-shake'); chest.textContent = '✨'; }
         const cur = getActiveStats();
-        cur.coins = (typeof cur.coins === 'number' ? cur.coins : 50) - 800;
         if (!Array.isArray(cur.ownedItems)) cur.ownedItems = [];
 
         const roll = Math.random();
