@@ -1468,6 +1468,7 @@
         <button type="button" data-shoptab="title" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Титулы</button>
         <button type="button" data-shoptab="badge" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Медали</button>
         <button type="button" data-shoptab="theme" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Темы</button>
+        <button type="button" data-shoptab="case" class="shop-tab rounded-xl bg-gradient-to-r from-fuchsia-100 to-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-fuchsia-900 ring-1 ring-fuchsia-300 transition hover:opacity-90">Кейс 🎁</button>
       </div>
       <div id="shopGrid" class="grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2"></div>
       <div class="border-t border-slate-100 bg-slate-50 px-5 py-3 text-center text-[11px] font-semibold text-slate-500">
@@ -2976,7 +2977,16 @@
       { id: 'th_pastel',  type: 'theme', themeKey: 'pastel',  name: 'Пастель iPad', desc: 'Мягкий кремово-лавандовый фон', price: 90, swatch: 'linear-gradient(135deg,#fdf2f8,#e0f2fe)' },
       { id: 'th_chalk',   type: 'theme', themeKey: 'chalk',   name: 'Школьная доска', desc: 'Изумрудная доска и меловой текст', price: 110, swatch: 'linear-gradient(135deg,#0d3b2e,#1f5c4a)' },
       { id: 'th_dark',    type: 'theme', themeKey: 'dark',    name: 'Ночная тема', desc: 'Тёмно-сланцевый режим для вечера', price: 120, swatch: 'linear-gradient(135deg,#0f172a,#334155)' },
-      { id: 'th_neon',    type: 'theme', themeKey: 'neon',    name: 'Неон', desc: 'Космос с циановым свечением', price: 150, swatch: 'linear-gradient(135deg,#090d16,#06b6d4)' }
+      { id: 'th_neon',    type: 'theme', themeKey: 'neon',    name: 'Неон', desc: 'Космос с циановым свечением', price: 150, swatch: 'linear-gradient(135deg,#090d16,#06b6d4)' },
+      // Эксклюзивный лут ТОЛЬКО из «Сундука легенды 8 «Л»»
+      { id: 'fr_galaxy', type: 'frame', caseOnly: true, rarity: 'mythic', name: 'Галактика', price: 0, ringClass: 'ring-4 ring-fuchsia-400 outline outline-2 outline-offset-2 outline-amber-300 shadow-lg shadow-fuchsia-400/70', preview: 'bg-gradient-to-br from-indigo-900 via-fuchsia-700 to-amber-400 text-white ring-4 ring-fuchsia-400' },
+      { id: 'fr_bolt',   type: 'frame', caseOnly: true, rarity: 'rare',   name: 'Молния',    price: 0, ringClass: 'ring-4 ring-yellow-400 outline outline-2 outline-offset-1 outline-cyan-400 shadow-lg shadow-yellow-300/80', preview: 'bg-yellow-50 ring-4 ring-yellow-400' },
+      { id: 'ti_mama',   type: 'title', caseOnly: true, rarity: 'mythic', name: 'Любимчик Мамы Владимировны 💖', price: 0, desc: 'Самый редкий титул 8 «Л»!' },
+      { id: 'ti_squad',  type: 'title', caseOnly: true, rarity: 'rare',   name: 'Из отряда Мамы Владимировны ⚡', price: 0, desc: 'Редкий дроп из сундука' },
+      { id: 'ti_drop',   type: 'title', caseOnly: true, rarity: 'rare',   name: 'Дроп с первого кейса 🎰', price: 0, desc: 'Эксклюзив из сундука' },
+      { id: 'ti_lucky',  type: 'title', caseOnly: true, rarity: 'common', name: 'Везунчик 🍀', price: 0, desc: 'Подарок из сундука' },
+      { id: 'bg_dragon', type: 'badge', caseOnly: true, rarity: 'mythic', name: 'Золотой дракон', icon: '🐲', price: 0 },
+      { id: 'bg_unicorn',type: 'badge', caseOnly: true, rarity: 'rare',   name: 'Единорог математики', icon: '🦄', price: 0 }
     ];
 
     let shopTab = 'frame';
@@ -2996,6 +3006,109 @@
     function getBadgeIcon(st) {
       const it = st && st.activeBadge ? getShopItem(st.activeBadge) : null;
       return it ? it.icon : '';
+    }
+
+    const LOOT_TABLE = {
+      mythic: [
+        { kind: 'item', id: 'ti_mama', label: 'Титул: Любимчик Мамы Владимировны 💖' },
+        { kind: 'item', id: 'fr_galaxy', label: 'Рамка: Галактика 🌌' },
+        { kind: 'item', id: 'bg_dragon', label: 'Медаль: Золотой дракон 🐲' }
+      ],
+      rare: [
+        { kind: 'item', id: 'ti_squad', label: 'Титул: Из отряда Мамы Владимировны ⚡' },
+        { kind: 'item', id: 'ti_drop', label: 'Титул: Дроп с первого кейса 🎰' },
+        { kind: 'item', id: 'fr_bolt', label: 'Рамка: Молния ⚡' },
+        { kind: 'item', id: 'bg_unicorn', label: 'Медаль: Единорог математики 🦄' },
+        { kind: 'xp', val: 200, label: '+200 XP мега-буст!' }
+      ],
+      common: [
+        { kind: 'item', id: 'ti_lucky', label: 'Титул: Везунчик 🍀' },
+        { kind: 'xp', val: 100, label: '+100 XP бонус!' },
+        { kind: 'freeze', val: 1, label: '+1 заморозка серии ❄️' },
+        { kind: 'coins', val: 250, label: 'Кешбэк +250 🪙!' }
+      ]
+    };
+    let caseOpening = false;
+    function openLootCase() {
+      if (caseOpening || !db.activeStudentId) return;
+      const st = getActiveStats();
+      if ((st.coins || 0) < 800) { showToast('Нужно 800 🪙 для открытия сундука'); return; }
+      caseOpening = true;
+      const btn = $('btnOpenLootCase');
+      const chest = $('lootChestEmoji');
+      const resBox = $('lootDropResult');
+      if (btn) { btn.disabled = true; btn.textContent = 'Открываем...'; }
+      if (resBox) resBox.classList.add('hidden');
+      if (chest) chest.classList.add('animate-shake');
+
+      setTimeout(() => {
+        if (chest) { chest.classList.remove('animate-shake'); chest.textContent = '✨'; }
+        const cur = getActiveStats();
+        cur.coins = (typeof cur.coins === 'number' ? cur.coins : 50) - 800;
+        if (!Array.isArray(cur.ownedItems)) cur.ownedItems = [];
+
+        const roll = Math.random();
+        const rarity = roll < 0.10 ? 'mythic' : (roll < 0.40 ? 'rare' : 'common');
+        const pool = LOOT_TABLE[rarity];
+        const drop = pool[Math.floor(Math.random() * pool.length)];
+
+        const prevLv = getLevelInfo(cur.xp || 0).num;
+        let msgHtml = '';
+        const rarBadge = rarity === 'mythic'
+          ? '<div class="text-[11px] font-black uppercase tracking-wider text-amber-300">🌟 МИФИЧЕСКИЙ ДРОП!</div>'
+          : (rarity === 'rare'
+            ? '<div class="text-[11px] font-black uppercase tracking-wider text-cyan-300">⚡ РЕДКИЙ ДРОП!</div>'
+            : '<div class="text-[11px] font-black uppercase tracking-wider text-emerald-300">🍀 БОНУС ИЗ СУНДУКА</div>');
+
+        if (drop.kind === 'item') {
+          if (cur.ownedItems.includes(drop.id)) {
+            cur.coins += 350;
+            msgHtml = `${rarBadge}<div class="mt-1">${drop.label}</div><div class="mt-1 text-xs text-amber-200">Уже есть — возвращён кешбэк +350 🪙!</div>`;
+          } else {
+            cur.ownedItems.push(drop.id);
+            const it = getShopItem(drop.id);
+            if (it) {
+              const field = it.type === 'frame' ? 'activeFrame' : (it.type === 'title' ? 'activeTitle' : 'activeBadge');
+              cur[field] = it.id;
+            }
+            msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div><div class="mt-1 text-xs text-emerald-200">Сразу надето на профиль!</div>`;
+          }
+        } else if (drop.kind === 'xp') {
+          cur.xp = (cur.xp || 0) + drop.val;
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div>`;
+        } else if (drop.kind === 'freeze') {
+          cur.freezeCount = Math.min(5, (typeof cur.freezeCount === 'number' ? cur.freezeCount : 1) + drop.val);
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div>`;
+        } else if (drop.kind === 'coins') {
+          cur.coins += drop.val;
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div>`;
+        }
+
+        cur.updatedAt = Date.now();
+        const newLv = getLevelInfo(cur.xp || 0);
+        let lvCoins = 0, lvFreeze = 0;
+        if (newLv.num > prevLv) {
+          for (const lv of LEVELS) {
+            if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+          }
+          cur.coins += lvCoins;
+          if (lvFreeze > 0) cur.freezeCount = Math.min(5, (typeof cur.freezeCount === 'number' ? cur.freezeCount : 1) + lvFreeze);
+        }
+
+        saveDB(); syncStudentToCloud(db.activeStudentId);
+        renderHome();
+        playTone('ok');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: rarity === 'mythic' ? 140 : 75, spread: rarity === 'mythic' ? 95 : 65, origin: { y: 0.55 } });
+        }
+        caseOpening = false;
+        renderShop();
+        const box2 = $('lootDropResult');
+        if (box2) { box2.innerHTML = msgHtml; box2.classList.remove('hidden'); }
+        const chest2 = $('lootChestEmoji');
+        if (chest2) chest2.textContent = rarity === 'mythic' ? '👑' : (rarity === 'rare' ? '⚡' : '🎁');
+        if (newLv.num > prevLv) setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 1200);
+      }, 900);
     }
 
     function openShopModal() {
@@ -3023,7 +3136,38 @@
       });
 
       const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : (shopTab === 'badge' ? st.activeBadge : (st.activeTheme ? 'th_' + st.activeTheme : 'th_classic')));
-      const items = SHOP_ITEMS.filter((it) => it.type === shopTab);
+      if (shopTab === 'case') {
+        const canOpen = coins >= 800;
+        $('shopGrid').className = 'flex-1 overflow-y-auto p-5';
+        $('shopGrid').innerHTML = `
+          <div class="mx-auto max-w-md space-y-4 text-center">
+            <div class="rounded-3xl border-2 border-fuchsia-200 bg-gradient-to-br from-indigo-950 via-fuchsia-950 to-slate-900 p-6 text-white shadow-xl">
+              <div id="lootChestEmoji" class="mx-auto inline-block text-7xl transition-transform duration-300">🎁</div>
+              <h4 class="mt-2 text-lg font-black">Сундук легенды 8 «Л»</h4>
+              <p class="mt-1 text-xs font-medium text-fuchsia-200">Содержит эксклюзивные предметы, которые нельзя купить просто так!</p>
+              <div id="lootDropResult" class="hidden mt-4 rounded-2xl border border-white/20 bg-white/10 p-3.5 text-sm font-extrabold backdrop-blur-sm"></div>
+              <button id="btnOpenLootCase" type="button" ${canOpen ? '' : 'disabled'} class="mt-5 w-full rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-fuchsia-500 px-5 py-3 text-sm font-black text-slate-950 shadow-lg transition hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+                Открыть сундук · 800 🪙
+              </button>
+              <div class="mt-2 text-[11px] font-semibold text-fuchsia-200/80">Дубликат? Вернём +350 🪙 кешбэком!</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-2">
+              <div class="font-extrabold text-fuchsia-700">🌟 Мифическое (10%):</div>
+              <div class="text-slate-700">• Титул <b>«Любимчик Мамы Владимировны 💖»</b><br>• Рамка <b>«Галактика»</b><br>• Медаль <b>🐲 Золотой дракон</b></div>
+              <div class="font-extrabold text-sky-700 pt-1">⚡ Редкое (30%):</div>
+              <div class="text-slate-700">• Титулы <b>«Из отряда Мамы Владимировны ⚡»</b> и <b>«Дроп с первого кейса 🎰»</b><br>• Рамка <b>«Молния»</b>, медаль <b>🦄</b> или <b>+200 XP</b></div>
+              <div class="font-extrabold text-emerald-700 pt-1">🍀 Бонус (60%):</div>
+              <div class="text-slate-700">• Титул <b>«Везунчик 🍀»</b>, <b>+100 XP</b>, <b>+1 ❄️</b> или <b>+250 🪙</b></div>
+            </div>
+          </div>`;
+        const openBtn = $('btnOpenLootCase');
+        if (openBtn) {
+          openBtn.addEventListener('click', openLootCase);
+        }
+        return;
+      }
+      $('shopGrid').className = 'grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2';
+      const items = SHOP_ITEMS.filter((it) => it.type === shopTab && (!it.caseOnly || owned.includes(it.id)));
       $('shopGrid').innerHTML = items.map((it) => {
         const isOwned = it.price === 0 || owned.includes(it.id);
         const isEquipped = activeId === it.id;
