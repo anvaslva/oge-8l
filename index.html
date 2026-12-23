@@ -7,6 +7,9 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -77,6 +80,11 @@
         <div class="hidden items-center gap-1 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700 ring-1 ring-violet-200/80 sm:flex" title="Опыт (XP)">
           <i data-lucide="sparkles" class="h-3.5 w-3.5 text-violet-500"></i>
           <span id="hdrXP">0 XP</span>
+        </div>
+
+        <div id="cloudStatusBadge" class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200 sm:flex" title="Статус облачной синхронизации Firebase">
+          <span id="cloudDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span id="cloudText">Локально</span>
         </div>
 
         <button id="soundToggle" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" title="Звук" aria-label="Звук">
@@ -1020,6 +1028,134 @@
     }
 
     let db = loadDB();
+
+    // =========================================================================
+    // FIREBASE CLOUD AUTH + REAL-TIME FIRESTORE SYNC (project: oge-8l)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDnpUcYi_z5czzfEaED8WtAzKH2fnCSJMU",
+      authDomain: "oge-8l.firebaseapp.com",
+      projectId: "oge-8l",
+      storageBucket: "oge-8l.firebasestorage.app",
+      messagingSenderId: "1050998815314",
+      appId: "1:1050998815314:web:9ea3ebfc93013b913ffd8b",
+      measurementId: "G-EDME55ZZX7"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let cloudOnline = false;
+    const claimedStudents = {}; // studentId -> true if server doc exists
+
+    function setCloudStatus(online, label) {
+      cloudOnline = online;
+      const dot = document.getElementById('cloudDot');
+      const txt = document.getElementById('cloudText');
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!dot || !txt || !badge) return;
+      if (online) {
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = label || 'Онлайн';
+        badge.className = 'hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200 sm:flex';
+      } else {
+        dot.className = 'h-2 w-2 rounded-full bg-slate-400';
+        txt.textContent = label || 'Офлайн';
+        badge.className = 'hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200 sm:flex';
+      }
+    }
+
+    function studentEmail(id) {
+      return `${id}@oge8l.class`;
+    }
+    function studentServerPass(pin) {
+      return `oge8l-${String(pin)}`;
+    }
+
+    function syncStudentToCloud(studentId) {
+      if (!fbDb || !studentId) return;
+      const st = getStudentStats(studentId);
+      const payload = {
+        xp: st.xp || 0,
+        bestStreak: st.bestStreak || 0,
+        totalAnswered: st.totalAnswered || 0,
+        totalCorrect: st.totalCorrect || 0,
+        solvedIds: Array.isArray(st.solvedIds) ? st.solvedIds : [],
+        mistakeIds: Array.isArray(st.mistakeIds) ? st.mistakeIds : [],
+        avatarEmoji: st.avatarEmoji || null,
+        avatarPhoto: st.avatarPhoto || null,
+        avatarColorIdx: st.avatarColorIdx !== undefined ? st.avatarColorIdx : null,
+        hasAccount: true,
+        updatedAt: Date.now()
+      };
+      fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch(() => {});
+    }
+
+    function syncClassMetaToCloud() {
+      if (!fbDb) return;
+      fbDb.collection('meta').doc('classSettings').set({
+        requirePin: !!db.requirePin,
+        customTasks: Array.isArray(db.customTasks) ? db.customTasks : [],
+        updatedAt: Date.now()
+      }, { merge: true }).catch(() => {});
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+
+        // Listen to all 29 students in real time
+        fbDb.collection('students').onSnapshot((snap) => {
+          setCloudStatus(true, 'Онлайн');
+          snap.docChanges().forEach((change) => {
+            const id = change.doc.id;
+            const data = change.doc.data() || {};
+            if (data.hasAccount) claimedStudents[id] = true;
+            const local = db.students[id] || emptyStudentStats();
+            db.students[id] = {
+              ...local,
+              xp: typeof data.xp === 'number' ? data.xp : local.xp,
+              bestStreak: typeof data.bestStreak === 'number' ? data.bestStreak : local.bestStreak,
+              totalAnswered: typeof data.totalAnswered === 'number' ? data.totalAnswered : local.totalAnswered,
+              totalCorrect: typeof data.totalCorrect === 'number' ? data.totalCorrect : local.totalCorrect,
+              solvedIds: Array.isArray(data.solvedIds) ? data.solvedIds : local.solvedIds,
+              mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : local.mistakeIds,
+              avatarEmoji: data.avatarEmoji !== undefined ? data.avatarEmoji : local.avatarEmoji,
+              avatarPhoto: data.avatarPhoto !== undefined ? data.avatarPhoto : local.avatarPhoto,
+              avatarColorIdx: data.avatarColorIdx !== undefined ? data.avatarColorIdx : local.avatarColorIdx,
+              updatedAt: data.updatedAt || local.updatedAt
+            };
+          });
+          saveDB();
+          // Refresh visible view smoothly without interrupting an active quiz
+          const viewStudents = document.getElementById('viewStudents');
+          const viewLb = document.getElementById('viewLeaderboard');
+          if (viewStudents && !viewStudents.classList.contains('hidden')) {
+            renderStudentPicker(document.getElementById('studentSearch')?.value || '');
+          } else if (viewLb && !viewLb.classList.contains('hidden')) {
+            renderLeaderboard();
+          } else {
+            renderHeader();
+          }
+        }, () => {
+          setCloudStatus(false, 'Офлайн');
+        });
+
+        // Listen to shared class settings & teacher-created custom tasks
+        fbDb.collection('meta').doc('classSettings').onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const data = doc.data() || {};
+          if (typeof data.requirePin === 'boolean') db.requirePin = data.requirePin;
+          if (Array.isArray(data.customTasks)) db.customTasks = data.customTasks;
+          saveDB();
+          renderHeader();
+        }, () => {});
+      } catch (e) {
+        setCloudStatus(false, 'Офлайн');
+      }
+    }
     let lbSort = 'xp';
     let teacherTab = 'tasks';
     let resetMode = 'student';
@@ -1237,30 +1373,99 @@
       }
     }
 
-    function verifyPinInput() {
+    function showPinError(msg) {
+      pinState.value = '';
+      renderPinDots();
+      $('pinError').textContent = msg;
+      $('pinError').classList.remove('hidden');
+      $('pinDots').classList.add('animate-shake');
+      setTimeout(() => $('pinDots').classList.remove('animate-shake'), 380);
+      playTone('err');
+    }
+
+    async function verifyPinInput() {
       const entered = pinState.value;
-      if (pinState.mode === 'student-create' || pinState.mode === 'student-change') {
-        const st = getStudentStats(pinState.studentId);
-        db.students[pinState.studentId] = { ...st, pin: entered };
+      if (pinState.mode === 'student-create') {
+        const id = pinState.studentId;
+        if (fbAuth && cloudOnline) {
+          try {
+            await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+            claimedStudents[id] = true;
+            const st = getStudentStats(id);
+            db.students[id] = { ...st, pin: entered };
+            saveDB();
+            syncStudentToCloud(id);
+            closePinModal(); playTone('ok');
+            showToast('Личный аккаунт создан и защищён ПИН-кодом!');
+            if (pinState.onSuccess) pinState.onSuccess();
+            return;
+          } catch (err) {
+            if (err && err.code === 'auth/email-already-in-use') {
+              // Already claimed by owner on another device -> try signing in!
+              try {
+                await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+                claimedStudents[id] = true;
+                closePinModal(); playTone('ok');
+                showToast('Вход в твой аккаунт выполнен!');
+                if (pinState.onSuccess) pinState.onSuccess();
+                return;
+              } catch (e2) {
+                showPinError('Этот аккаунт уже занят — введён неверный ПИН-код.');
+                return;
+              }
+            }
+          }
+        }
+        const st = getStudentStats(id);
+        db.students[id] = { ...st, pin: entered };
         saveDB();
-        closePinModal();
-        playTone('ok');
+        closePinModal(); playTone('ok');
         showToast('ПИН-код сохранён!');
         if (pinState.onSuccess) pinState.onSuccess();
+      } else if (pinState.mode === 'student-change') {
+        const id = pinState.studentId;
+        if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === studentEmail(id)) {
+          try { await fbAuth.currentUser.updatePassword(studentServerPass(entered)); } catch (e) {}
+        }
+        const st = getStudentStats(id);
+        db.students[id] = { ...st, pin: entered };
+        saveDB();
+        closePinModal(); playTone('ok');
+        showToast('Новый ПИН-код сохранён!');
+        if (pinState.onSuccess) pinState.onSuccess();
       } else if (pinState.mode === 'student-verify') {
-        const st = getStudentStats(pinState.studentId);
+        const id = pinState.studentId;
+        if (fbAuth && cloudOnline) {
+          try {
+            await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+            claimedStudents[id] = true;
+            closePinModal(); playTone('ok');
+            if (pinState.onSuccess) pinState.onSuccess();
+            return;
+          } catch (err) {
+            if (err && (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials')) {
+              showPinError('Неверный ПИН-код от этого аккаунта.');
+              return;
+            }
+            if (err && err.code === 'auth/user-not-found') {
+              // Account was only local before -> register it on Firebase now
+              try {
+                await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+                claimedStudents[id] = true;
+                syncStudentToCloud(id);
+              } catch (e2) {}
+              closePinModal(); playTone('ok');
+              if (pinState.onSuccess) pinState.onSuccess();
+              return;
+            }
+          }
+        }
+        const st = getStudentStats(id);
         if (entered === st.pin) {
-          closePinModal();
-          playTone('ok');
+          closePinModal(); playTone('ok');
           if (pinState.onSuccess) pinState.onSuccess();
         } else {
-          pinState.value = '';
-          renderPinDots();
-          $('pinError').textContent = 'Неверный ПИН-код. Попробуй ещё раз.';
-          $('pinError').classList.remove('hidden');
-          $('pinDots').classList.add('animate-shake');
-          setTimeout(() => $('pinDots').classList.remove('animate-shake'), 380);
-          playTone('err');
+          showPinError('Неверный ПИН-код. Попробуй ещё раз.');
         }
       } else if (pinState.mode === 'teacher') {
         if (entered === String(db.teacherPin || '2026')) {
@@ -1282,8 +1487,9 @@
     function attemptSelectStudent(id, skipPin = false) {
       const s = getStudentById(id);
       const st = getStudentStats(id);
+      const isClaimed = !!claimedStudents[id];
       if (!skipPin && db.requirePin) {
-        if (!st.pin) {
+        if (!st.pin && !isClaimed) {
           openPinModal({
             mode: 'student-create',
             studentId: id,
@@ -1337,6 +1543,7 @@
           st.avatarEmoji = b.dataset.emoji;
           st.avatarPhoto = null;
           saveDB();
+          syncStudentToCloud(db.activeStudentId);
           updateAvatarPreview();
         });
       });
@@ -1349,6 +1556,7 @@
           const st = getActiveStats();
           st.avatarColorIdx = parseInt(b.dataset.cidx, 10);
           saveDB();
+          syncStudentToCloud(db.activeStudentId);
           updateAvatarPreview();
           openAvatarModal();
         });
@@ -1386,6 +1594,7 @@
           const st = getActiveStats();
           st.avatarPhoto = canvas.toDataURL('image/jpeg', 0.8);
           saveDB();
+          syncStudentToCloud(db.activeStudentId);
           updateAvatarPreview();
           showToast('Фото-аватарка сохранена!');
         };
@@ -1447,7 +1656,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span class="truncate text-sm font-extrabold text-slate-900 sm:text-base">${mainName}</span>
-                  ${st.pin && db.requirePin ? '<i data-lucide="lock" class="h-3 w-3 shrink-0 text-slate-400"></i>' : ''}
+                  ${(st.pin || claimedStudents[s.id]) && db.requirePin ? '<i data-lucide="lock" class="h-3 w-3 shrink-0 text-emerald-600"></i>' : ''}
                 </div>
                 ${patronymic ? `<div class="truncate text-[11px] font-medium text-slate-500">${patronymic}</div>` : ''}
                 <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
@@ -1690,6 +1899,7 @@
         b.addEventListener('click', () => {
           db.customTasks = db.customTasks.filter((t) => t.id !== b.dataset.deltask);
           saveDB();
+          syncClassMetaToCloud();
           renderTeacherPanel();
           showToast('Задача удалена');
         });
@@ -1903,7 +2113,7 @@
         if (!stats.mistakeIds.includes(task.id)) stats.mistakeIds.push(task.id);
         playTone('err');
       }
-      saveDB(); renderHeader();
+      saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader();
       session.results.push({ task, userVal, isCorrect });
 
       const banner = $('feedbackBanner'), iconWrap = $('feedbackIconWrap');
@@ -2108,6 +2318,7 @@
 
       db.customTasks.push(taskObj);
       saveDB();
+      syncClassMetaToCloud();
       $('addTaskForm').reset();
       $('ntChoiceWrap').classList.add('hidden');
       $('ntInputAnswerWrap').classList.remove('hidden');
@@ -2118,6 +2329,7 @@
     $('btnToggleRequirePin').addEventListener('click', () => {
       db.requirePin = !db.requirePin;
       saveDB();
+      syncClassMetaToCloud();
       renderTeacherPanel();
       showToast(db.requirePin ? 'Вход по ПИН-коду включён' : 'Режим доски: вход без ПИН-кода');
     });
@@ -2260,6 +2472,7 @@
     });
 
     // Boot
+    initFirebaseSync();
     if (db.activeStudentId && STUDENTS.some((s) => s.id === db.activeStudentId)) renderHome();
     else renderStudentPicker('');
   </script>
