@@ -203,6 +203,11 @@
           <span class="hidden md:inline">Формулы</span>
         </button>
 
+        <button id="navMckoBtn" class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-extrabold text-sky-800 shadow-sm transition hover:bg-sky-100 sm:px-3" title="Задания МЦКО 8 класс">
+          <span>📋</span>
+          <span class="hidden md:inline">МЦКО</span>
+        </button>
+
         <button id="navDuelBtn" class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 shadow-sm transition hover:bg-rose-100 sm:px-3" title="Онлайн-дуэль 1 на 1">
           <span>⚔️</span>
           <span class="hidden md:inline">Дуэль</span>
@@ -1359,6 +1364,35 @@
         <div id="teacherExamsList" class="mt-4 space-y-2.5"></div>
       </div>
     </section>
+
+  <!-- ==================== VIEW: МЦКО 8 КЛАСС ==================== -->
+  <section id="viewMcko" class="hidden space-y-5">
+    <div class="flex flex-col gap-3 rounded-3xl border border-sky-200 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 p-5 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold">
+          <span>Официальный формат МЦКО · 8 класс</span>
+        </div>
+        <h2 class="mt-1.5 text-xl font-extrabold sm:text-2xl">Подготовка к МЦКО</h2>
+        <p class="mt-0.5 text-xs font-medium text-sky-100 sm:text-sm">Задания из демоверсий МЦКО (mcko.ru): алгебра, геометрия, вероятность и статистика. За каждое новое решение: <b>+20 XP</b> и <b>+15 🪙</b>.</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2.5">
+        <div class="rounded-2xl bg-white/15 px-3.5 py-2 text-center backdrop-blur">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-sky-100">Решено</div>
+          <div id="mckoProgressText" class="text-base font-extrabold">0 / 20</div>
+        </div>
+        <button id="btnMckoBackHome" type="button" class="rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-sky-900 shadow-sm transition hover:bg-sky-50">← На главную</button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-mckotab="all" class="mcko-tab rounded-full bg-sky-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition">Все (20)</button>
+      <button type="button" data-mckotab="alg" class="mcko-tab rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-sky-50">Алгебра (6)</button>
+      <button type="button" data-mckotab="geom" class="mcko-tab rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-sky-50">Геометрия (8)</button>
+      <button type="button" data-mckotab="prob" class="mcko-tab rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-sky-50">Вероятность и статистика (6)</button>
+    </div>
+
+    <div id="mckoList" class="grid gap-4"></div>
+  </section>
 
   </main>
 
@@ -2890,7 +2924,7 @@
       return !Number.isNaN(u) && !Number.isNaN(e) && Math.abs(u - e) < 1e-6;
     }
     function showView(id) {
-      ['viewStudents', 'viewHome', 'viewQuiz', 'viewDuel', 'viewResults', 'viewLeaderboard', 'viewTeacher'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
+      ['viewStudents', 'viewHome', 'viewQuiz', 'viewDuel', 'viewResults', 'viewLeaderboard', 'viewTeacher', 'viewMcko'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function stopTimer() {
@@ -5848,6 +5882,158 @@
       $('btnArcadeDone').addEventListener('click', closeArcade);
       $('btnArcadeAgain').addEventListener('click', () => openArcade(activeGame || 'tf'));
       modal.addEventListener('click', (e) => { if (e.target === modal) closeArcade(); });
+    })();
+
+    // ==================== МЦКО 8 КЛАСС TAB ====================
+    (function initMckoTab() {
+      const MCKO_TASKS = [
+        { id: 'mcko_a1', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'Вычислите значение выражения: <b>√(14 · 6) · √21</b>.', ans: '42', disp: '42', hint: 'Объедини всё под один знак квадратного корня и разложи на множители.', sol: '14 · 6 · 21 = (2 · 7) · (2 · 3) · (3 · 7) = 2² · 3² · 7² = 42². Корень равен 42.' },
+        { id: 'mcko_a2', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'Решите уравнение <b>x² − 6x = 16</b>. Если уравнение имеет больше одного корня, в ответ запишите <b>меньший</b> из корней.', ans: '-2', disp: '-2', hint: 'Перенеси 16 влево и примени теорему Виета или дискриминант.', sol: 'x² − 6x − 16 = 0. По Виету: x₁ + x₂ = 6, x₁·x₂ = −16. Корни: 8 и −2. Меньший: −2.' },
+        { id: 'mcko_a3', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'Найдите значение выражения <b>(x² − 8x + 16)/(x − 4) − (4x² − 9)/(3 + 2x)</b> при <b>x = 1,77</b>.', ans: '-2.77', disp: '-2,77', hint: 'Сначала упрости обе дроби с помощью формул квадрата разности и разности квадратов!', sol: '(x − 4)²/(x − 4) − (2x − 3)(2x + 3)/(2x + 3) = (x − 4) − (2x − 3) = −x − 1. При x = 1,77: −1,77 − 1 = −2,77.' },
+        { id: 'mcko_a4', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'На печать 99 книг первая типография тратит на 2 часа меньше, чем вторая типография на печать 110 таких же книг. Известно, что первая типография за час печатает на 1 книгу больше, чем вторая. Сколько книг за час печатает <b>первая</b> типография?', ans: '11', disp: '11', hint: 'Пусть первая печатает x книг/ч, тогда вторая (x − 1) книг/ч. Составь уравнение по времени.', sol: '110/(x − 1) − 99/x = 2. Подбором или через квадратное уравнение: при x = 11 получаем 110/10 − 99/11 = 11 − 9 = 2. Ответ: 11.' },
+        { id: 'mcko_a5', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'Решите систему уравнений: <b>5x + y = 3</b> и <b>3x − y = 1</b>. В ответе запишите значение <b>y</b>.', ans: '0.5', disp: '0,5', hint: 'Сложи оба уравнения системы, чтобы переменная y сразу сократилась.', sol: 'Складываем: (5x + y) + (3x − y) = 3 + 1 ⇒ 8x = 4 ⇒ x = 0,5. Тогда y = 3 − 5·0,5 = 0,5.' },
+        { id: 'mcko_a6', cat: 'alg', label: 'Алгебра · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'Решите двойное неравенство <b>0 ≤ 4x + 5 &lt; 17</b>. В ответе запишите <b>количество целых чисел</b>, являющихся его решением.', ans: '4', disp: '4', hint: 'Вычти 5 из всех трёх частей неравенства, затем раздели на 4.', sol: '−5 ≤ 4x &lt; 12 ⇒ −1,25 ≤ x &lt; 3. Целые решения: −1, 0, 1, 2. Всего 4 числа.' },
+
+        { id: 'mcko_g1', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'В параллелограмме сумма двух углов равна <b>210°</b>. Найдите <b>острый</b> угол параллелограмма. Ответ дайте в градусах.', ans: '75', disp: '75', hint: 'Соседние углы дают в сумме 180°, значит речь идёт о двух противоположных равных тупых углах.', sol: 'Каждый из тупых углов: 210° / 2 = 105°. Острый угол: 180° − 105° = 75°.' },
+        { id: 'mcko_g2', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'Две сосны растут на расстоянии <b>15 м</b> друг от друга. Высота одной сосны <b>20 м</b>, а другой — <b>12 м</b>. Найдите расстояние между верхушками сосен (в метрах).', ans: '17', disp: '17', hint: 'Опусти перпендикуляр из верхушки низкой сосны на высокую — получится прямоугольный треугольник.', sol: 'Катеты: 15 м и (20 − 12) = 8 м. По Пифагору: √(15² + 8²) = √(225 + 64) = √289 = 17 м.' },
+        { id: 'mcko_g3', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'Выберите номер <b>верного</b> утверждения:<br>1) Если в прямоугольном △ одна сторона в 2 раза больше другой, то один из углов равен 30°.<br>2) Если у ромба диагонали равны, то он является квадратом.<br>3) Если в четырёхугольнике две стороны равны и две стороны параллельны, то он параллелограмм.', ans: '2', disp: '2', hint: 'Проверь контрпримеры: в п.1 в 2 раза больше могут быть катеты, в п.3 — равнобедренная трапеция.', sol: 'П.1 неверен (если гипотенуза не упомянута), п.3 неверен (контрпример — равнобедренная трапеция). Верно только п.2!' },
+        { id: 'mcko_g4', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'В параллелограмме ABCD сумма двух углов равна <b>220°</b>. Найдите <b>меньший</b> угол параллелограмма (в градусах).', ans: '70', disp: '70', hint: 'Эти два угла противоположные, а значит равны между собой.', sol: '220° / 2 = 110° (тупой угол). Меньший угол: 180° − 110° = 70°.' },
+        { id: 'mcko_g5', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'Основание равнобедренного треугольника равно <b>24</b>. Высота, проведённая к основанию, равна <b>5</b>. Найдите боковую сторону треугольника.', ans: '13', disp: '13', hint: 'Высота к основанию является ещё и медианой — делит основание пополам.', sol: 'Катеты прямоугольного △: 12 и 5. Боковая сторона (гипотенуза): √(12² + 5²) = √169 = 13.' },
+        { id: 'mcko_g6', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'В ромбе ABCD угол <b>BAD = 110°</b>. Найдите угол <b>BDC</b> (в градусах).', ans: '35', disp: '35', hint: 'Сначала найди угол ADC, затем учти, что диагональ BD ромба — биссектриса.', sol: '∠ADC = 180° − 110° = 70°. Диагональ BD делит ∠ADC пополам: ∠BDC = 70° / 2 = 35°.' },
+        { id: 'mcko_g7', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'Сторона ромба равна <b>13</b>, а одна из диагоналей равна <b>10</b>. Найдите длину второй диагонали.', ans: '24', disp: '24', hint: 'Диагонали ромба перпендикулярны и точкой пересечения делятся пополам.', sol: 'Половина первой диагонали = 5. Половина второй: √(13² − 5²) = √144 = 12. Вся вторая диагональ: 12 · 2 = 24.' },
+        { id: 'mcko_g8', cat: 'geom', label: 'Геометрия · МЦКО', src: 'Демоверсия МЦКО (mcko.ru)', q: 'В равнобедренной трапеции с углом <b>60°</b> меньшее основание равно боковой стороне. Найдите <b>периметр</b> трапеции, если её высота равна <b>6√3</b>.', ans: '60', disp: '60', hint: 'Найди боковую сторону из прямоугольного треугольника с углом 60° (sin 60° = √3/2).', sol: 'Боковая сторона c = (6√3) / (√3/2) = 12. Верхнее основание = 12. Нижнее основание = 12 + 2·(12·cos 60°) = 12 + 12 = 24. Периметр: 12 + 12 + 12 + 24 = 60.' },
+
+        { id: 'mcko_p1', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Демоверсия МЦКО 2025 (cnd.mcko.ru)', q: 'В таблице показаны данные о реках Московской области протяжённостью более 120 км (км): <b>Дубна — 167, Клязьма — 686, Лама — 139, Москва — 502, Нара — 158, Ока — 1500, Осётр — 228, Пахра — 135, Протва — 282, Руза — 145, Сестра — 138</b>. Найдите <b>медиану</b> протяжённости рек.', ans: '167', disp: '167', hint: 'Выпиши все 11 чисел по возрастанию и возьми ровно среднее (6-е по счёту).', sol: 'Упорядоченный ряд (11 чисел): 135, 138, 139, 145, 158, <b>167</b>, 228, 282, 502, 686, 1500. Шестое число — медиана: 167.' },
+        { id: 'mcko_p2', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Формат МЦКО 8 класс', q: 'Дневная температура воздуха в течение недели была: <b>12, 15, 14, 18, 16, 15, 15</b> (°C). Найдите <b>среднее арифметическое</b> этого ряда.', ans: '15', disp: '15', hint: 'Сложи все 7 значений и раздели сумму на 7.', sol: '(12 + 15 + 14 + 18 + 16 + 15 + 15) / 7 = 105 / 7 = 15.' },
+        { id: 'mcko_p3', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Формат МЦКО 8 класс', q: 'Ученики получили за самостоятельную следующие баллы: <b>4, 7, 5, 10, 6, 8, 3, 9</b>. Найдите <b>размах</b> этого набора чисел.', ans: '7', disp: '7', hint: 'Размах — это разность между наибольшим и наименьшим значением в ряду.', sol: 'Наибольшее: 10. Наименьшее: 3. Размах: 10 − 3 = 7.' },
+        { id: 'mcko_p4', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Формат МЦКО 8 класс', q: 'Симметричную монету бросают <b>два раза</b>. Найдите вероятность того, что <b>оба раза выпадет орёл</b>. Ответ запишите десятичной дробью.', ans: '0.25', disp: '0,25', hint: 'Выпиши все 4 равновозможных исхода: ОО, ОР, РО, РР.', sol: 'Всего 4 исхода, благоприятный только 1 (ОО). Вероятность: 1 / 4 = 0,25.' },
+        { id: 'mcko_p5', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Формат МЦКО 8 класс', q: 'В коробке лежат <b>6 синих, 9 красных и 5 зелёных</b> ручек. Найдите вероятность того, что наугад выбранная ручка окажется <b>синей</b>.', ans: '0.3', disp: '0,3', hint: 'Подели число синих ручек на общее количество ручек.', sol: 'Всего ручек: 6 + 9 + 5 = 20. Вероятность синей: 6 / 20 = 3 / 10 = 0,3.' },
+        { id: 'mcko_p6', cat: 'prob', label: 'Вероятность и статистика · МЦКО', src: 'Формат МЦКО 8 класс', q: 'На экзамене <b>25 билетов</b>, Серёжа не выучил <b>5</b> из них. Найдите вероятность того, что ему попадётся <b>выученный</b> билет.', ans: '0.8', disp: '0,8', hint: 'Сначала найди, сколько билетов Серёжа выучил.', sol: 'Выученных билетов: 25 − 5 = 20. Вероятность: 20 / 25 = 4 / 5 = 0,8.' }
+      ];
+
+      let curTab = 'all';
+      function normAns(s) {
+        return String(s || '').trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+      }
+      function getSolvedSet() {
+        const st = db.activeStudentId ? getActiveStats() : null;
+        return new Set(st && Array.isArray(st.mckoSolved) ? st.mckoSolved : []);
+      }
+      function updateProgress() {
+        const solved = getSolvedSet();
+        if ($('mckoProgressText')) $('mckoProgressText').textContent = `${solved.size} / ${MCKO_TASKS.length}`;
+      }
+      function renderMcko() {
+        const solved = getSolvedSet();
+        updateProgress();
+        const items = curTab === 'all' ? MCKO_TASKS : MCKO_TASKS.filter((t) => t.cat === curTab);
+        const catColor = {
+          alg: 'bg-indigo-100 text-indigo-800',
+          geom: 'bg-emerald-100 text-emerald-800',
+          prob: 'bg-amber-100 text-amber-800'
+        };
+        $('mckoList').innerHTML = items.map((t, idx) => {
+          const done = solved.has(t.id);
+          return `
+            <div class="rounded-3xl border ${done ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 shadow-sm sm:p-5" data-mckocard="${t.id}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${catColor[t.cat] || 'bg-slate-100 text-slate-700'}">${t.label}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${t.src}</span>
+                </div>
+                <span class="mcko-status rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${done ? '✓ Решено' : '№' + (idx + 1)}</span>
+              </div>
+              <div class="mt-2.5 text-sm font-bold leading-relaxed text-slate-900 sm:text-base">${t.q}</div>
+              <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                <input type="text" inputmode="decimal" placeholder="Введи ответ..." class="mcko-inp w-40 rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 outline-none focus:border-sky-500" />
+                <button type="button" data-mckocheck="${t.id}" class="rounded-xl bg-sky-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-sky-700 active:scale-[0.98]">Проверить</button>
+                <button type="button" data-mckohint="${t.id}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">💡 Подсказка</button>
+                <button type="button" data-mckosol="${t.id}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">📖 Разбор</button>
+              </div>
+              <div class="mcko-fb mt-2.5 hidden rounded-xl px-3 py-2 text-xs font-extrabold"></div>
+              <div class="mcko-hint mt-2 hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">💡 ${t.hint}</div>
+              <div class="mcko-sol mt-2 hidden rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-900"><b>Решение:</b> ${t.sol} <b>Ответ: ${t.disp}.</b></div>
+            </div>`;
+        }).join('');
+
+        $('mckoList').querySelectorAll('[data-mckohint]').forEach((b) => {
+          b.addEventListener('click', () => {
+            b.closest('[data-mckocard]').querySelector('.mcko-hint').classList.toggle('hidden');
+          });
+        });
+        $('mckoList').querySelectorAll('[data-mckosol]').forEach((b) => {
+          b.addEventListener('click', () => {
+            b.closest('[data-mckocard]').querySelector('.mcko-sol').classList.toggle('hidden');
+          });
+        });
+        $('mckoList').querySelectorAll('[data-mckocheck]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.mckocheck;
+            const task = MCKO_TASKS.find((x) => x.id === id);
+            const card = b.closest('[data-mckocard]');
+            const val = normAns(card.querySelector('.mcko-inp').value);
+            const fb = card.querySelector('.mcko-fb');
+            if (!val) return;
+            const ok = val === normAns(task.ans) || val === normAns(task.disp);
+            playTone(ok ? 'ok' : 'err');
+            if (ok) {
+              fb.className = 'mcko-fb mt-2.5 rounded-xl bg-emerald-100 px-3 py-2 text-xs font-extrabold text-emerald-800';
+              const already = getSolvedSet().has(id);
+              fb.textContent = already ? `Вот умница! Верно: ${task.disp}` : `Вот умница! Верно! +20 XP · +15 🪙`;
+              card.querySelector('.mcko-sol').classList.remove('hidden');
+              if (typeof window.mamaSay === 'function') window.mamaSay('ok', 'Вот умница! МЦКО точно сдашь отлично! ✨');
+              if (!already && db.activeStudentId) {
+                const st = getActiveStats();
+                if (!Array.isArray(st.mckoSolved)) st.mckoSolved = [];
+                st.mckoSolved.push(id);
+                const prevLv = getLevelInfo(st.xp || 0).num;
+                st.xp = (st.xp || 0) + 20;
+                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 15;
+                st.updatedAt = Date.now();
+                const newLv = getLevelInfo(st.xp);
+                let lvCoins = 0, lvFreeze = 0;
+                if (newLv.num > prevLv) {
+                  for (const lv of LEVELS) {
+                    if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+                  }
+                  st.coins += lvCoins;
+                  if (lvFreeze > 0) st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + lvFreeze);
+                  setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 600);
+                }
+                saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); updateProgress();
+                card.className = 'rounded-3xl border border-emerald-300 bg-emerald-50/40 p-4 shadow-sm sm:p-5';
+                const stBadge = card.querySelector('.mcko-status');
+                if (stBadge) { stBadge.className = 'mcko-status rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-emerald-100 text-emerald-700'; stBadge.textContent = '✓ Решено'; }
+              }
+            } else {
+              fb.className = 'mcko-fb mt-2.5 rounded-xl bg-rose-100 px-3 py-2 text-xs font-extrabold text-rose-800';
+              fb.textContent = 'Беда… Попробуй ещё раз или загляни в подсказку!';
+              if (typeof window.mamaSay === 'function') window.mamaSay('err', 'Беда… Проверь знаки или нажми «Подсказка»!');
+            }
+            fb.classList.remove('hidden');
+          });
+        });
+        $('mckoList').querySelectorAll('.mcko-inp').forEach((inp) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') inp.closest('[data-mckocard]').querySelector('[data-mckocheck]').click();
+          });
+        });
+      }
+
+      document.querySelectorAll('.mcko-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curTab = btn.dataset.mckotab;
+          document.querySelectorAll('.mcko-tab').forEach((b) => {
+            const active = b.dataset.mckotab === curTab;
+            b.className = active
+              ? 'mcko-tab rounded-full bg-sky-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition'
+              : 'mcko-tab rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-sky-50';
+          });
+          renderMcko();
+        });
+      });
+      $('navMckoBtn').addEventListener('click', () => { renderMcko(); showView('viewMcko'); });
+      $('btnMckoBackHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
     })();
 
     // Virtual helper controller: Mama Vladimirovna
