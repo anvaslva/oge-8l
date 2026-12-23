@@ -1089,75 +1089,29 @@
   </div>
 
   <div id="formulasModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-    <div class="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
-      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 to-indigo-50 px-5 py-4">
+    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 via-white to-indigo-50 px-5 py-4">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-900 shadow-sm">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-400 text-slate-900 shadow-sm">
             <i data-lucide="book-open" class="h-5 w-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Шпаргалка · Формулы ОГЭ</h3>
-            <p class="text-xs text-slate-500">Всё самое нужное для 8 класса под рукой</p>
+            <h3 class="text-base font-extrabold text-slate-900">Справочник по темам 8 «Л»</h3>
+            <p class="text-xs font-semibold text-slate-500">Вспомни правило и сразу нажми «Потренировать»</p>
           </div>
         </div>
         <button id="btnCloseFormulas" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <div class="space-y-4 overflow-y-auto p-5 text-sm">
-        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">Формулы сокращённого умножения (ФСУ)</div>
-          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
-            <div>(a + b)² = a² + 2ab + b²</div>
-            <div>(a − b)² = a² − 2ab + b²</div>
-            <div>a² − b² = (a − b)(a + b)</div>
-            <div>(a + b)³ = a³ + 3a²b + 3ab² + b³</div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
-          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-violet-700">Квадратные уравнения</div>
-          <div class="space-y-1.5 font-semibold text-slate-800">
-            <div>ax² + bx + c = 0 &nbsp;→&nbsp; <b>D = b² − 4ac</b></div>
-            <div>x<sub>1,2</sub> = (−b ± √D) / (2a)</div>
-            <div>Теорема Виета (для x² + px + q = 0): <b>x₁ + x₂ = −p</b>, <b>x₁ · x₂ = q</b></div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
-          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-sky-700">Степени и квадратные корни</div>
-          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
-            <div>a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup></div>
-            <div>a<sup>m</sup> : a<sup>n</sup> = a<sup>m−n</sup></div>
-            <div>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></div>
-            <div>a<sup>−n</sup> = 1 / a<sup>n</sup></div>
-            <div>√(ab) = √a · √b</div>
-            <div>√(a / b) = √a / √b</div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
-          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700">Геометрия: площади и теорема Пифагора</div>
-          <div class="grid gap-1.5 font-semibold text-slate-800 sm:grid-cols-2">
-            <div>Пифагор: <b>c² = a² + b²</b></div>
-            <div>Треугольник: <b>S = ½ · a · h</b></div>
-            <div>Параллелограмм: <b>S = a · h</b></div>
-            <div>Ромб: <b>S = ½ · d₁ · d₂</b></div>
-            <div>Трапеция: <b>S = ((a + b) / 2) · h</b></div>
-            <div>Прямоугольный Δ: <b>h<sub>c</sub> = (a · b) / c</b></div>
-            <div>Сумма углов Δ: <b>180°</b></div>
-            <div>Вписанный угол = <b>½ центрального</b></div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
-          <div class="mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-700">Вероятность</div>
-          <div class="font-semibold text-slate-800">
-            Классическая формула: <b>P(A) = m / n</b> (благоприятные исходы ÷ все возможные).<br />
-            Противоположное событие: <b>P(не A) = 1 − P(A)</b>.
-          </div>
-        </div>
+      <div class="flex flex-wrap gap-1.5 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <button type="button" data-refcat="all" class="ref-tab rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white transition">Все темы</button>
+        <button type="button" data-refcat="base" class="ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">5–7 класс</button>
+        <button type="button" data-refcat="g8" class="ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">8 класс</button>
+        <button type="button" data-refcat="oge" class="ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">ОГЭ</button>
+        <button type="button" data-refcat="pro" class="ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">ЕГЭ и Олимпиада</button>
       </div>
+      <div id="refGuideList" class="grid flex-1 gap-3 overflow-y-auto p-5 text-sm sm:grid-cols-2"></div>
     </div>
   </div>
 
@@ -3363,11 +3317,188 @@
 
     // Quiz controls
     // Formulas Cheat-Sheet Modal
-    const openFormulas = () => { $('formulasModal').classList.remove('hidden'); $('formulasModal').classList.add('flex'); if (window.lucide) lucide.createIcons(); };
+    const REF_GUIDE = [
+      {
+        topicId: 'review', cat: 'base', badge: '5–7 класс', color: 'border-teal-200 bg-teal-50/50', badgeCls: 'bg-teal-100 text-teal-800',
+        title: 'База: дроби, проценты, знаки и ФСУ',
+        rules: [
+          'Проценты: <b>p%</b> от числа A = <b>A · (p / 100)</b>.',
+          'Смежные углы в сумме <b>180°</b>, вертикальные — равны.',
+          'ФСУ: <b>a² − b² = (a − b)(a + b)</b>; <b>(a ± b)² = a² ± 2ab + b²</b>.',
+          'НОК: выписывай кратные большего числа, пока не разделится на меньшее.'
+        ],
+        example: '47² − 43² = (47 − 43)(47 + 43) = 4 · 90 = 360.'
+      },
+      {
+        topicId: 'alg8', cat: 'g8', badge: '8 класс · Алгебра', color: 'border-blue-200 bg-blue-50/50', badgeCls: 'bg-blue-100 text-blue-800',
+        title: 'Дроби, Виет, неравенства и гипербола',
+        rules: [
+          'Рациональные дроби: сначала разложи на множители, потом сокращай.',
+          'Теорема Виета для x² + bx + c = 0: <b>x₁ + x₂ = −b</b>, <b>x₁ · x₂ = c</b>.',
+          'Гипербола <b>y = k / x</b>: чтобы найти k, перемножь <b>x · y</b>.',
+          'При делении неравенства на отрицательное число <b>меняй знак</b>.'
+        ],
+        example: 'Точка (4; −3) на y = k/x → k = 4 · (−3) = −12.'
+      },
+      {
+        topicId: 'geom8', cat: 'g8', badge: '8 класс · Геометрия', color: 'border-rose-200 bg-rose-50/50', badgeCls: 'bg-rose-100 text-rose-800',
+        title: 'Многоугольники, подобие и касательная',
+        rules: [
+          'Сумма углов n-угольника: <b>180° · (n − 2)</b>.',
+          'Средняя линия Δ равна <b>половине</b> параллельной стороны.',
+          'Площади подобных Δ относятся как <b>k²</b> (квадрат подобия).',
+          'Радиус к точке касания <b>перпендикулярен</b> касательной.'
+        ],
+        example: 'Подобие k = 3, S₁ = 12 → S₂ = 12 · 3² = 108.'
+      },
+      {
+        topicId: 'calc', cat: 'oge', badge: 'ОГЭ №6', color: 'border-indigo-200 bg-indigo-50/50', badgeCls: 'bg-indigo-100 text-indigo-800',
+        title: 'Дроби и вычисления',
+        rules: [
+          'Деление дробей: <b>(a/b) : (c/d) = (a/b) · (d/c)</b>.',
+          'Для перевода в десятичную дробь приведи знаменатель к 10, 100 или 1000.',
+          'Считай в таком порядке: скобки → степени → умножение/деление → +/-.'
+        ],
+        example: '3/8 + 1/4 = 3/8 + 2/8 = 5/8 = 0,625.'
+      },
+      {
+        topicId: 'line', cat: 'oge', badge: 'ОГЭ №7', color: 'border-sky-200 bg-sky-50/50', badgeCls: 'bg-sky-100 text-sky-800',
+        title: 'Координатная прямая',
+        rules: [
+          'Чем <b>правее</b> число на прямой, тем оно <b>больше</b>.',
+          'Чтобы сравнить корень с целым числом — возведи оба в квадрат.',
+          'Подставляй вместо букв простые числа по рисунку (например, a = −2, b = 1).'
+        ],
+        example: '√50 лежит между √49 = 7 и √64 = 8 (ближе к 7).'
+      },
+      {
+        topicId: 'powers', cat: 'oge', badge: 'ОГЭ №8', color: 'border-cyan-200 bg-cyan-50/50', badgeCls: 'bg-cyan-100 text-cyan-800',
+        title: 'Степени и квадратные корни',
+        rules: [
+          '<b>aᵐ · aⁿ = aᵐ⁺ⁿ</b>, &nbsp; <b>aᵐ : aⁿ = aᵐ⁻ⁿ</b>, &nbsp; <b>(aᵐ)ⁿ = aᵐ·ⁿ</b>.',
+          '<b>a⁻ⁿ = 1 / aⁿ</b>, &nbsp; <b>a⁰ = 1</b> (при a ≠ 0).',
+          '<b>√(ab) = √a · √b</b>, &nbsp; <b>√(a²) = |a|</b>.'
+        ],
+        example: '2⁻³ · 2⁵ = 2⁻³⁺⁵ = 2² = 4.'
+      },
+      {
+        topicId: 'eq', cat: 'oge', badge: 'ОГЭ №9', color: 'border-violet-200 bg-violet-50/50', badgeCls: 'bg-violet-100 text-violet-800',
+        title: 'Уравнения',
+        rules: [
+          'ax² + bx + c = 0 → <b>D = b² − 4ac</b>.',
+          'Корни: <b>x₁,₂ = (−b ± √D) / (2a)</b>.',
+          'Всегда проверяй условие: записать <b>меньший</b> или <b>больший</b> корень.'
+        ],
+        example: '2x² − 5x − 3 = 0 → D = 25 + 24 = 49, x = 3 и −0,5.'
+      },
+      {
+        topicId: 'prob', cat: 'oge', badge: 'ОГЭ №10', color: 'border-amber-200 bg-amber-50/50', badgeCls: 'bg-amber-100 text-amber-800',
+        title: 'Вероятность',
+        rules: [
+          '<b>P(A) = m / n</b> (благоприятные ÷ все исходы).',
+          'Противоположное событие: <b>P(не A) = 1 − P(A)</b>.',
+          'Ответ всегда от <b>0</b> до <b>1</b> (в десятичной дроби).'
+        ],
+        example: '3 красных из 12 шаров → P = 3/12 = 0,25.'
+      },
+      {
+        topicId: 'formulas', cat: 'oge', badge: 'ОГЭ №12', color: 'border-emerald-200 bg-emerald-50/50', badgeCls: 'bg-emerald-100 text-emerald-800',
+        title: 'Расчёты по формулам',
+        rules: [
+          'Аккуратно подставь все известные числа и вырази нужную переменную.',
+          'Проверяй единицы измерения (метры vs километры, секунды vs часы).',
+          'Часто удобнее сначала выразить букву, а потом подставлять числа.'
+        ],
+        example: 'F = ma, F = 30, m = 6 → a = 30 / 6 = 5.'
+      },
+      {
+        topicId: 'geom', cat: 'oge', badge: 'ОГЭ №15–18', color: 'border-pink-200 bg-pink-50/50', badgeCls: 'bg-pink-100 text-pink-800',
+        title: 'Геометрия (Часть 1)',
+        rules: [
+          'Пифагор: <b>c² = a² + b²</b>. Египетский Δ: <b>3–4–5</b> (6–8–10, 9–12–15).',
+          'Площади: Δ = <b>½ah</b>, параллелограмм = <b>ah</b>, ромб = <b>½d₁d₂</b>, трапеция = <b>(a+b)/2 · h</b>.',
+          'Вписанный угол = <b>½ центрального</b> (и ½ дуги).'
+        ],
+        example: 'Катеты 6 и 8 → гипотенуза √(36+64) = 10.'
+      },
+      {
+        topicId: 'part2', cat: 'oge', badge: 'ОГЭ №20–23 · ×2 XP', color: 'border-fuchsia-200 bg-fuchsia-50/50', badgeCls: 'bg-fuchsia-100 text-fuchsia-800',
+        title: 'Часть 2 ОГЭ',
+        rules: [
+          'В уравнениях 3–4 степени выноси общий множитель или делай замену t = x².',
+          'В текстовых задачах на движение: <b>S = v · t</b>, по течению <b>v + u</b>, против <b>v − u</b>.',
+          'Не забывай проверять ОДЗ и отбрасывать отрицательное время/скорость.'
+        ],
+        example: 'x³ − 4x = 0 → x(x − 2)(x + 2) = 0 → 0, 2, −2.'
+      },
+      {
+        topicId: 'ege_plan', cat: 'pro', badge: 'ЕГЭ №1 · ×2 XP', color: 'border-slate-300 bg-slate-50', badgeCls: 'bg-slate-200 text-slate-800',
+        title: 'ЕГЭ · Планиметрия',
+        rules: [
+          'В прямоугольном Δ: <b>sin = противол./гипот.</b>, <b>cos = прилеж./гипот.</b>, <b>tg = противол./прилеж.</b>',
+          'Биссектриса делит сторону в отношении прилежащих сторон: <b>AB / AC = BD / DC</b>.',
+          'Вписанные углы, опирающиеся на одну дугу, равны.'
+        ],
+        example: 'AC = 12, cos A = 0,6 → AB = 12 / 0,6 = 20.'
+      },
+      {
+        topicId: 'olymp', cat: 'pro', badge: 'Олимпиада · ×3 XP', color: 'border-amber-300 bg-amber-50/70', badgeCls: 'bg-amber-200 text-amber-900',
+        title: 'Олимпиадные хитрости',
+        rules: [
+          'Последние цифры степеней повторяются циклом (для 7: <b>7, 9, 3, 1</b>).',
+          'Число партий в турнире из n человек: <b>n(n − 1) / 2</b>.',
+          'Сумма первых n нечётных чисел равна <b>n²</b>.'
+        ],
+        example: '12 участников → 12 · 11 / 2 = 66 партий.'
+      }
+    ];
+
+    let refCat = 'all';
+    function renderRefGuide() {
+      document.querySelectorAll('.ref-tab').forEach((btn) => {
+        btn.className = btn.dataset.refcat === refCat
+          ? 'ref-tab rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white transition'
+          : 'ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100';
+      });
+      const items = refCat === 'all' ? REF_GUIDE : REF_GUIDE.filter((r) => r.cat === refCat);
+      $('refGuideList').innerHTML = items.map((r) => `
+        <div class="flex flex-col justify-between gap-3 rounded-2xl border p-4 ${r.color}">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${r.badgeCls}">${r.badge}</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900">${r.title}</div>
+            <ul class="space-y-1 text-xs leading-relaxed text-slate-700">
+              ${r.rules.map((line) => `<li>• ${line}</li>`).join('')}
+            </ul>
+            <div class="rounded-xl bg-white/80 px-3 py-2 text-[11px] font-bold text-slate-700 ring-1 ring-black/5">
+              Пример: ${r.example}
+            </div>
+          </div>
+          <button type="button" data-refpractice="${r.topicId}" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-600 active:scale-[0.98]">
+            Потренировать тему →
+          </button>
+        </div>
+      `).join('');
+
+      $('refGuideList').querySelectorAll('[data-refpractice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.refpractice;
+          closeFormulas();
+          if (!db.activeStudentId) { renderStudentPicker(''); return; }
+          startSession('topic', tid);
+        });
+      });
+    }
+
+    const openFormulas = () => { renderRefGuide(); $('formulasModal').classList.remove('hidden'); $('formulasModal').classList.add('flex'); if (window.lucide) lucide.createIcons(); };
     const closeFormulas = () => { $('formulasModal').classList.add('hidden'); $('formulasModal').classList.remove('flex'); };
     $('navFormulasBtn').addEventListener('click', openFormulas);
     $('btnQuizFormulas').addEventListener('click', openFormulas);
     $('btnCloseFormulas').addEventListener('click', closeFormulas);
+    document.querySelectorAll('.ref-tab').forEach((btn) => {
+      btn.addEventListener('click', () => { refCat = btn.dataset.refcat; renderRefGuide(); });
+    });
     $('formulasModal').addEventListener('click', (e) => { if (e.target === $('formulasModal')) closeFormulas(); });
 
     // Homework Start & Teacher HW Builder
