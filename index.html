@@ -227,10 +227,14 @@
                 Рейтинг
               </button>
             </div>
-            <div class="col-span-3">
-              <button id="btnCopyMyCodeHome" class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
+            <div class="col-span-3 flex gap-2">
+              <button id="btnOpenWheel" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-fuchsia-500 px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-fuchsia-400 active:scale-[0.98]">
+                <span>🎡</span>
+                <span id="heroWheelLabel">Колесо удачи</span>
+              </button>
+              <button id="btnCopyMyCodeHome" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25">
                 <i data-lucide="share-2" class="h-3.5 w-3.5"></i>
-                Код результата
+                Код
               </button>
             </div>
           </div>
@@ -1081,6 +1085,40 @@
     </div>
   </div>
 
+  <!-- Daily Lucky Wheel Modal -->
+  <div id="wheelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm overflow-hidden rounded-3xl bg-white p-5 text-center shadow-2xl animate-in">
+      <div class="mb-3 flex items-center justify-between">
+        <div class="text-left">
+          <h3 class="text-base font-extrabold text-slate-900">🎡 Колесо удачи</h3>
+          <p class="text-xs font-semibold text-slate-500">1 бесплатное вращение каждый день</p>
+        </div>
+        <button id="btnCloseWheel" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="relative mx-auto my-3 flex h-64 w-64 items-center justify-center">
+        <!-- Top pointer -->
+        <div class="pointer-events-none absolute -top-2 left-1/2 z-20 -translate-x-1/2 drop-shadow-md">
+          <div class="h-0 w-0 border-x-[12px] border-t-[20px] border-x-transparent border-t-slate-900"></div>
+        </div>
+        <!-- Rotating SVG Wheel -->
+        <div id="luckyWheelRotor" class="h-60 w-60 rounded-full shadow-xl ring-4 ring-slate-900/10" style="transition: transform 3.8s cubic-bezier(0.17, 0.67, 0.12, 0.99); transform: rotate(0deg);"></div>
+        <!-- Center cap -->
+        <div class="pointer-events-none absolute z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg font-black text-slate-900 shadow-md ring-2 ring-slate-200">
+          8Л
+        </div>
+      </div>
+
+      <div id="wheelResultBox" class="hidden mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-extrabold text-amber-900"></div>
+
+      <button id="btnSpinWheel" type="button" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 via-violet-600 to-indigo-600 px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+        Крутить колесо!
+      </button>
+    </div>
+  </div>
+
   <!-- Shop Modal (Coins: Frames, Titles, Medals) -->
   <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
@@ -1487,7 +1525,8 @@
       solvedIds: [], mistakeIds: [], updatedAt: null,
       pin: null, avatarEmoji: null, avatarPhoto: null, avatarColorIdx: null,
       dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
-      coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null
+      coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null,
+      wheelLastDate: null
     });
 
     function defaultDB() {
@@ -1578,6 +1617,7 @@
         dailyDoneDate: st.dailyDoneDate || null,
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
         freezeUsedDate: st.freezeUsedDate || null,
+        wheelLastDate: st.wheelLastDate || null,
         coins: typeof st.coins === 'number' ? st.coins : 50,
         ownedItems: Array.isArray(st.ownedItems) ? st.ownedItems : [],
         activeFrame: st.activeFrame || null,
@@ -1630,6 +1670,7 @@
               dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
               freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
               freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
+              wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
               coins: typeof data.coins === 'number' ? data.coins : local.coins,
               ownedItems: Array.isArray(data.ownedItems) ? data.ownedItems : local.ownedItems,
               activeFrame: data.activeFrame !== undefined ? data.activeFrame : local.activeFrame,
@@ -2537,6 +2578,17 @@
         $('dayStreakMsg').textContent = `Реши хотя бы 1 задачу сегодня, чтобы не потерять серию (${effStreak} ${pluralDays(effStreak)})!`;
       } else {
         $('dayStreakMsg').textContent = 'Реши хотя бы 1 задачу сегодня, чтобы зажечь огонёк!';
+      }
+      const wLabel = $('heroWheelLabel');
+      if (wLabel) {
+        const spunToday = st.wheelLastDate === today;
+        wLabel.textContent = spunToday ? 'Колесо (готово)' : 'Колесо удачи!';
+        const wb = $('btnOpenWheel');
+        if (wb) {
+          wb.className = spunToday
+            ? 'flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25'
+            : 'flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-fuchsia-500 px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-fuchsia-400 active:scale-[0.98]';
+        }
       }
       const btnFreeze = $('btnBuyFreeze');
       if (btnFreeze) {
@@ -3625,6 +3677,123 @@
     $('btnStartHomework').addEventListener('click', () => startSession('homework'));
     $('btnStartDaily').addEventListener('click', () => startSession('daily'));
     $('btnTrainWeakest').addEventListener('click', () => { if (weakestTopicId) startSession('topic', weakestTopicId); });
+    const WHEEL_PRIZES = [
+      { label: '+25 🪙',  type: 'coins',  val: 25,  color: '#f59e0b' },
+      { label: '+50 XP',  type: 'xp',     val: 50,  color: '#6366f1' },
+      { label: '+40 🪙',  type: 'coins',  val: 40,  color: '#ec4899' },
+      { label: '+1 ❄️',   type: 'freeze', val: 1,   color: '#0ea5e9' },
+      { label: '+75 XP',  type: 'xp',     val: 75,  color: '#8b5cf6' },
+      { label: '+60 🪙',  type: 'coins',  val: 60,  color: '#10b981' },
+      { label: '+100 🪙', type: 'coins',  val: 100, color: '#ef4444' },
+      { label: '+100 XP', type: 'xp',     val: 100, color: '#f97316' }
+    ];
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+
+    function buildWheelSVG() {
+      const n = WHEEL_PRIZES.length;
+      const step = 360 / n;
+      const r = 100, cx = 100, cy = 100;
+      const paths = WHEEL_PRIZES.map((p, i) => {
+        const a0 = (i * step - 90) * Math.PI / 180;
+        const a1 = ((i + 1) * step - 90) * Math.PI / 180;
+        const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const mid = (i * step + step / 2 - 90) * Math.PI / 180;
+        const tx = cx + 64 * Math.cos(mid), ty = cy + 64 * Math.sin(mid);
+        const rot = i * step + step / 2;
+        return `
+          <path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${p.color}" stroke="#ffffff" stroke-width="2" />
+          <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot}, ${tx.toFixed(2)}, ${ty.toFixed(2)})">${p.label}</text>`;
+      }).join('');
+      return `<svg viewBox="0 0 200 200" class="h-full w-full">${paths}</svg>`;
+    }
+
+    function openWheelModal() {
+      if (!db.activeStudentId) return;
+      const rotor = $('luckyWheelRotor');
+      if (!rotor.innerHTML) rotor.innerHTML = buildWheelSVG();
+      const st = getActiveStats();
+      const today = getTodayKey();
+      const spunToday = st.wheelLastDate === today;
+      $('wheelResultBox').classList.toggle('hidden', !spunToday);
+      if (spunToday) $('wheelResultBox').textContent = 'Сегодня приз уже получен! Заходи завтра за новым вращением.';
+      $('btnSpinWheel').disabled = spunToday || wheelSpinning;
+      $('btnSpinWheel').textContent = spunToday ? 'Уже вращали сегодня' : 'Крутить колесо!';
+      const m = $('wheelModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeWheelModal() {
+      if (wheelSpinning) return;
+      const m = $('wheelModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function spinWheel() {
+      if (wheelSpinning || !db.activeStudentId) return;
+      const st = getActiveStats();
+      const today = getTodayKey();
+      if (st.wheelLastDate === today) return;
+
+      wheelSpinning = true;
+      $('btnSpinWheel').disabled = true;
+      $('btnSpinWheel').textContent = 'Крутится...';
+      $('wheelResultBox').classList.add('hidden');
+
+      const n = WHEEL_PRIZES.length;
+      const step = 360 / n;
+      const winIdx = Math.floor(Math.random() * n);
+      // Slice center angle in SVG is winIdx * step + step / 2 clockwise from top (0 deg).
+      // To bring that slice center to the top pointer (0 deg), final rotation mod 360 must be (360 - center) % 360.
+      const center = winIdx * step + step / 2;
+      const targetMod = (360 - center) % 360;
+      const curMod = ((wheelAngle % 360) + 360) % 360;
+      const delta = ((targetMod - curMod) + 360) % 360;
+      wheelAngle += 360 * 5 + delta;
+      $('luckyWheelRotor').style.transform = `rotate(${wheelAngle}deg)`;
+
+      setTimeout(() => {
+        wheelSpinning = false;
+        const prize = WHEEL_PRIZES[winIdx];
+        const cur = getActiveStats();
+        const prevLvNum = getLevelInfo(cur.xp || 0).num;
+        cur.wheelLastDate = getTodayKey();
+        if (prize.type === 'coins') cur.coins = (typeof cur.coins === 'number' ? cur.coins : 50) + prize.val;
+        else if (prize.type === 'xp') cur.xp = (cur.xp || 0) + prize.val;
+        else if (prize.type === 'freeze') cur.freezeCount = Math.min(5, (typeof cur.freezeCount === 'number' ? cur.freezeCount : 1) + prize.val);
+        cur.updatedAt = Date.now();
+
+        const newLv = getLevelInfo(cur.xp || 0);
+        let lvCoins = 0, lvFreeze = 0;
+        if (newLv.num > prevLvNum) {
+          for (const lv of LEVELS) {
+            if (lv.num > prevLvNum && lv.num <= newLv.num) {
+              lvCoins += lv.coins || 0;
+              lvFreeze += lv.freeze || 0;
+            }
+          }
+          cur.coins = (typeof cur.coins === 'number' ? cur.coins : 50) + lvCoins;
+          if (lvFreeze > 0) cur.freezeCount = Math.min(5, (typeof cur.freezeCount === 'number' ? cur.freezeCount : 1) + lvFreeze);
+        }
+
+        saveDB(); syncStudentToCloud(db.activeStudentId);
+        renderHome();
+        playTone('ok');
+        if (typeof confetti === 'function') confetti({ particleCount: 75, spread: 65, origin: { y: 0.55 } });
+        $('wheelResultBox').textContent = `🎉 Выпало: ${prize.label}!`;
+        $('wheelResultBox').classList.remove('hidden');
+        $('btnSpinWheel').textContent = 'Уже вращали сегодня';
+        if (newLv.num > prevLvNum) {
+          setTimeout(() => { closeWheelModal(); showLevelUpModal(newLv, lvCoins, lvFreeze); }, 1100);
+        }
+      }, 3900);
+    }
+
+    $('btnOpenWheel').addEventListener('click', openWheelModal);
+    $('btnCloseWheel').addEventListener('click', closeWheelModal);
+    $('btnSpinWheel').addEventListener('click', spinWheel);
+    $('wheelModal').addEventListener('click', (e) => { if (e.target === $('wheelModal')) closeWheelModal(); });
     $('btnOpenShop').addEventListener('click', openShopModal);
     $('btnCloseShop').addEventListener('click', closeShopModal);
     $('heroLevel').addEventListener('click', openLevelsModal);
