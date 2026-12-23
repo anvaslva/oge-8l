@@ -2113,10 +2113,10 @@
       if (!fbDb || !studentId) return;
       const st = getStudentStats(studentId);
       const payload = {
-        xp: st.xp || 0,
-        bestStreak: st.bestStreak || 0,
-        totalAnswered: st.totalAnswered || 0,
-        totalCorrect: st.totalCorrect || 0,
+        xp: Number.isFinite(Number(st.xp)) ? Number(st.xp) : 0,
+        bestStreak: Number.isFinite(Number(st.bestStreak)) ? Number(st.bestStreak) : 0,
+        totalAnswered: Number.isFinite(Number(st.totalAnswered)) ? Number(st.totalAnswered) : 0,
+        totalCorrect: Number.isFinite(Number(st.totalCorrect)) ? Number(st.totalCorrect) : 0,
         solvedIds: Array.isArray(st.solvedIds) ? st.solvedIds : [],
         mistakeIds: Array.isArray(st.mistakeIds) ? st.mistakeIds : [],
         avatarEmoji: st.avatarEmoji || null,
@@ -2137,7 +2137,7 @@
         hasAccount: true,
         updatedAt: Date.now()
       };
-      fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch(() => {});
+      fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch((err) => { console.warn('Sync error:', err && err.code); });
     }
 
     function syncClassMetaToCloud() {
@@ -2166,13 +2166,24 @@
             const data = change.doc.data() || {};
             if (data.hasAccount) claimedStudents[id] = true;
             const local = db.students[id] || emptyStudentStats();
+            const safeNum = (v, fb = 0) => (typeof v === 'number' && Number.isFinite(v)) ? v : fb;
+            const localXp = safeNum(local.xp, 0);
+            const cloudXp = safeNum(data.xp, 0);
+            const localTs = safeNum(local.updatedAt, 0);
+            const cloudTs = safeNum(data.updatedAt, 0);
+            // Only let cloud replace local if cloud is actually newer OR has higher XP; never regress local progress on stale snapshots
+            const preferCloud = (cloudTs >= localTs) || (cloudXp > localXp);
+            const mergedSolved = Array.from(new Set([
+              ...(Array.isArray(local.solvedIds) ? local.solvedIds : []),
+              ...(Array.isArray(data.solvedIds) ? data.solvedIds : [])
+            ]));
             db.students[id] = {
               ...local,
-              xp: typeof data.xp === 'number' ? data.xp : local.xp,
-              bestStreak: typeof data.bestStreak === 'number' ? data.bestStreak : local.bestStreak,
-              totalAnswered: typeof data.totalAnswered === 'number' ? data.totalAnswered : local.totalAnswered,
-              totalCorrect: typeof data.totalCorrect === 'number' ? data.totalCorrect : local.totalCorrect,
-              solvedIds: Array.isArray(data.solvedIds) ? data.solvedIds : local.solvedIds,
+              xp: Math.max(localXp, cloudXp),
+              bestStreak: Math.max(safeNum(local.bestStreak, 0), safeNum(data.bestStreak, 0)),
+              totalAnswered: Math.max(safeNum(local.totalAnswered, 0), safeNum(data.totalAnswered, 0)),
+              totalCorrect: Math.max(safeNum(local.totalCorrect, 0), safeNum(data.totalCorrect, 0)),
+              solvedIds: preferCloud && Array.isArray(data.solvedIds) && data.solvedIds.length >= (local.solvedIds || []).length ? data.solvedIds : mergedSolved,
               mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : local.mistakeIds,
               avatarEmoji: data.avatarEmoji !== undefined ? data.avatarEmoji : local.avatarEmoji,
               avatarPhoto: data.avatarPhoto !== undefined ? data.avatarPhoto : local.avatarPhoto,
@@ -2189,7 +2200,7 @@
               activeFrame: data.activeFrame !== undefined ? data.activeFrame : local.activeFrame,
               activeTitle: data.activeTitle !== undefined ? data.activeTitle : local.activeTitle,
               activeBadge: data.activeBadge !== undefined ? data.activeBadge : local.activeBadge,
-              updatedAt: data.updatedAt || local.updatedAt
+              updatedAt: Math.max(localTs, cloudTs) || null
             };
           });
           saveDB();
@@ -2360,9 +2371,10 @@
     ];
 
     function getLevelInfo(xp) {
+      xp = (typeof xp === 'number' && Number.isFinite(xp) && xp >= 0) ? xp : 0;
       let cur = LEVELS[LEVELS.length - 1];
       for (const lv of LEVELS) { if (xp < lv.max) { cur = lv; break; } }
-      const isMax = xp >= LEVELS[LEVELS.length - 1].min && cur.num === LEVELS[LEVELS.length - 1].num && xp >= cur.max;
+      const isMax = xp >= LEVELS[LEVELS.length - 1].max;
       const inLevel = Math.max(0, xp - cur.min);
       const span = Math.max(1, cur.max - cur.min);
       return {
@@ -4008,7 +4020,11 @@
       session.answered = true;
       const stats = getActiveStats();
       const _prevAch = ACHIEVEMENTS.filter((a) => a.check(stats)).map((a) => a.id);
-      stats.totalAnswered += 1; stats.updatedAt = Date.now();
+      stats.xp = Number.isFinite(Number(stats.xp)) ? Number(stats.xp) : 0;
+      stats.totalAnswered = (Number.isFinite(Number(stats.totalAnswered)) ? Number(stats.totalAnswered) : 0) + 1;
+      stats.totalCorrect = Number.isFinite(Number(stats.totalCorrect)) ? Number(stats.totalCorrect) : 0;
+      stats.bestStreak = Number.isFinite(Number(stats.bestStreak)) ? Number(stats.bestStreak) : 0;
+      stats.updatedAt = Date.now();
       let gainedXP = 0;
       if (isCorrect) {
         stats.totalCorrect += 1; session.streak += 1;
