@@ -431,6 +431,23 @@
         </div>
       </div>
 
+      <!-- Calendar of Upcoming Tests & Quizzes -->
+      <div id="homeExamsCard" class="hidden rounded-3xl border border-rose-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200">
+              <i data-lucide="calendar-days" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 sm:text-base">Календарь контрольных и самостоятельных</h2>
+              <p class="text-[11px] font-semibold text-slate-500">Даты и материалы для подготовки от учителя</p>
+            </div>
+          </div>
+          <span id="examsCountBadge" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-extrabold text-rose-700 ring-1 ring-rose-200">0</span>
+        </div>
+        <div id="homeExamsList" class="grid gap-3 md:grid-cols-2"></div>
+      </div>
+
       <!-- Achievements Strip -->
       <div class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
         <div class="mb-3 flex items-center justify-between gap-2">
@@ -1126,6 +1143,79 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Teacher: Exams & Study Materials Calendar -->
+      <div class="rounded-3xl border border-rose-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="mb-4 flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+            <i data-lucide="calendar-plus" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Календарь контрольных и самостоятельных</h3>
+            <p class="text-xs font-medium text-slate-500">Добавляйте даты и прикрепляйте ссылки/памятки для подготовки — дети увидят их на главной</p>
+          </div>
+        </div>
+
+        <form id="teacherExamForm" class="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">Название работы</label>
+            <input id="exTitle" type="text" required placeholder="Например: Контрольная по уравнениям"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-rose-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">Тип</label>
+              <select id="exKind" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800">
+                <option value="Контрольная">Контрольная</option>
+                <option value="Самостоятельная">Самостоятельная</option>
+                <option value="Зачёт">Зачёт</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-600">Дата</label>
+              <input id="exDate" type="date" required
+                class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">Тема для тренировки (по желанию)</label>
+            <select id="exTopic" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800">
+              <option value="">— Без привязки к теме —</option>
+              <option value="calc">№6 · Дроби и вычисления</option>
+              <option value="line">№7 · Координатная прямая</option>
+              <option value="powers">№8 · Степени и корни</option>
+              <option value="eq">№9 · Уравнения</option>
+              <option value="prob">№10 · Вероятность</option>
+              <option value="formulas">№12 · Расчёты по формулам</option>
+              <option value="geom">№15–18 · Геометрия (Часть 1)</option>
+              <option value="part2">№20–23 · Часть 2 ОГЭ</option>
+              <option value="ege_plan">ЕГЭ №1 · Планиметрия</option>
+              <option value="olymp">Олимпиадные задачи</option>
+              <option value="review">5–7 класс · Повторение</option>
+              <option value="alg8">8 класс · Алгебра</option>
+              <option value="geom8">8 класс · Геометрия</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">Ссылка на материал (по желанию)</label>
+            <input id="exUrl" type="url" placeholder="https://disk.yandex.ru/... или Google Drive"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-slate-600">Материалы / что повторить</label>
+            <textarea id="exNote" rows="2" placeholder="Например: Повторить дискриминант и теорему Виета, прорешать №42–50"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98]">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              Добавить в календарь
+            </button>
+          </div>
+        </form>
+
+        <div id="teacherExamsList" class="mt-4 space-y-2.5"></div>
       </div>
     </section>
 
@@ -1955,6 +2045,7 @@
         requirePin: true,
         customTasks: [],
         homework: null,
+        exams: [],
         students: {}
       };
     }
@@ -2055,6 +2146,7 @@
         requirePin: !!db.requirePin,
         customTasks: Array.isArray(db.customTasks) ? db.customTasks : [],
         homework: db.homework || null,
+        exams: Array.isArray(db.exams) ? db.exams : [],
         updatedAt: Date.now()
       }, { merge: true }).catch(() => {});
     }
@@ -2122,8 +2214,11 @@
           if (typeof data.requirePin === 'boolean') db.requirePin = data.requirePin;
           if (Array.isArray(data.customTasks)) db.customTasks = data.customTasks;
           if (data.homework !== undefined) db.homework = data.homework;
+          if (Array.isArray(data.exams)) db.exams = data.exams;
           saveDB();
           renderHeader();
+          const vh = document.getElementById('viewHome');
+          if (vh && !vh.classList.contains('hidden')) { renderHomeHomeworkCard(getActiveStats()); renderHomeExamsCard(); }
         }, () => {});
       } catch (e) {
         setCloudStatus(false, 'Офлайн');
@@ -3051,6 +3146,106 @@
       }
     }
 
+    function escapeAttr(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function safeHttpUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+    function formatRuDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+      return `${d} ${months[m - 1] || m} ${y}`;
+    }
+
+    function renderHomeExamsCard() {
+      const card = $('homeExamsCard');
+      const list = $('homeExamsList');
+      if (!card || !list) return;
+      const exams = Array.isArray(db.exams) ? [...db.exams] : [];
+      if (exams.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      const today = getTodayKey();
+      exams.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const active = exams.filter((ex) => !ex.date || dateDiffDays(today, ex.date) >= -3);
+      if (active.length === 0) { card.classList.add('hidden'); return; }
+      $('examsCountBadge').textContent = `${active.length}`;
+      list.innerHTML = active.map((ex) => {
+        const diff = ex.date ? dateDiffDays(today, ex.date) : null;
+        let cdText = ex.date ? formatRuDate(ex.date) : 'Без даты';
+        let cdCls = 'bg-slate-100 text-slate-700';
+        if (diff === 0) { cdText = 'Сегодня!'; cdCls = 'bg-rose-600 text-white'; }
+        else if (diff === 1) { cdText = 'Завтра!'; cdCls = 'bg-amber-500 text-white'; }
+        else if (diff !== null && diff > 1) { cdText = `Через ${diff} дн.`; cdCls = 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200'; }
+        else if (diff !== null && diff < 0) { cdText = 'Прошла'; cdCls = 'bg-slate-200 text-slate-600'; }
+
+        const kindCls = ex.kind === 'Контрольная'
+          ? 'bg-rose-100 text-rose-800'
+          : (ex.kind === 'Самостоятельная' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
+        const safeUrl = safeHttpUrl(ex.materialUrl);
+        return `
+          <div class="flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${kindCls}">${escapeAttr(ex.kind || 'Работа')}</span>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${cdCls}">${cdText}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900">${escapeAttr(ex.title)}</div>
+              ${ex.date ? `<div class="text-[11px] font-semibold text-slate-500">📅 ${formatRuDate(ex.date)}</div>` : ''}
+              ${ex.materialText ? `<div class="rounded-xl bg-white px-3 py-2 text-xs text-slate-700 ring-1 ring-slate-200/80">${escapeAttr(ex.materialText)}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${safeUrl ? `<a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-50">Открыть материал ↗</a>` : ''}
+              ${ex.topicId ? `<button type="button" data-examtopic="${escapeAttr(ex.topicId)}" class="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-indigo-600">Готовиться →</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      list.querySelectorAll('[data-examtopic]').forEach((b) => {
+        b.addEventListener('click', () => startSession('topic', b.dataset.examtopic));
+      });
+      card.classList.remove('hidden');
+    }
+
+    function renderTeacherExamsList() {
+      const list = $('teacherExamsList');
+      if (!list) return;
+      const exams = Array.isArray(db.exams) ? [...db.exams] : [];
+      if (exams.length === 0) {
+        list.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs font-semibold text-slate-400">Пока нет запланированных контрольных или самостоятельных</div>';
+        return;
+      }
+      exams.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      list.innerHTML = exams.map((ex) => {
+        const safeUrl = safeHttpUrl(ex.materialUrl);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-extrabold text-rose-700">${escapeAttr(ex.kind)}</span>
+                <span class="text-xs font-bold text-slate-500">${formatRuDate(ex.date)}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900">${escapeAttr(ex.title)}</div>
+              ${ex.materialText ? `<div class="text-xs text-slate-600">${escapeAttr(ex.materialText)}</div>` : ''}
+              ${safeUrl ? `<a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-bold text-indigo-600 hover:underline">Материал ↗</a>` : ''}
+            </div>
+            <button type="button" data-delexam="${escapeAttr(ex.id)}" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100">Удалить</button>
+          </div>`;
+      }).join('');
+      list.querySelectorAll('[data-delexam]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const eid = b.dataset.delexam;
+          db.exams = (Array.isArray(db.exams) ? db.exams : []).filter((x) => x.id !== eid);
+          saveDB(); syncClassMetaToCloud();
+          renderTeacherExamsList();
+          showToast('Работа удалена из календаря');
+        });
+      });
+    }
+
     function renderHomeHomeworkCard(st) {
       const card = $('homeHomeworkCard');
       const hw = db.homework;
@@ -3184,6 +3379,7 @@
       applyTheme(stats.activeTheme || 'classic');
       renderHomeDailyAndStreak(stats);
       renderHomeHomeworkCard(stats);
+      renderHomeExamsCard();
       renderAchievements(stats);
       renderGapMap(stats);
       const mCount = stats.mistakeIds.length;
@@ -3381,6 +3577,7 @@
     }
 
     function renderTeacherPanel() {
+      renderTeacherExamsList();
       stopTimer();
       renderHeader();
       if ($('teacherEmailDisplay')) {
@@ -4707,6 +4904,25 @@
     $('formulasModal').addEventListener('click', (e) => { if (e.target === $('formulasModal')) closeFormulas(); });
 
     // Homework Start & Teacher HW Builder
+    const _exForm = $('teacherExamForm');
+    if (_exForm) {
+      _exForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('exTitle').value.trim();
+        const kind = $('exKind').value;
+        const date = $('exDate').value;
+        const topicId = $('exTopic').value;
+        const materialUrl = $('exUrl').value.trim();
+        const materialText = $('exNote').value.trim();
+        if (!title || !date) return;
+        if (!Array.isArray(db.exams)) db.exams = [];
+        db.exams.push({ id: 'ex_' + Date.now(), title, kind, date, topicId, materialUrl, materialText, createdAt: Date.now() });
+        saveDB(); syncClassMetaToCloud();
+        _exForm.reset();
+        renderTeacherExamsList();
+        showToast('Добавлено в календарь 8 «Л»!');
+      });
+    }
     $('btnStartHomework').addEventListener('click', () => startSession('homework'));
     $('btnStartDaily').addEventListener('click', () => startSession('daily'));
     $('btnTrainWeakest').addEventListener('click', () => { if (weakestTopicId) startSession('topic', weakestTopicId); });
