@@ -208,6 +208,11 @@
           <span class="hidden md:inline">МЦКО</span>
         </button>
 
+        <button id="navEduBtn" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-extrabold text-emerald-800 shadow-sm transition hover:bg-emerald-100 sm:px-3" title="Обучение: теория и практика">
+          <span>📚</span>
+          <span class="hidden md:inline">Обучение</span>
+        </button>
+
         <button id="navDuelBtn" class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 shadow-sm transition hover:bg-rose-100 sm:px-3" title="Онлайн-дуэль 1 на 1">
           <span>⚔️</span>
           <span class="hidden md:inline">Дуэль</span>
@@ -1392,6 +1397,36 @@
     </div>
 
     <div id="mckoList" class="grid gap-4"></div>
+  </section>
+
+  <!-- ==================== VIEW: ОБРАЗОВАТЕЛЬНЫЙ БЛОК ==================== -->
+  <section id="viewEdu" class="hidden space-y-5">
+    <div class="flex flex-col gap-3 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-5 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold">
+          <span>📚 Теория → Практика · 8 «Л»</span>
+        </div>
+        <h2 class="mt-1.5 text-xl font-extrabold sm:text-2xl">Образовательный блок</h2>
+        <p class="mt-0.5 text-xs font-medium text-emerald-50 sm:text-sm">Сначала разбери тему с формулами и примерами, а потом закрепи на практике. За каждую задачу: <b>+15 XP</b> и <b>+10 🪙</b>.</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2.5">
+        <div class="rounded-2xl bg-white/15 px-3.5 py-2 text-center backdrop-blur">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-100">Практика</div>
+          <div id="eduProgressText" class="text-base font-extrabold">0 / 12</div>
+        </div>
+        <button id="btnEduBackHome" type="button" class="rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-emerald-900 shadow-sm transition hover:bg-emerald-50">← На главную</button>
+      </div>
+    </div>
+
+    <div id="eduModuleTabs" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+    <div class="flex gap-2">
+      <button id="btnEduStepTheory" type="button" class="flex-1 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition sm:text-sm">1. 📖 Теория и разбор</button>
+      <button id="btnEduStepPractice" type="button" class="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-700 transition hover:bg-emerald-50 sm:text-sm">2. ✍️ Практические задания</button>
+    </div>
+
+    <div id="eduTheoryPane" class="space-y-4"></div>
+    <div id="eduPracticePane" class="hidden space-y-4"></div>
   </section>
 
   </main>
@@ -2924,7 +2959,7 @@
       return !Number.isNaN(u) && !Number.isNaN(e) && Math.abs(u - e) < 1e-6;
     }
     function showView(id) {
-      ['viewStudents', 'viewHome', 'viewQuiz', 'viewDuel', 'viewResults', 'viewLeaderboard', 'viewTeacher', 'viewMcko'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
+      ['viewStudents', 'viewHome', 'viewQuiz', 'viewDuel', 'viewResults', 'viewLeaderboard', 'viewTeacher', 'viewMcko', 'viewEdu'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function stopTimer() {
@@ -6034,6 +6069,228 @@
       });
       $('navMckoBtn').addEventListener('click', () => { renderMcko(); showView('viewMcko'); });
       $('btnMckoBackHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
+    })();
+
+    // ==================== ОБРАЗОВАТЕЛЬНЫЙ БЛОК (ТЕОРИЯ → ПРАКТИКА) ====================
+    (function initEduTab() {
+      const EDU_MODULES = [
+        {
+          id: 'quad',
+          icon: '⚡',
+          title: 'Квадратные уравнения',
+          sub: 'Дискриминант и Виет',
+          theory: [
+            { h: 'Общий вид', b: 'Квадратным называется уравнение вида <b>ax² + bx + c = 0</b>, где <b>a ≠ 0</b>. Число <b>a</b> — старший коэффициент, <b>b</b> — второй коэффициент, <b>c</b> — свободный член. Если a = 1, уравнение называют <b>приведённым</b> (x² + px + q = 0).' },
+            { h: 'Дискриминант (универсальный способ)', b: 'Считаем <b>D = b² − 4ac</b>.<br>• Если <b>D &gt; 0</b> — два разных корня: <b>x₁,₂ = (−b ± √D) / (2a)</b>.<br>• Если <b>D = 0</b> — один корень: <b>x = −b / (2a)</b>.<br>• Если <b>D &lt; 0</b> — действительных корней <b>нет</b>.' },
+            { h: 'Теорема Виета (быстро для приведённых)', b: 'Для уравнения <b>x² + px + q = 0</b> (если D ≥ 0):<br>• Сумма корней: <b>x₁ + x₂ = −p</b> (противоположный знак!).<br>• Произведение корней: <b>x₁ · x₂ = q</b>.<br>Сначала подбирай пару чисел, дающих произведение q, потом проверяй сумму −p.' },
+            { h: 'Разобранный пример', b: 'Решим <b>x² − 5x + 6 = 0</b>. Здесь p = −5, q = 6. Ищем два числа с произведением 6 и суммой 5 → это <b>2 и 3</b>. Проверка через дискриминант: D = 25 − 24 = 1, x = (5 ± 1) / 2 → <b>x₁ = 2, x₂ = 3</b>.' },
+            { h: 'Частые ошибки', b: '• Теряют знак минус перед b в формуле корней.<br>• Забывают делить на <b>2a</b> (делят только на 2 или на a).<br>• Возводят отрицательное b в квадрат со знаком минус: (−5)² = <b>+25</b>, а не −25!' }
+          ],
+          practice: [
+            { id: 'edu_q1', q: 'Решите уравнение <b>x² − 7x + 12 = 0</b>. В ответ запишите <b>меньший</b> корень.', ans: '3', disp: '3', hint: 'По Виету: произведение 12, сумма 7.' },
+            { id: 'edu_q2', q: 'Решите уравнение <b>2x² − 5x + 2 = 0</b>. В ответ запишите <b>больший</b> корень.', ans: '2', disp: '2', hint: 'Найди дискриминант D = (−5)² − 4·2·2.' },
+            { id: 'edu_q3', q: 'Решите уравнение <b>x² + 6x + 9 = 0</b>. Найдите его единственный корень.', ans: '-3', disp: '-3', hint: 'Это полный квадрат (x + 3)² = 0.' }
+          ]
+        },
+        {
+          id: 'func',
+          icon: '📈',
+          title: 'Функции и графики',
+          sub: 'Прямая, гипербола, парабола',
+          theory: [
+            { h: 'Линейная функция y = kx + b (прямая)', b: '• Коэффициент <b>k</b> отвечает за наклон: если <b>k &gt; 0</b> — прямая идёт вверх слева направо; если <b>k &lt; 0</b> — вниз; если <b>k = 0</b> — горизонтальная линия.<br>• Коэффициент <b>b</b> — это точка пересечения графика с осью <b>Y</b>: точка <b>(0; b)</b>.' },
+            { h: 'Обратная пропорциональность y = k / x (гипербола)', b: 'График состоит из двух ветвей и никогда не пересекает оси координат.<br>• Если <b>k &gt; 0</b> — ветви в <b>I и III</b> четвертях.<br>• Если <b>k &lt; 0</b> — ветви во <b>II и IV</b> четвертях.<br>Удобный трюк: подставь <b>x = 1</b> — сразу получишь <b>y = k</b>!' },
+            { h: 'Квадратичная функция y = ax² + bx + c (парабола)', b: '• Если <b>a &gt; 0</b> — ветви направлены <b>вверх</b>; если <b>a &lt; 0</b> — <b>вниз</b>.<br>• Свободный член <b>c</b> — точка пересечения с осью <b>Y</b>: <b>(0; c)</b>.<br>• Координата вершины по X: <b>x₀ = −b / (2a)</b>.' },
+            { h: 'Разобранный пример', b: 'Для параболы <b>y = x² − 4x + 1</b>: a = 1 &gt; 0 (ветви вверх), пересечение с Y в точке (0; 1), вершина x₀ = −(−4)/(2·1) = <b>2</b>, y₀ = 4 − 8 + 1 = <b>−3</b>.' },
+            { h: 'Лайфхак для ОГЭ №11', b: 'Не гадай «на глаз» — возьми одну хорошо заметную точку на графике (например (1; 3) или (0; −2)) и подставь её координаты в формулу. Неверное равенство сразу отсекает лишний вариант.' }
+          ],
+          practice: [
+            { id: 'edu_f1', q: 'Найдите значение функции <b>y = −2x + 5</b> при <b>x = 3</b>.', ans: '-1', disp: '-1', hint: 'Подставь x = 3: −2·3 + 5.' },
+            { id: 'edu_f2', q: 'Найдите абсциссу <b>x₀</b> вершины параболы <b>y = x² − 6x + 4</b>.', ans: '3', disp: '3', hint: 'Используй формулу x₀ = −b / (2a).' },
+            { id: 'edu_f3', q: 'Гипербола <b>y = k / x</b> проходит через точку <b>(2; 6)</b>. Найдите коэффициент <b>k</b>.', ans: '12', disp: '12', hint: 'Подставь x = 2 и y = 6 в уравнение y = k / x.' }
+          ]
+        },
+        {
+          id: 'geom',
+          icon: '📐',
+          title: 'Подобие и Пифагор',
+          sub: 'Треугольники и площади',
+          theory: [
+            { h: 'Три признака подобия треугольников', b: '1) <b>По двум углам</b> (самый частый на ОГЭ и МЦКО!).<br>2) <b>По двум сторонам и углу между ними</b> (стороны пропорциональны, угол равен).<br>3) <b>По трём сторонам</b> (все три отношения сторон равны k).' },
+            { h: 'Коэффициент подобия k — главная ловушка', b: 'Если треугольники подобны с коэффициентом <b>k</b> (то есть стороны второго в k раз больше):<br>• Отношение <b>периметров, высот и медиан</b> равно <b>k</b>.<br>• Отношение <b>площадей</b> равно <b>k²</b> (квадрату коэффициента!).' },
+            { h: 'Теорема Пифагора', b: 'Работает <b>только в прямоугольном треугольнике</b>: квадрат гипотенузы равен сумме квадратов катетов — <b>c² = a² + b²</b>.<br>Запомни 4 золотые тройки: <b>(3, 4, 5)</b>, <b>(5, 12, 13)</b>, <b>(8, 15, 17)</b>, <b>(7, 24, 25)</b>.' },
+            { h: 'Разобранный пример', b: 'Пусть катеты равны 5 и 12. Тогда c² = 25 + 144 = 169 ⇒ гипотенуза <b>c = 13</b>. А если подобный треугольник в 2 раза больше (k = 2), то его стороны 10, 24, 26, а площадь больше в <b>2² = 4 раза</b>!' },
+            { h: 'Частые ошибки', b: '• Составляют отношение сторон не напротив равных углов.<br>• Умножают площадь на k вместо <b>k²</b>.<br>• Применяют теорему Пифагора к тупоугольному или остроугольному треугольнику.' }
+          ],
+          practice: [
+            { id: 'edu_g1', q: 'Катеты прямоугольного треугольника равны <b>6</b> и <b>8</b>. Найдите <b>гипотенузу</b>.', ans: '10', disp: '10', hint: 'Примени теорему Пифагора: c² = 6² + 8².' },
+            { id: 'edu_g2', q: 'Площадь меньшего из двух подобных треугольников равна <b>9</b>, коэффициент подобия <b>k = 3</b>. Найдите площадь большего треугольника.', ans: '81', disp: '81', hint: 'Помни: площади относятся как k²!' },
+            { id: 'edu_g3', q: 'Треугольники подобны с коэффициентом <b>k = 4</b>. Сторона меньшего треугольника равна <b>5</b>. Найдите сходственную сторону большего.', ans: '20', disp: '20', hint: 'Умножь сторону на коэффициент подобия k.' }
+          ]
+        },
+        {
+          id: 'stat',
+          icon: '🎲',
+          title: 'Вероятность и статистика',
+          sub: 'Медиана, размах, P(A)',
+          theory: [
+            { h: 'Среднее арифметическое и размах', b: '• <b>Среднее арифметическое</b> = (сумма всех чисел) / (количество чисел).<br>• <b>Размах</b> = (наибольшее число) − (наименьшее число).' },
+            { h: 'Медиана и мода', b: 'Чтобы найти <b>медиану</b>, сначала <b>обязательно отсортируй</b> ряд по возрастанию!<br>• Если чисел <b>нечётное</b> количество — берём число строго посередине.<br>• Если <b>чётное</b> — берём среднее арифметическое двух центральных чисел.<br>• <b>Мода</b> — число, которое встречается чаще других.' },
+            { h: 'Классическая вероятность', b: '<b>P(A) = m / n</b>, где <b>m</b> — число благоприятных исходов, <b>n</b> — общее число всех равновозможных исходов.<br>Вероятность всегда находится от <b>0</b> до <b>1</b>. Для противоположного события: <b>P(не A) = 1 − P(A)</b>.' },
+            { h: 'Разобранный пример', b: 'Для ряда <b>8, 2, 5, 10, 5</b> сначала сортируем: <b>2, 5, 5, 8, 10</b>. Медиана — <b>5</b>, мода — <b>5</b>, размах — 10 − 2 = <b>8</b>, среднее — 30 / 5 = <b>6</b>.' },
+            { h: 'Ловушка на МЦКО', b: 'Самая частая ошибка — искать медиану в <b>неотсортированном</b> ряду. Всегда переписывай числа по порядку на черновик!' }
+          ],
+          practice: [
+            { id: 'edu_s1', q: 'Найдите <b>медиану</b> числового ряда: <b>4, 9, 2, 7, 15</b>.', ans: '7', disp: '7', hint: 'Сначала отсортируй числа по возрастанию!' },
+            { id: 'edu_s2', q: 'Найдите <b>размах</b> числового ряда: <b>11, 4, 18, 9, 6</b>.', ans: '14', disp: '14', hint: 'Вычти наименьшее число из наибольшего.' },
+            { id: 'edu_s3', q: 'В мешке <b>3 белых</b> и <b>7 чёрных</b> шаров. Найдите вероятность вытащить <b>белый</b> шар (десятичной дробью).', ans: '0.3', disp: '0,3', hint: 'Раздели 3 на общее число шаров (3 + 7).' }
+          ]
+        }
+      ];
+
+      let activeModId = 'quad';
+      let activeStep = 'theory';
+
+      function normAns(s) {
+        return String(s || '').trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+      }
+      function getSolvedSet() {
+        const st = db.activeStudentId ? getActiveStats() : null;
+        return new Set(st && Array.isArray(st.eduSolved) ? st.eduSolved : []);
+      }
+      function updateEduProgress() {
+        const solved = getSolvedSet();
+        const total = EDU_MODULES.reduce((acc, m) => acc + m.practice.length, 0);
+        if ($('eduProgressText')) $('eduProgressText').textContent = `${solved.size} / ${total}`;
+      }
+      function renderTabs() {
+        const solved = getSolvedSet();
+        $('eduModuleTabs').innerHTML = EDU_MODULES.map((m) => {
+          const doneCnt = m.practice.filter((p) => solved.has(p.id)).length;
+          const active = m.id === activeModId;
+          return `
+            <button type="button" data-edumod="${m.id}" class="flex items-center gap-3 rounded-2xl border p-3 text-left transition ${active ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200 shadow-sm' : 'border-slate-200 bg-white hover:border-emerald-300'}">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100'} text-xl">${m.icon}</span>
+              <div class="min-w-0">
+                <div class="truncate text-xs font-extrabold text-slate-900">${m.title}</div>
+                <div class="truncate text-[11px] font-medium text-slate-500">${m.sub} · <b>${doneCnt}/${m.practice.length}</b></div>
+              </div>
+            </button>`;
+        }).join('');
+        $('eduModuleTabs').querySelectorAll('[data-edumod]').forEach((b) => {
+          b.addEventListener('click', () => { activeModId = b.dataset.edumod; activeStep = 'theory'; renderEdu(); });
+        });
+      }
+      function setStepUI() {
+        const isT = activeStep === 'theory';
+        $('btnEduStepTheory').className = isT
+          ? 'flex-1 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition sm:text-sm'
+          : 'flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-700 transition hover:bg-emerald-50 sm:text-sm';
+        $('btnEduStepPractice').className = !isT
+          ? 'flex-1 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition sm:text-sm'
+          : 'flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-700 transition hover:bg-emerald-50 sm:text-sm';
+        $('eduTheoryPane').classList.toggle('hidden', !isT);
+        $('eduPracticePane').classList.toggle('hidden', isT);
+      }
+      function renderEdu() {
+        updateEduProgress();
+        renderTabs();
+        setStepUI();
+        const mod = EDU_MODULES.find((m) => m.id === activeModId) || EDU_MODULES[0];
+        const solved = getSolvedSet();
+
+        $('eduTheoryPane').innerHTML = mod.theory.map((sec, idx) => `
+          <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-extrabold text-emerald-800">${idx + 1}</span>
+              <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">${sec.h}</h3>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700">${sec.b}</p>
+          </div>`).join('') + `
+          <div class="flex justify-end pt-1">
+            <button id="btnGoEduPractice" type="button" class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.98]">Перейти к практике →</button>
+          </div>`;
+        $('btnGoEduPractice').addEventListener('click', () => { activeStep = 'practice'; setStepUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        $('eduPracticePane').innerHTML = mod.practice.map((t, idx) => {
+          const done = solved.has(t.id);
+          return `
+            <div class="rounded-3xl border ${done ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 shadow-sm sm:p-5" data-educard="${t.id}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">Практика · ${mod.title}</span>
+                <span class="edu-status rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${done ? '✓ Решено' : 'Задача ' + (idx + 1)}</span>
+              </div>
+              <div class="mt-2.5 text-sm font-bold leading-relaxed text-slate-900 sm:text-base">${t.q}</div>
+              <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                <input type="text" inputmode="decimal" placeholder="Введи ответ..." class="edu-inp w-40 rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500" />
+                <button type="button" data-educheck="${t.id}" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-emerald-700 active:scale-[0.98]">Проверить</button>
+                <button type="button" data-eduhint="${t.id}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100">💡 Подсказка</button>
+              </div>
+              <div class="edu-fb mt-2.5 hidden rounded-xl px-3 py-2 text-xs font-extrabold"></div>
+              <div class="edu-hint mt-2 hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">💡 ${t.hint}</div>
+            </div>`;
+        }).join('');
+
+        $('eduPracticePane').querySelectorAll('[data-eduhint]').forEach((b) => {
+          b.addEventListener('click', () => b.closest('[data-educard]').querySelector('.edu-hint').classList.toggle('hidden'));
+        });
+        $('eduPracticePane').querySelectorAll('[data-educheck]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.educheck;
+            const task = mod.practice.find((x) => x.id === id);
+            const card = b.closest('[data-educard]');
+            const val = normAns(card.querySelector('.edu-inp').value);
+            const fb = card.querySelector('.edu-fb');
+            if (!val) return;
+            const ok = val === normAns(task.ans) || val === normAns(task.disp);
+            playTone(ok ? 'ok' : 'err');
+            if (ok) {
+              const already = getSolvedSet().has(id);
+              fb.className = 'edu-fb mt-2.5 rounded-xl bg-emerald-100 px-3 py-2 text-xs font-extrabold text-emerald-800';
+              fb.textContent = already ? `Вот умница! Верно: ${task.disp}` : 'Вот умница! Верно! +15 XP · +10 🪙';
+              if (typeof window.mamaSay === 'function') window.mamaSay('ok', 'Вот умница! Теория усвоена на отлично! 📚');
+              if (!already && db.activeStudentId) {
+                const st = getActiveStats();
+                if (!Array.isArray(st.eduSolved)) st.eduSolved = [];
+                st.eduSolved.push(id);
+                const prevLv = getLevelInfo(st.xp || 0).num;
+                st.xp = (st.xp || 0) + 15;
+                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 10;
+                st.updatedAt = Date.now();
+                const newLv = getLevelInfo(st.xp);
+                let lvCoins = 0, lvFreeze = 0;
+                if (newLv.num > prevLv) {
+                  for (const lv of LEVELS) {
+                    if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+                  }
+                  st.coins += lvCoins;
+                  if (lvFreeze > 0) st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + lvFreeze);
+                  setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 600);
+                }
+                saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); updateEduProgress(); renderTabs();
+                card.className = 'rounded-3xl border border-emerald-300 bg-emerald-50/40 p-4 shadow-sm sm:p-5';
+                const stBadge = card.querySelector('.edu-status');
+                if (stBadge) { stBadge.className = 'edu-status rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-emerald-100 text-emerald-700'; stBadge.textContent = '✓ Решено'; }
+              }
+            } else {
+              fb.className = 'edu-fb mt-2.5 rounded-xl bg-rose-100 px-3 py-2 text-xs font-extrabold text-rose-800';
+              fb.textContent = 'Беда… Проверь теорию или открой подсказку!';
+              if (typeof window.mamaSay === 'function') window.mamaSay('err', 'Беда… Загляни в теорию на 1-м шаге!');
+            }
+            fb.classList.remove('hidden');
+          });
+        });
+        $('eduPracticePane').querySelectorAll('.edu-inp').forEach((inp) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') inp.closest('[data-educard]').querySelector('[data-educheck]').click();
+          });
+        });
+      }
+
+      $('btnEduStepTheory').addEventListener('click', () => { activeStep = 'theory'; setStepUI(); });
+      $('btnEduStepPractice').addEventListener('click', () => { activeStep = 'practice'; setStepUI(); });
+      $('navEduBtn').addEventListener('click', () => { renderEdu(); showView('viewEdu'); });
+      $('btnEduBackHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
     })();
 
     // Virtual helper controller: Mama Vladimirovna
