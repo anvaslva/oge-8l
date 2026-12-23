@@ -566,6 +566,62 @@
         </div>
       </div>
 
+      <!-- Express Exam Boss Card: Mama Vladimirovna -->
+      <div class="flex flex-col gap-3 rounded-3xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div class="flex items-start gap-3">
+          <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-indigo-100 shadow-md ring-2 ring-indigo-200">
+            <img id="mamaCardThumb" alt="Мама Владимировна" class="h-full w-full object-cover object-top" />
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-indigo-200/80 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-900">
+              <span>Мини-игра · 5 задач · 3 жизни</span>
+              <span id="mamaExamPassedBadge" class="hidden rounded-full bg-white px-1.5 py-0.2 text-indigo-700">Сдано: 0</span>
+            </div>
+            <h3 class="mt-1 text-sm font-extrabold text-slate-900 sm:text-base">Экспресс-зачёт у Мамы Владимировны</h3>
+            <p class="text-xs font-medium text-slate-600">Пройди 5 случайных вопросов и не потеряй все сердечки ❤️ — за победу <b>+100 XP</b> и <b>+80 🪙</b>.</p>
+          </div>
+        </div>
+        <div class="flex shrink-0">
+          <button id="btnStartMamaExam" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]">
+            Сдать зачёт →
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini-Games Arcade Hub -->
+      <div class="rounded-3xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-sky-50 to-emerald-50 p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1 rounded-full bg-cyan-200/80 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-900">🎮 Игротека 8 «Л» · +XP и 🪙</div>
+            <h3 class="mt-1 text-sm font-extrabold text-slate-900 sm:text-base">Мини-игры на перерыве</h3>
+          </div>
+          <span id="arcadeBestBadge" class="hidden rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-cyan-800 shadow-sm">Рекорд спринта: 0</span>
+        </div>
+        <div class="grid gap-2.5 sm:grid-cols-3">
+          <button type="button" data-arcade="tf" class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-xl">⚡</span>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-extrabold text-slate-900">Правда или ложь (№19)</div>
+              <div class="text-[11px] font-medium text-slate-500">60 сек · геометрия ОГЭ</div>
+            </div>
+          </button>
+          <button type="button" data-arcade="match" class="flex items-center gap-3 rounded-2xl border border-violet-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-violet-400 active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-xl">🧩</span>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-extrabold text-slate-900">Найди пару</div>
+              <div class="text-[11px] font-medium text-slate-500">Мемори · 6 пар формул</div>
+            </div>
+          </button>
+          <button type="button" data-arcade="sprint" class="flex items-center gap-3 rounded-2xl border border-amber-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-xl">🔢</span>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-extrabold text-slate-900">Устный спринт</div>
+              <div class="text-[11px] font-medium text-slate-500">20 сек · +2 сек за ответ</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-900 sm:text-xl">Выбери тему ОГЭ</h2>
@@ -1765,6 +1821,129 @@
         <button id="btnCancelDuelWait" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
           Отменить
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini-Games Arcade Modal -->
+  <div id="arcadeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div id="arcadeHeader" class="flex items-center justify-between gap-3 bg-gradient-to-r from-cyan-600 to-emerald-600 px-5 py-3.5 text-white">
+        <div>
+          <div class="text-[11px] font-extrabold opacity-90">Игротека 8 «Л»</div>
+          <div id="arcadeTitle" class="text-base font-extrabold">Мини-игра</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="arcadeStat" class="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold"></span>
+          <button id="btnCloseArcade" type="button" aria-label="Закрыть игру" class="rounded-xl p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-h-[78vh] overflow-y-auto p-5">
+        <!-- True / False Game -->
+        <div id="gameTF" class="hidden text-center">
+          <div class="mb-3 flex items-center justify-center gap-3 text-xs font-extrabold">
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Верно: <b id="tfScore">0</b></span>
+            <span class="rounded-full bg-amber-50 px-3 py-1 text-amber-700">Серия: <b id="tfStreak">0</b> 🔥</span>
+          </div>
+          <div id="tfStatement" class="flex min-h-[120px] items-center justify-center rounded-2xl border-2 border-slate-200 bg-slate-50 px-5 py-6 text-lg font-extrabold leading-snug text-slate-900"></div>
+          <div id="tfExplain" class="mt-2 min-h-[20px] text-xs font-bold text-slate-500"></div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <button id="btnTFTrue" type="button" class="rounded-2xl bg-emerald-500 py-4 text-base font-extrabold text-white shadow-sm transition hover:bg-emerald-600 active:scale-[0.97]">✅ Правда</button>
+            <button id="btnTFFalse" type="button" class="rounded-2xl bg-rose-500 py-4 text-base font-extrabold text-white shadow-sm transition hover:bg-rose-600 active:scale-[0.97]">❌ Ложь</button>
+          </div>
+        </div>
+
+        <!-- Memory Match Game -->
+        <div id="gameMatch" class="hidden">
+          <div class="mb-3 flex items-center justify-between text-xs font-extrabold text-slate-600">
+            <span>Найди все 6 пар формул и ответов</span>
+            <span class="rounded-full bg-violet-50 px-3 py-1 text-violet-700">Ходов: <b id="matchMoves">0</b></span>
+          </div>
+          <div id="matchGrid" class="grid grid-cols-3 gap-2.5 sm:grid-cols-4"></div>
+        </div>
+
+        <!-- Mental Math Sprint Game -->
+        <div id="gameSprint" class="hidden text-center">
+          <div class="mb-3 flex items-center justify-center gap-3 text-xs font-extrabold">
+            <span class="rounded-full bg-amber-50 px-3 py-1 text-amber-700">Решено: <b id="spScore">0</b></span>
+            <span class="rounded-full bg-cyan-50 px-3 py-1 text-cyan-700">Рекорд: <b id="spBest">0</b></span>
+          </div>
+          <div id="spQuestion" class="flex min-h-[110px] items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50/70 px-5 py-6 text-3xl font-extrabold text-slate-900"></div>
+          <div id="spOptions" class="mt-4 grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Shared Result View -->
+        <div id="arcadeResult" class="hidden py-4 text-center">
+          <div id="arcadeResEmoji" class="text-5xl">🎉</div>
+          <h3 id="arcadeResTitle" class="mt-2 text-xl font-extrabold text-slate-900"></h3>
+          <p id="arcadeResSub" class="mt-1 text-sm font-medium text-slate-600"></p>
+          <div id="arcadeResReward" class="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-extrabold text-emerald-700"></div>
+          <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+            <button id="btnArcadeAgain" type="button" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-600">Играть ещё</button>
+            <button id="btnArcadeDone" type="button" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-700 transition hover:bg-slate-50">На главную</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Express Exam Modal: Mama Vladimirovna -->
+  <div id="mamaExamModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 px-5 py-3.5 text-white">
+        <div class="flex items-center gap-2.5">
+          <img id="mamaExamAvatar" alt="Мама Владимировна" class="h-11 w-11 rounded-full border-2 border-white object-cover object-top shadow" />
+          <div>
+            <div class="text-xs font-extrabold opacity-90">Экспресс-зачёт · 8 «Л»</div>
+            <div id="mamaExamProgress" class="text-sm font-extrabold">Вопрос 1 из 5</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div id="mamaExamLives" class="rounded-full bg-white/20 px-3 py-1 text-sm font-extrabold tracking-wide">❤️❤️❤️</div>
+          <button id="btnCloseMamaExam" type="button" aria-label="Закрыть зачёт" class="rounded-xl p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-h-[76vh] overflow-y-auto p-5">
+        <div id="mamaExamPhraseBox" class="mb-4 flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/80 px-3.5 py-2.5 text-sm font-bold text-indigo-900">
+          <span>💬</span>
+          <span id="mamaExamPhrase">«Ну что, погнали! Посмотрим, как ты готов(а) к зачёту.»</span>
+        </div>
+
+        <!-- Question Body -->
+        <div id="mamaExamQBody">
+          <div class="mb-2 flex items-center gap-2 text-xs font-bold text-slate-500">
+            <span id="mamaExamQOge" class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700"></span>
+            <span id="mamaExamQTopic"></span>
+          </div>
+          <div id="mamaExamQText" class="text-base font-extrabold leading-snug text-slate-900"></div>
+          <div id="mamaExamQExpr" class="mt-3 hidden rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-lg font-extrabold text-slate-900"></div>
+          <div id="mamaExamQSvg" class="mt-3 hidden flex justify-center overflow-x-auto"></div>
+
+          <div id="mamaExamChoiceWrap" class="mt-4 grid hidden gap-2.5 sm:grid-cols-2"></div>
+          <div id="mamaExamInputWrap" class="mt-4 flex hidden gap-2">
+            <input id="mamaExamInput" type="text" inputmode="decimal" placeholder="Введи ответ..." class="flex-1 rounded-2xl border-2 border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-indigo-500" />
+            <button id="btnMamaExamSubmit" type="button" class="rounded-2xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-700 active:scale-[0.98]">Ответить</button>
+          </div>
+          <div id="mamaExamFeedback" class="mt-4 hidden rounded-2xl p-3 text-center text-sm font-extrabold"></div>
+        </div>
+
+        <!-- Result Body -->
+        <div id="mamaExamResult" class="hidden py-3 text-center">
+          <div id="mamaExamResEmoji" class="text-5xl">🎉</div>
+          <h3 id="mamaExamResTitle" class="mt-2 text-xl font-extrabold text-slate-900">Зачёт сдан!</h3>
+          <p id="mamaExamResSub" class="mt-1 text-sm font-medium text-slate-600"></p>
+          <div id="mamaExamResReward" class="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-extrabold text-emerald-700"></div>
+          <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+            <button id="btnMamaExamRetry" type="button" class="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95">Ещё раз</button>
+            <button id="btnMamaExamDone" type="button" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-700 transition hover:bg-slate-50">На главную</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -5335,6 +5514,279 @@
     $('btnQuizFormulas').addEventListener('click', openFormulas);
     $('btnCloseFormulas').addEventListener('click', closeFormulas);
 
+    // Mini-Games Arcade Hub controller
+    (function initArcade() {
+      const modal = $('arcadeModal');
+      let timerId = null;
+      let activeGame = null;
+
+      const TF_POOL = [
+        { q: 'Сумма углов любого треугольника равна 180°.', a: true, ex: 'Базовая теорема о сумме углов треугольника.' },
+        { q: 'Сумма острых углов прямоугольного треугольника равна 90°.', a: true, ex: '180° − 90° = 90°.' },
+        { q: 'В треугольнике против большего угла лежит большая сторона.', a: true, ex: 'Верно! И наоборот: против большей стороны — больший угол.' },
+        { q: 'Каждая сторона треугольника больше суммы двух других сторон.', a: false, ex: 'Наоборот: каждая сторона строго меньше суммы двух других.' },
+        { q: 'В равнобедренном треугольнике углы при основании равны.', a: true, ex: 'Это свойство равнобедренного треугольника.' },
+        { q: 'Медиана равнобедренного треугольника, проведённая к боковой стороне, всегда является высотой.', a: false, ex: 'Только медиана, проведённая к основанию!' },
+        { q: 'В равностороннем треугольнике любая биссектриса является медианой и высотой.', a: true, ex: 'Все три стороны могут служить основанием.' },
+        { q: 'Если два угла одного треугольника равны двум углам другого, то такие треугольники подобны.', a: true, ex: 'Первый признак подобия треугольников (по двум углам).' },
+        { q: 'Отношение площадей подобных треугольников равно коэффициенту подобия k.', a: false, ex: 'Отношение площадей равно квадрату коэффициента подобия — k²!' },
+        { q: 'Отношение периметров подобных треугольников равно коэффициенту подобия k.', a: true, ex: 'Линейные размеры относятся как k.' },
+        { q: 'Средняя линия треугольника параллельна одной из сторон и равна её половине.', a: true, ex: 'Классическая теорема о средней линии △.' },
+        { q: 'Все прямоугольные треугольники подобны между собой.', a: false, ex: 'Нужно равенство ещё одного острого угла (или пропорциональность катетов).' },
+        { q: 'Все равносторонние треугольники подобны между собой.', a: true, ex: 'У них все углы по 60°.' },
+        { q: 'Теорема Пифагора верна для любого треугольника.', a: false, ex: 'Только для прямоугольного треугольника!' },
+        { q: 'Длина гипотенузы прямоугольного треугольника меньше суммы длин его катетов.', a: true, ex: 'По неравенству треугольника.' },
+        { q: 'В параллелограмме противоположные углы равны.', a: true, ex: 'Свойство параллелограмма.' },
+        { q: 'В параллелограмме сумма соседних углов равна 180°.', a: true, ex: 'Односторонние углы при параллельных прямых.' },
+        { q: 'Диагонали параллелограмма всегда равны.', a: false, ex: 'Равны только у прямоугольника (и квадрата).' },
+        { q: 'Диагонали прямоугольника точкой пересечения делятся пополам.', a: true, ex: 'Как и у любого параллелограмма.' },
+        { q: 'Любой ромб является квадратом.', a: false, ex: 'У ромба углы не обязательно прямые.' },
+        { q: 'Любой квадрат является ромбом.', a: true, ex: 'У квадрата все стороны равны — значит, он ромб.' },
+        { q: 'Диагонали ромба перпендикулярны.', a: true, ex: 'И делят его углы пополам.' },
+        { q: 'Площадь параллелограмма равна произведению двух его соседних сторон.', a: false, ex: 'Нужно умножать на синус угла между ними (или сторону на высоту).' },
+        { q: 'Площадь ромба равна половине произведения его диагоналей.', a: true, ex: 'S = (d₁ · d₂) / 2.' },
+        { q: 'Площадь трапеции равна произведению средней линии на высоту.', a: true, ex: 'S = m · h = ((a + b) / 2) · h.' },
+        { q: 'Средняя линия трапеции равна сумме её оснований.', a: false, ex: 'Она равна полусумме оснований: (a + b) / 2.' },
+        { q: 'В равнобедренной трапеции диагонали равны.', a: true, ex: 'Также равны углы при каждом из оснований.' },
+        { q: 'Сумма углов любого выпуклого четырёхугольника равна 360°.', a: true, ex: '180° · (4 − 2) = 360°.' },
+        { q: 'Через любые три точки проходит единственная окружность.', a: false, ex: 'Только через три точки, не лежащие на одной прямой!' },
+        { q: 'Вписанный угол равен половине дуги, на которую он опирается.', a: true, ex: 'А центральный угол равен самой дуге.' },
+        { q: 'Центральный угол вдвое меньше вписанного, опирающегося на ту же дугу.', a: false, ex: 'Наоборот: центральный угол вдвое больше вписанного!' },
+        { q: 'Касательная к окружности перпендикулярна радиусу, проведённому в точку касания.', a: true, ex: 'Угол между касательной и радиусом всегда 90°.' },
+        { q: 'Вписанный угол, опирающийся на диаметр, всегда прямой.', a: true, ex: 'Диаметр стягивает дугу 180°, половина — 90°.' },
+        { q: 'Все хорды одной окружности равны между собой.', a: false, ex: 'Равны только все радиусы и все диаметры.' },
+        { q: 'Тангенс острого угла прямоугольного треугольника равен отношению противолежащего катета к прилежащему.', a: true, ex: 'tg α = противолежащий / прилежащий.' }
+      ];
+
+      const MATCH_PAIRS = [
+        ['(a−b)(a+b)', 'a² − b²'],
+        ['D = b² − 4ac', 'Дискриминант'],
+        ['x₁ + x₂ = −b', 'Теорема Виета'],
+        ['S = ah / 2', 'Площадь △'],
+        ['√144', '12'],
+        ['2⁵', '32']
+      ];
+
+      function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+      function hideAll() {
+        stopTimer();
+        ['gameTF', 'gameMatch', 'gameSprint', 'arcadeResult'].forEach((id) => $(id).classList.add('hidden'));
+      }
+      function updateBestBadge() {
+        const badge = $('arcadeBestBadge');
+        if (!badge) return;
+        const best = db.activeStudentId ? (getActiveStats().sprintBest || 0) : 0;
+        badge.textContent = `Рекорд спринта: ${best}`;
+        badge.classList.toggle('hidden', best <= 0);
+      }
+      window.updateArcadeBestBadge = updateBestBadge;
+      updateBestBadge();
+
+      function grantReward(xp, coins, extraUpdate) {
+        if (!db.activeStudentId) return;
+        const st = getActiveStats();
+        const prevLv = getLevelInfo(st.xp || 0).num;
+        st.xp = (st.xp || 0) + xp;
+        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + coins;
+        if (typeof extraUpdate === 'function') extraUpdate(st);
+        st.updatedAt = Date.now();
+        const newLv = getLevelInfo(st.xp);
+        let lvCoins = 0, lvFreeze = 0;
+        if (newLv.num > prevLv) {
+          for (const lv of LEVELS) {
+            if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+          }
+          st.coins += lvCoins;
+          if (lvFreeze > 0) st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + lvFreeze);
+          setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 800);
+        }
+        saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); updateBestBadge();
+      }
+
+      function showResult(emoji, title, sub, xp, coins, extraUpdate) {
+        hideAll();
+        $('arcadeResult').classList.remove('hidden');
+        $('arcadeResEmoji').textContent = emoji;
+        $('arcadeResTitle').textContent = title;
+        $('arcadeResSub').textContent = sub;
+        $('arcadeResReward').textContent = `Награда: +${xp} XP · +${coins} 🪙`;
+        if (xp > 0 || coins > 0) grantReward(xp, coins, extraUpdate);
+        if (typeof confetti === 'function' && xp >= 25) confetti({ particleCount: 75, spread: 68, origin: { y: 0.55 } });
+        if (typeof window.mamaSay === 'function') window.mamaSay(xp >= 20 ? 'ok' : 'err', xp >= 20 ? 'Вот умница! Крутой результат в игре! 🎮' : 'Беда… Попробуй ещё раз — рекорд рядом!');
+      }
+
+      // 1) TRUE / FALSE
+      let tfQueue = [], tfIdx = 0, tfScore = 0, tfStreak = 0, tfLeft = 60, tfLock = false;
+      function startTF() {
+        activeGame = 'tf'; hideAll();
+        $('arcadeHeader').className = 'flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3.5 text-white';
+        $('arcadeTitle').textContent = '⚡ Правда или ложь · ОГЭ №19';
+        $('gameTF').classList.remove('hidden');
+        tfQueue = [...TF_POOL].sort(() => Math.random() - 0.5);
+        tfIdx = 0; tfScore = 0; tfStreak = 0; tfLeft = 60; tfLock = false;
+        $('tfScore').textContent = '0'; $('tfStreak').textContent = '0'; $('tfExplain').textContent = '';
+        $('arcadeStat').textContent = '⏱ 60 с';
+        renderTF();
+        timerId = setInterval(() => {
+          tfLeft -= 1;
+          $('arcadeStat').textContent = `⏱ ${tfLeft} с`;
+          if (tfLeft <= 0) {
+            const bonusXP = tfScore >= 8 ? 30 : 0, bonusC = tfScore >= 8 ? 25 : 0;
+            showResult('⚡', 'Время вышло!', `Верных ответов: ${tfScore}`, tfScore * 3 + bonusXP, tfScore * 2 + bonusC);
+          }
+        }, 1000);
+      }
+      function renderTF() {
+        if (tfIdx >= tfQueue.length) { tfQueue = [...TF_POOL].sort(() => Math.random() - 0.5); tfIdx = 0; }
+        $('tfStatement').textContent = tfQueue[tfIdx].q;
+      }
+      function answerTF(choice) {
+        if (tfLock || activeGame !== 'tf') return;
+        tfLock = true;
+        const item = tfQueue[tfIdx];
+        const ok = choice === item.a;
+        playTone(ok ? 'ok' : 'err');
+        if (ok) { tfScore += 1; tfStreak += 1; $('tfExplain').className = 'mt-2 min-h-[20px] text-xs font-bold text-emerald-600'; $('tfExplain').textContent = 'Вот умница! ' + item.ex; }
+        else { tfStreak = 0; $('tfExplain').className = 'mt-2 min-h-[20px] text-xs font-bold text-rose-600'; $('tfExplain').textContent = 'Беда… ' + item.ex; }
+        $('tfScore').textContent = String(tfScore); $('tfStreak').textContent = String(tfStreak);
+        setTimeout(() => { tfIdx += 1; tfLock = false; renderTF(); }, 750);
+      }
+
+      // 2) MEMORY MATCH
+      let mCards = [], mOpen = [], mMatched = 0, mMoves = 0, mLock = false;
+      function startMatch() {
+        activeGame = 'match'; hideAll();
+        $('arcadeHeader').className = 'flex items-center justify-between gap-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3.5 text-white';
+        $('arcadeTitle').textContent = '🧩 Найди пару';
+        $('gameMatch').classList.remove('hidden');
+        mCards = [];
+        MATCH_PAIRS.forEach(([a, b], pairId) => {
+          mCards.push({ id: pairId, text: a, done: false });
+          mCards.push({ id: pairId, text: b, done: false });
+        });
+        mCards.sort(() => Math.random() - 0.5);
+        mOpen = []; mMatched = 0; mMoves = 0; mLock = false;
+        $('matchMoves').textContent = '0';
+        $('arcadeStat').textContent = '0 / 6 пар';
+        renderMatch();
+      }
+      function renderMatch() {
+        const grid = $('matchGrid');
+        grid.innerHTML = mCards.map((c, idx) => {
+          const isOpen = mOpen.includes(idx) || c.done;
+          const cls = c.done
+            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 scale-[0.98]'
+            : isOpen
+              ? 'border-violet-400 bg-violet-50 text-violet-900'
+              : 'border-slate-200 bg-gradient-to-br from-violet-500 to-indigo-600 text-white hover:opacity-95';
+          return `<button type="button" data-midx="${idx}" class="flex h-20 items-center justify-center rounded-2xl border-2 px-1.5 text-center text-xs font-extrabold transition ${cls} sm:h-24 sm:text-sm">${isOpen ? c.text : '?'}</button>`;
+        }).join('');
+        grid.querySelectorAll('[data-midx]').forEach((btn) => {
+          btn.addEventListener('click', () => flipMatch(Number(btn.dataset.midx)));
+        });
+      }
+      function flipMatch(idx) {
+        if (mLock || mCards[idx].done || mOpen.includes(idx)) return;
+        mOpen.push(idx);
+        renderMatch();
+        if (mOpen.length === 2) {
+          mMoves += 1;
+          $('matchMoves').textContent = String(mMoves);
+          const [i1, i2] = mOpen;
+          if (mCards[i1].id === mCards[i2].id) {
+            mCards[i1].done = true; mCards[i2].done = true;
+            mMatched += 1; mOpen = [];
+            playTone('ok');
+            $('arcadeStat').textContent = `${mMatched} / 6 пар`;
+            renderMatch();
+            if (mMatched === 6) {
+              setTimeout(() => showResult('🧩', 'Все пары найдены!', `Справлено за ${mMoves} ходов`, 40, 35), 350);
+            }
+          } else {
+            mLock = true;
+            playTone('err');
+            setTimeout(() => { mOpen = []; mLock = false; renderMatch(); }, 650);
+          }
+        }
+      }
+
+      // 3) MENTAL MATH SPRINT
+      let spScore = 0, spLeft = 20, spAns = 0;
+      function makeSprintQ() {
+        const type = Math.floor(Math.random() * 4);
+        let q = '', a = 0;
+        if (type === 0) { const x = 11 + Math.floor(Math.random() * 29), y = 12 + Math.floor(Math.random() * 29); q = `${x} + ${y}`; a = x + y; }
+        else if (type === 1) { const x = 35 + Math.floor(Math.random() * 45), y = 11 + Math.floor(Math.random() * 24); q = `${x} − ${y}`; a = x - y; }
+        else if (type === 2) { const x = 4 + Math.floor(Math.random() * 9), y = 4 + Math.floor(Math.random() * 9); q = `${x} × ${y}`; a = x * y; }
+        else { const x = 5 + Math.floor(Math.random() * 11); q = `${x}²`; a = x * x; }
+        const opts = new Set([a]);
+        while (opts.size < 4) {
+          const delta = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1) * (type === 3 ? 2 : 1);
+          opts.add(a + delta);
+        }
+        return { q, a, opts: [...opts].sort(() => Math.random() - 0.5) };
+      }
+      function startSprint() {
+        activeGame = 'sprint'; hideAll();
+        $('arcadeHeader').className = 'flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-3.5 text-white';
+        $('arcadeTitle').textContent = '🔢 Устный спринт';
+        $('gameSprint').classList.remove('hidden');
+        spScore = 0; spLeft = 20;
+        const best = db.activeStudentId ? (getActiveStats().sprintBest || 0) : 0;
+        $('spScore').textContent = '0'; $('spBest').textContent = String(best);
+        $('arcadeStat').textContent = '⏱ 20 с';
+        renderSprint();
+        timerId = setInterval(() => {
+          spLeft -= 1;
+          $('arcadeStat').textContent = `⏱ ${Math.max(0, spLeft)} с`;
+          if (spLeft <= 0) {
+            const isNewBest = spScore > best;
+            showResult(isNewBest ? '🏆' : '🔢', isNewBest ? 'Новый рекорд спринта!' : 'Спринт завершён!', `Решено примеров: ${spScore}`, spScore * 2, spScore * 2, (st) => {
+              if (spScore > (st.sprintBest || 0)) st.sprintBest = spScore;
+            });
+          }
+        }, 1000);
+      }
+      function renderSprint() {
+        const item = makeSprintQ();
+        spAns = item.a;
+        $('spQuestion').textContent = item.q + ' = ?';
+        $('spOptions').innerHTML = item.opts.map((v) => `
+          <button type="button" data-spv="${v}" class="rounded-2xl border-2 border-slate-200 bg-white py-4 text-xl font-extrabold text-slate-900 shadow-sm transition hover:border-amber-400 hover:bg-amber-50 active:scale-[0.97]">${v}</button>
+        `).join('');
+        $('spOptions').querySelectorAll('[data-spv]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const ok = Number(b.dataset.spv) === spAns;
+            playTone(ok ? 'ok' : 'err');
+            if (ok) { spScore += 1; spLeft = Math.min(60, spLeft + 2); $('spScore').textContent = String(spScore); }
+            else { spLeft = Math.max(0, spLeft - 2); }
+            $('arcadeStat').textContent = `⏱ ${Math.max(0, spLeft)} с`;
+            if (spLeft > 0) renderSprint();
+          });
+        });
+      }
+
+      function openArcade(kind) {
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        if (kind === 'tf') startTF();
+        else if (kind === 'match') startMatch();
+        else startSprint();
+      }
+      function closeArcade() {
+        stopTimer(); modal.classList.add('hidden'); modal.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-arcade]').forEach((btn) => {
+        btn.addEventListener('click', () => openArcade(btn.dataset.arcade));
+      });
+      $('btnTFTrue').addEventListener('click', () => answerTF(true));
+      $('btnTFFalse').addEventListener('click', () => answerTF(false));
+      $('btnCloseArcade').addEventListener('click', closeArcade);
+      $('btnArcadeDone').addEventListener('click', closeArcade);
+      $('btnArcadeAgain').addEventListener('click', () => openArcade(activeGame || 'tf'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeArcade(); });
+    })();
+
     // Virtual helper controller: Mama Vladimirovna
     (function initMamaHelper() {
       const tips = [
@@ -5408,6 +5860,192 @@
         showBubble(tips[tipIdx % tips.length], 0);
         tipIdx += 1;
       });
+      // Express Exam (Boss Challenge) controller: Mama Vladimirovna
+      (function initMamaExam() {
+        const avatarSrc = avatarBtn.querySelector('img') ? avatarBtn.querySelector('img').getAttribute('src') : '';
+        if (avatarSrc) {
+          if ($('mamaCardThumb')) $('mamaCardThumb').src = avatarSrc;
+          if ($('mamaExamAvatar')) $('mamaExamAvatar').src = avatarSrc;
+        }
+        const okLines = [
+          'Вот умница! Так держать! ✨',
+          'Ого, 5 с плюсом авансом! 🌟',
+          'Вот это голова! Зачёт почти в кармане!',
+          'Блестяще! Даже проверять нечего!'
+        ];
+        const errLines = [
+          'Беда… Минус одно сердечко! Не сдавайся!',
+          'Беда… Так и к доске пойдёшь! Смотри правильный ответ.',
+          'Беда… Выдохни и бери следующую задачу!'
+        ];
+        const modal = $('mamaExamModal');
+        const ex = { queue: [], idx: 0, lives: 3, score: 0, locked: false };
+
+        function updatePassedBadge() {
+          const badge = $('mamaExamPassedBadge');
+          if (!badge) return;
+          const cnt = db.activeStudentId ? (getActiveStats().mamaExamsPassed || 0) : 0;
+          badge.textContent = `Сдано: ${cnt}`;
+          badge.classList.toggle('hidden', cnt <= 0);
+        }
+        window.updateMamaExamBadge = updatePassedBadge;
+        updatePassedBadge();
+
+        function pulseAvatar(mood) {
+          const av = $('mamaExamAvatar');
+          if (!av) return;
+          av.classList.remove('mama-happy', 'mama-oops');
+          void av.offsetWidth;
+          av.classList.add(mood === 'ok' ? 'mama-happy' : 'mama-oops');
+        }
+
+        function setLives() {
+          $('mamaExamLives').textContent = '❤️'.repeat(Math.max(0, ex.lives)) + '🤍'.repeat(Math.max(0, 3 - ex.lives));
+        }
+
+        function normAns(s) {
+          return String(s || '').trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+        }
+
+        function startExam() {
+          const pool = getAllTasks().filter((t) => t.topic !== 'part2');
+          const shuffled = [...pool].sort(() => Math.random() - 0.5);
+          ex.queue = shuffled.slice(0, 5);
+          ex.idx = 0; ex.lives = 3; ex.score = 0; ex.locked = false;
+          $('mamaExamResult').classList.add('hidden');
+          $('mamaExamQBody').classList.remove('hidden');
+          $('mamaExamPhrase').textContent = '«Ну что, погнали! 5 вопросов — и не теряй сердечки!»';
+          setLives();
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          renderQ();
+        }
+
+        function renderQ() {
+          if (ex.lives <= 0) return finishExam(false);
+          if (ex.idx >= ex.queue.length) return finishExam(true);
+          const task = ex.queue[ex.idx];
+          const topicObj = TOPICS.find((t) => t.id === task.topic);
+          ex.locked = false;
+          $('mamaExamProgress').textContent = `Вопрос ${ex.idx + 1} из ${ex.queue.length}`;
+          $('mamaExamQOge').textContent = `Задание ${task.oge}`;
+          $('mamaExamQTopic').textContent = topicObj ? topicObj.title : '';
+          $('mamaExamQText').innerHTML = task.question;
+          $('mamaExamQExpr').innerHTML = task.expr || '';
+          $('mamaExamQExpr').classList.toggle('hidden', !task.expr);
+          $('mamaExamQSvg').innerHTML = task.svg || '';
+          $('mamaExamQSvg').classList.toggle('hidden', !task.svg);
+          $('mamaExamFeedback').classList.add('hidden');
+
+          if (task.type === 'choice' && Array.isArray(task.options)) {
+            $('mamaExamInputWrap').classList.add('hidden');
+            $('mamaExamChoiceWrap').classList.remove('hidden');
+            $('mamaExamChoiceWrap').innerHTML = task.options.map((opt, idx) => `
+              <button type="button" data-meopt="${idx}" class="rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm font-bold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50">
+                ${opt}
+              </button>`).join('');
+            $('mamaExamChoiceWrap').querySelectorAll('[data-meopt]').forEach((b) => {
+              b.addEventListener('click', () => handleAnswer(task, Number(b.dataset.meopt) === task.answer));
+            });
+          } else {
+            $('mamaExamChoiceWrap').classList.add('hidden');
+            $('mamaExamInputWrap').classList.remove('hidden');
+            const inp = $('mamaExamInput');
+            inp.value = ''; inp.disabled = false;
+            $('btnMamaExamSubmit').disabled = false;
+            setTimeout(() => inp.focus(), 60);
+          }
+        }
+
+        function handleAnswer(task, isCorrect) {
+          if (ex.locked) return;
+          ex.locked = true;
+          const fb = $('mamaExamFeedback');
+          playTone(isCorrect ? 'ok' : 'err');
+          if (isCorrect) {
+            ex.score += 1;
+            const line = okLines[Math.floor(Math.random() * okLines.length)];
+            $('mamaExamPhrase').textContent = `«${line}»`;
+            fb.className = 'mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-center text-sm font-extrabold text-emerald-800';
+            fb.textContent = 'Вот умница! Верно! ✅';
+            pulseAvatar('ok');
+          } else {
+            ex.lives -= 1;
+            setLives();
+            const line = errLines[Math.floor(Math.random() * errLines.length)];
+            $('mamaExamPhrase').textContent = `«${line}»`;
+            fb.className = 'mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-center text-sm font-extrabold text-rose-800';
+            fb.innerHTML = `Беда… Правильный ответ: <b>${task.displayAnswer}</b>`;
+            pulseAvatar('err');
+          }
+          fb.classList.remove('hidden');
+          setTimeout(() => { ex.idx += 1; renderQ(); }, 1050);
+        }
+
+        function finishExam(won) {
+          $('mamaExamQBody').classList.add('hidden');
+          $('mamaExamResult').classList.remove('hidden');
+          if (won) {
+            $('mamaExamResEmoji').textContent = '🏆';
+            $('mamaExamResTitle').textContent = 'Зачёт сдан!';
+            $('mamaExamResSub').textContent = `Верных ответов: ${ex.score} из ${ex.queue.length}. Осталось жизней: ${ex.lives} ❤️`;
+            $('mamaExamResReward').textContent = 'Награда: +100 XP · +80 🪙';
+            $('mamaExamResReward').classList.remove('hidden');
+            $('mamaExamPhrase').textContent = '«Вот умница! Горжусь тобой! Зачёт в кармане!»';
+            pulseAvatar('ok');
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 72, origin: { y: 0.55 } });
+            if (db.activeStudentId) {
+              const st = getActiveStats();
+              const prevLv = getLevelInfo(st.xp || 0).num;
+              st.xp = (st.xp || 0) + 100;
+              st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 80;
+              st.mamaExamsPassed = (st.mamaExamsPassed || 0) + 1;
+              st.updatedAt = Date.now();
+              const newLv = getLevelInfo(st.xp);
+              let lvCoins = 0, lvFreeze = 0;
+              if (newLv.num > prevLv) {
+                for (const lv of LEVELS) {
+                  if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+                }
+                st.coins += lvCoins;
+                if (lvFreeze > 0) st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + lvFreeze);
+                setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 800);
+              }
+              saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); updatePassedBadge();
+            }
+          } else {
+            $('mamaExamResEmoji').textContent = '😅';
+            $('mamaExamResTitle').textContent = 'Пересдача!';
+            $('mamaExamResSub').textContent = `Закончились сердечки на вопросе ${Math.min(ex.idx + 1, ex.queue.length)}. Верных: ${ex.score}.`;
+            $('mamaExamResReward').classList.add('hidden');
+            $('mamaExamPhrase').textContent = '«Беда… Но ничего! На пересдачу можно хоть сейчас!»';
+            pulseAvatar('err');
+          }
+        }
+
+        function closeExam() {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        $('btnStartMamaExam').addEventListener('click', startExam);
+        $('btnCloseMamaExam').addEventListener('click', closeExam);
+        $('btnMamaExamDone').addEventListener('click', closeExam);
+        $('btnMamaExamRetry').addEventListener('click', startExam);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeExam(); });
+        $('btnMamaExamSubmit').addEventListener('click', () => {
+          const task = ex.queue[ex.idx];
+          if (!task) return;
+          const userVal = normAns($('mamaExamInput').value);
+          if (!userVal) return;
+          const ok = normAns(task.answer) === userVal || normAns(task.displayAnswer) === userVal;
+          handleAnswer(task, ok);
+        });
+        $('mamaExamInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') $('btnMamaExamSubmit').click();
+        });
+      })();
+
       $('btnMamaGuide').addEventListener('click', () => {
         bubble.classList.add('hidden');
         if (typeof openFormulas === 'function') openFormulas();
