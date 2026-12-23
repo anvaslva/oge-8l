@@ -401,6 +401,10 @@
             <span id="qTopicBadge" class="text-xs font-semibold text-slate-500">Дроби и вычисления</span>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="btnToggleScratchpad" type="button" class="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-100">
+              <i data-lucide="pen-tool" class="h-3.5 w-3.5"></i>
+              Черновик
+            </button>
             <button id="btnQuizFormulas" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">
               <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
               Формулы
@@ -421,6 +425,32 @@
             <i data-lucide="lightbulb" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600"></i>
             <div id="qHintText"></div>
           </div>
+        </div>
+
+        <div id="scratchpadWrap" class="hidden mt-4 overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2">
+            <div class="flex items-center gap-1.5">
+              <span class="mr-1 text-[11px] font-extrabold text-slate-600">Черновик:</span>
+              <button type="button" data-spcolor="#1d4ed8" class="sp-color h-6 w-6 rounded-full bg-blue-700 ring-2 ring-offset-1 ring-slate-900 transition" title="Синий"></button>
+              <button type="button" data-spcolor="#0f172a" class="sp-color h-6 w-6 rounded-full bg-slate-900 transition" title="Чёрный"></button>
+              <button type="button" data-spcolor="#e11d48" class="sp-color h-6 w-6 rounded-full bg-rose-600 transition" title="Красный"></button>
+              <button type="button" data-spcolor="#059669" class="sp-color h-6 w-6 rounded-full bg-emerald-600 transition" title="Зелёный"></button>
+              <button type="button" id="btnSpEraser" class="ml-1 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100">
+                <i data-lucide="eraser" class="h-3.5 w-3.5"></i>
+                Ластик
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnSpClear" class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                Очистить
+              </button>
+              <button type="button" id="btnSpHide" class="rounded-lg px-2 py-1 text-[11px] font-bold text-slate-500 transition hover:bg-slate-200">
+                Скрыть
+              </button>
+            </div>
+          </div>
+          <canvas id="scratchpadCanvas" class="block h-56 w-full cursor-crosshair sm:h-64" style="touch-action: none; background-image: linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 24px 24px;"></canvas>
         </div>
 
         <div id="answerChoiceWrap" class="hidden mt-6 grid gap-3 sm:grid-cols-2"></div>
@@ -3107,6 +3137,7 @@
       $('qSvgWrap').innerHTML = task.svg || '';
       $('qSvgWrap').classList.toggle('hidden', !task.svg);
       $('qHintBox').classList.add('hidden');
+      if (typeof clearScratchpad === 'function') clearScratchpad();
       $('btnHint').disabled = false; $('btnHint').classList.remove('opacity-50');
       $('feedbackPanel').classList.add('hidden');
 
@@ -3666,6 +3697,115 @@
     const openFormulas = () => { renderRefGuide(); $('formulasModal').classList.remove('hidden'); $('formulasModal').classList.add('flex'); if (window.lucide) lucide.createIcons(); };
     const closeFormulas = () => { $('formulasModal').classList.add('hidden'); $('formulasModal').classList.remove('flex'); };
     $('navFormulasBtn').addEventListener('click', openFormulas);
+    // =========================================================================
+    // SCRATCHPAD (TOUCH / APPLE PENCIL / MOUSE)
+    // =========================================================================
+    let spColor = '#1d4ed8';
+    let spErasing = false;
+    let spDrawing = false;
+    let spInited = false;
+
+    function resizeScratchpad() {
+      const canvas = $('scratchpadCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const prev = document.createElement('canvas');
+      prev.width = canvas.width; prev.height = canvas.height;
+      const prevCtx = prev.getContext('2d');
+      if (canvas.width > 0 && canvas.height > 0) prevCtx.drawImage(canvas, 0, 0);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (prev.width > 0 && prev.height > 0) {
+        ctx.drawImage(prev, 0, 0, prev.width / dpr, prev.height / dpr);
+      }
+    }
+
+    function clearScratchpad() {
+      const canvas = $('scratchpadCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function initScratchpad() {
+      if (spInited) return;
+      const canvas = $('scratchpadCanvas');
+      if (!canvas) return;
+      spInited = true;
+      const ctx = canvas.getContext('2d');
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        spDrawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!spDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.globalCompositeOperation = spErasing ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = spColor;
+        ctx.lineWidth = spErasing ? 18 : 2.8;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      const stopDraw = () => { spDrawing = false; ctx.beginPath(); };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+      canvas.addEventListener('pointerleave', stopDraw);
+    }
+
+    function toggleScratchpad(forceShow) {
+      const wrap = $('scratchpadWrap');
+      if (!wrap) return;
+      const show = typeof forceShow === 'boolean' ? forceShow : wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !show);
+      if (show) {
+        initScratchpad();
+        requestAnimationFrame(() => resizeScratchpad());
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    $('btnToggleScratchpad').addEventListener('click', () => toggleScratchpad());
+    $('btnSpHide').addEventListener('click', () => toggleScratchpad(false));
+    $('btnSpClear').addEventListener('click', clearScratchpad);
+    $('btnSpEraser').addEventListener('click', () => {
+      spErasing = !spErasing;
+      $('btnSpEraser').className = spErasing
+        ? 'ml-1 inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2 py-1 text-[11px] font-bold text-white transition'
+        : 'ml-1 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100';
+    });
+    document.querySelectorAll('.sp-color').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        spColor = btn.dataset.spcolor;
+        spErasing = false;
+        $('btnSpEraser').className = 'ml-1 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100';
+        document.querySelectorAll('.sp-color').forEach((b) => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900'));
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900');
+      });
+    });
+    window.addEventListener('resize', () => {
+      if ($('scratchpadWrap') && !$('scratchpadWrap').classList.contains('hidden')) resizeScratchpad();
+    });
+
     $('btnQuizFormulas').addEventListener('click', openFormulas);
     $('btnCloseFormulas').addEventListener('click', closeFormulas);
     document.querySelectorAll('.ref-tab').forEach((btn) => {
