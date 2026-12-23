@@ -326,9 +326,9 @@
             <i data-lucide="medal" class="h-4 w-4 text-amber-500"></i>
             <h2 class="text-sm font-extrabold text-slate-900 sm:text-base">Мои достижения</h2>
           </div>
-          <span id="achCountBadge" class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-extrabold text-amber-700 ring-1 ring-amber-200">0 / 8</span>
+          <span id="achCountBadge" class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-extrabold text-amber-700 ring-1 ring-amber-200">0 / 26</span>
         </div>
-        <div id="achievementsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8"></div>
+        <div id="achievementsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-10"></div>
       </div>
 
       <!-- Personal Knowledge-Gap Map -->
@@ -2271,15 +2271,34 @@
     // =========================================================================
     // ACHIEVEMENTS (АЧИВКИ)
     // =========================================================================
+    const _countTopic = (st, tid) => getAllTasks().filter((t) => t.topic === tid && (st.solvedIds || []).includes(t.id)).length;
     const ACHIEVEMENTS = [
-      { id: 'first', icon: '🎯', title: 'Первый шаг', desc: 'Реши 1 задачу', check: (st) => st.solvedIds.length >= 1 },
-      { id: 'streak3', icon: '🔥', title: 'Горячая серия', desc: '3 верных подряд', check: (st) => st.bestStreak >= 3 },
-      { id: 'streak7', icon: '⚡', title: 'Без промаха', desc: '7 верных подряд', check: (st) => st.bestStreak >= 7 },
-      { id: 'solved15', icon: '🚀', title: 'Боевой настрой', desc: 'Освой 15 задач', check: (st) => st.solvedIds.length >= 15 },
-      { id: 'solved30', icon: '🏆', title: 'Половина пути', desc: 'Освой 30 задач', check: (st) => st.solvedIds.length >= 30 },
-      { id: 'geom5', icon: '📐', title: 'Мастер геометрии', desc: '5 задач геометрии', check: (st) => getAllTasks().filter((t) => t.topic === 'geom' && st.solvedIds.includes(t.id)).length >= 5 },
-      { id: 'part2', icon: '👑', title: 'Покоритель Ч.2', desc: 'Реши задачу №20–23', check: (st) => getAllTasks().filter((t) => t.topic === 'part2' && st.solvedIds.includes(t.id)).length >= 1 },
-      { id: 'xp500', icon: '💎', title: 'Легенда 8 «Л»', desc: 'Набери 500 XP', check: (st) => st.xp >= 500 }
+      { id: 'first',     icon: '🎯', title: 'Первый шаг',       desc: 'Реши 1 задачу',         check: (st) => st.solvedIds.length >= 1 },
+      { id: 'solved15',  icon: '🚀', title: 'Боевой настрой',   desc: 'Освой 15 задач',        check: (st) => st.solvedIds.length >= 15 },
+      { id: 'solved30',  icon: '🏆', title: 'Уверенный старт',  desc: 'Освой 30 задач',        check: (st) => st.solvedIds.length >= 30 },
+      { id: 'solved60',  icon: '🌟', title: 'Звезда 8 «Л»',     desc: 'Освой 60 задач',        check: (st) => st.solvedIds.length >= 60 },
+      { id: 'solved100', icon: '💯', title: 'Клуб 100',         desc: 'Освой 100 задач',       check: (st) => st.solvedIds.length >= 100 },
+      { id: 'streak3',   icon: '🔥', title: 'Горячая серия',    desc: '3 верных подряд',       check: (st) => st.bestStreak >= 3 },
+      { id: 'streak7',   icon: '⚡', title: 'Без промаха',      desc: '7 верных подряд',       check: (st) => st.bestStreak >= 7 },
+      { id: 'streak12',  icon: '☄️', title: 'Неостановимый',    desc: '12 верных подряд',      check: (st) => st.bestStreak >= 12 },
+      { id: 'days3',     icon: '📅', title: '3 дня подряд',     desc: 'Серия дней ≥ 3',        check: (st) => (st.dayStreak || 0) >= 3 },
+      { id: 'days7',     icon: '🗓️', title: 'Неделя в деле',    desc: 'Серия дней ≥ 7',        check: (st) => (st.dayStreak || 0) >= 7 },
+      { id: 'daily1',    icon: '☀️', title: 'Задача дня',       desc: 'Реши задачу дня',       check: (st) => !!st.dailyDoneDate },
+      { id: 'shop1',     icon: '🛍️', title: 'Модник 8 «Л»',     desc: 'Купи вещь в магазине',  check: (st) => Array.isArray(st.ownedItems) && st.ownedItems.length >= 1 },
+      { id: 'shop5',     icon: '🦚', title: 'Коллекционер',     desc: '5 вещей в магазине',    check: (st) => Array.isArray(st.ownedItems) && st.ownedItems.length >= 5 },
+      { id: 'geom5',     icon: '📐', title: 'Мастер геометрии', desc: '5 задач ОГЭ геом.',     check: (st) => _countTopic(st, 'geom') + _countTopic(st, 'geom8') >= 5 },
+      { id: 'alg5',      icon: '🧮', title: 'Бог алгебры',      desc: '5 задач алгебры 8 кл',  check: (st) => _countTopic(st, 'alg8') >= 5 },
+      { id: 'review5',   icon: '🔄', title: 'Крепкая база',     desc: '5 задач 5–7 класса',    check: (st) => _countTopic(st, 'review') >= 5 },
+      { id: 'part2',     icon: '👑', title: 'Покоритель Ч.2',   desc: 'Реши задачу №20–23',    check: (st) => _countTopic(st, 'part2') >= 1 },
+      { id: 'ege1',      icon: '🧭', title: 'Взгляд в ЕГЭ',     desc: 'Реши ЕГЭ №1',           check: (st) => _countTopic(st, 'ege_plan') >= 1 },
+      { id: 'olymp1',    icon: '🧠', title: 'Олимпиадник',      desc: 'Реши олимпиадную',      check: (st) => _countTopic(st, 'olymp') >= 1 },
+      { id: 'xp1500',    icon: '💎', title: 'Легенда 8 «Л»',    desc: 'Набери 1500 XP',        check: (st) => (st.xp || 0) >= 1500 },
+      { id: 'meme_sigma',    icon: '🗿', title: 'Сигма 8 «Л»',     desc: '5 верных подряд',       check: (st) => st.bestStreak >= 5 },
+      { id: 'meme_aura',     icon: '✨', title: '+1000 ауры',      desc: 'Набери 1000 XP',        check: (st) => (st.xp || 0) >= 1000 },
+      { id: 'meme_goat',     icon: '🐐', title: 'GOAT класса',     desc: 'Освой 50 задач',        check: (st) => st.solvedIds.length >= 50 },
+      { id: 'meme_gigachad', icon: '💪', title: 'Гигачад',         desc: '2 олимпиадные задачи',  check: (st) => _countTopic(st, 'olymp') >= 2 },
+      { id: 'meme_lockin',   icon: '🔒', title: 'Lock in',         desc: 'Серия дней ≥ 5',        check: (st) => (st.dayStreak || 0) >= 5 },
+      { id: 'meme_slay',     icon: '💅', title: 'Слей геометрии',  desc: '8 задач геометрии',     check: (st) => _countTopic(st, 'geom') + _countTopic(st, 'geom8') >= 8 }
     ];
 
     function renderAchievements(st) {
@@ -2371,6 +2390,10 @@
       { id: 'ti_pyth', type: 'title', name: 'Повелитель Пифагора', price: 120, desc: 'Гроза любой геометрии' },
       { id: 'ti_zero', type: 'title', name: 'Без единой ошибки', price: 150, desc: 'Снайперская точность' },
       { id: 'ti_king', type: 'title', name: 'Легенда ОГЭ', price: 220, desc: 'Высший титул 8 «Л»' },
+      { id: 'ti_lockin', type: 'title', name: 'Lock in mode 🔒', price: 110, desc: 'Режим полной концентрации' },
+      { id: 'ti_sigma', type: 'title', name: 'Сигма математики 🗿', price: 130, desc: 'Спокойно решает всё подряд' },
+      { id: 'ti_aura', type: 'title', name: '+10000 ауры ✨', price: 140, desc: 'Для тех, кто тащит 8 «Л»' },
+      { id: 'ti_goat', type: 'title', name: 'GOAT 8 «Л» 🐐', price: 200, desc: 'Легендарный мем-титул' },
       // Медали
       { id: 'bg_rocket', type: 'badge', name: 'Ракета', icon: '🚀', price: 80 },
       { id: 'bg_star', type: 'badge', name: 'Суперзвезда', icon: '🌟', price: 90 },
