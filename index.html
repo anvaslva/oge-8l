@@ -43,6 +43,109 @@
       background-image: linear-gradient(45deg, rgba(255,255,255,0.18) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.18) 75%, transparent 75%, transparent);
       background-size: 16px 16px;
     }
+    /* ===== THEMES (Скины оформления 8 «Л») ===== */
+    body[data-theme="pastel"] {
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #ecfeff 100%) !important;
+    }
+    body[data-theme="pastel"] header {
+      background-color: rgba(255, 250, 255, 0.9) !important;
+      border-color: #e9d5ff !important;
+    }
+    body[data-theme="dark"] {
+      background: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+    body[data-theme="dark"] header {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] .bg-white,
+    body[data-theme="dark"] .bg-white\/90 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] .bg-slate-50,
+    body[data-theme="dark"] .bg-slate-50\/60,
+    body[data-theme="dark"] .bg-slate-50\/70,
+    body[data-theme="dark"] .bg-slate-50\/80 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body[data-theme="dark"] .text-slate-900,
+    body[data-theme="dark"] .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body[data-theme="dark"] .text-slate-700,
+    body[data-theme="dark"] .text-slate-600,
+    body[data-theme="dark"] .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+    body[data-theme="chalk"] {
+      background: #0d3b2e !important;
+      color: #f0fdf4 !important;
+    }
+    body[data-theme="chalk"] header {
+      background-color: rgba(10, 46, 36, 0.94) !important;
+      border-color: #1f5c4a !important;
+    }
+    body[data-theme="chalk"] .bg-white,
+    body[data-theme="chalk"] .bg-white\/90 {
+      background-color: #144d3c !important;
+      border-color: #2b7a62 !important;
+    }
+    body[data-theme="chalk"] .bg-slate-50,
+    body[data-theme="chalk"] .bg-slate-50\/60,
+    body[data-theme="chalk"] .bg-slate-50\/70,
+    body[data-theme="chalk"] .bg-slate-50\/80 {
+      background-color: #0d3b2e !important;
+      border-color: #2b7a62 !important;
+    }
+    body[data-theme="chalk"] .text-slate-900,
+    body[data-theme="chalk"] .text-slate-800 {
+      color: #fefce8 !important;
+    }
+    body[data-theme="chalk"] .text-slate-700,
+    body[data-theme="chalk"] .text-slate-600,
+    body[data-theme="chalk"] .text-slate-500 {
+      color: #d1fae5 !important;
+    }
+    body[data-theme="neon"] {
+      background: radial-gradient(circle at top left, #1e1b4b 0%, #090d16 55%, #170f2e 100%) !important;
+      color: #e0f2fe !important;
+    }
+    body[data-theme="neon"] header {
+      background-color: rgba(9, 13, 22, 0.92) !important;
+      border-color: #06b6d4 !important;
+    }
+    body[data-theme="neon"] .bg-white,
+    body[data-theme="neon"] .bg-white\/90 {
+      background-color: #111827 !important;
+      border-color: rgba(6, 182, 212, 0.45) !important;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.12) !important;
+    }
+    body[data-theme="neon"] .bg-slate-50,
+    body[data-theme="neon"] .bg-slate-50\/60,
+    body[data-theme="neon"] .bg-slate-50\/70,
+    body[data-theme="neon"] .bg-slate-50\/80 {
+      background-color: #0b1120 !important;
+      border-color: rgba(168, 85, 247, 0.35) !important;
+    }
+    body[data-theme="neon"] .text-slate-900,
+    body[data-theme="neon"] .text-slate-800 {
+      color: #f0f9ff !important;
+    }
+    body[data-theme="neon"] .text-slate-700,
+    body[data-theme="neon"] .text-slate-600,
+    body[data-theme="neon"] .text-slate-500 {
+      color: #a5f3fc !important;
+    }
+    /* Keep white-bg modals readable inside dark/chalk/neon themes only where needed */
+    body[data-theme="dark"] input, body[data-theme="dark"] select, body[data-theme="dark"] textarea,
+    body[data-theme="chalk"] input, body[data-theme="chalk"] select, body[data-theme="chalk"] textarea,
+    body[data-theme="neon"] input, body[data-theme="neon"] select, body[data-theme="neon"] textarea {
+      color: #f8fafc !important;
+      background-color: rgba(15, 23, 42, 0.65) !important;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -64,6 +167,11 @@
         <button id="navFormulasBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 sm:px-3" title="Шпаргалка по формулам">
           <i data-lucide="book-open" class="h-3.5 w-3.5 text-amber-600"></i>
           <span class="hidden md:inline">Формулы</span>
+        </button>
+
+        <button id="navDuelBtn" class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 shadow-sm transition hover:bg-rose-100 sm:px-3" title="Онлайн-дуэль 1 на 1">
+          <span>⚔️</span>
+          <span class="hidden md:inline">Дуэль</span>
         </button>
 
         <button id="navLeaderboardBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:px-3" title="Рейтинг 8 «Л»">
@@ -529,6 +637,82 @@
     </section>
 
     <!-- ==================== VIEW 3: RESULTS ==================== -->
+    <!-- ==================== VIEW: ONLINE DUEL ==================== -->
+    <section id="viewDuel" class="hidden animate-in mx-auto max-w-3xl space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btnLeaveDuel" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          Выйти из дуэли
+        </button>
+        <div class="rounded-full bg-rose-100 px-3 py-1 text-xs font-extrabold text-rose-800 ring-1 ring-rose-200">
+          Комната: <span id="duelRoomCodeHud">----</span>
+        </div>
+      </div>
+
+      <!-- Live VS Scoreboard -->
+      <div class="grid grid-cols-3 items-center gap-2 rounded-3xl border border-slate-200 bg-white p-4 shadow-md sm:p-5">
+        <div class="text-left">
+          <div id="duelP1Name" class="truncate text-xs font-extrabold text-indigo-700 sm:text-sm">Игрок 1</div>
+          <div class="mt-0.5 flex items-baseline gap-1">
+            <span id="duelP1Score" class="text-2xl font-black text-slate-900 sm:text-3xl">0</span>
+            <span class="text-xs font-bold text-slate-400">/ 5</span>
+          </div>
+          <div id="duelP1Dots" class="mt-1.5 flex gap-1"></div>
+        </div>
+        <div class="text-center">
+          <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-lg font-black text-white shadow-sm">
+            VS
+          </div>
+          <div id="duelStepLabel" class="mt-1 text-[11px] font-bold text-slate-500">Задача 1/5</div>
+        </div>
+        <div class="text-right">
+          <div id="duelP2Name" class="truncate text-xs font-extrabold text-rose-700 sm:text-sm">Игрок 2</div>
+          <div class="mt-0.5 flex items-baseline justify-end gap-1">
+            <span id="duelP2Score" class="text-2xl font-black text-slate-900 sm:text-3xl">0</span>
+            <span class="text-xs font-bold text-slate-400">/ 5</span>
+          </div>
+          <div id="duelP2Dots" class="mt-1.5 flex justify-end gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Duel Active Question Card -->
+      <div id="duelQuestionCard" class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg sm:p-7">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <span id="duelQOge" class="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-extrabold text-rose-700">Задание</span>
+          <span id="duelQTopic" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+        <div id="duelQText" class="text-lg font-bold leading-relaxed text-slate-900 sm:text-xl"></div>
+        <div id="duelQExpr" class="hidden my-4 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-4 text-center text-xl font-bold text-slate-900 sm:text-2xl"></div>
+        <div id="duelQSvg" class="hidden my-4 flex justify-center overflow-x-auto rounded-2xl border border-slate-100 bg-slate-50 p-4"></div>
+
+        <div id="duelChoiceWrap" class="hidden mt-5 grid gap-3 sm:grid-cols-2"></div>
+        <div id="duelInputWrap" class="hidden mt-5 flex flex-col gap-3 sm:flex-row">
+          <input id="duelAnswerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Ответ (например: 0,25 или -3)"
+            class="w-full flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-lg font-bold text-slate-900 focus:border-rose-500 focus:bg-white" />
+          <button id="btnDuelSubmit" type="button" class="rounded-2xl bg-rose-600 px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-rose-700 active:scale-[0.98]">
+            Ответить!
+          </button>
+        </div>
+        <div id="duelInlineFeedback" class="hidden mt-4 rounded-2xl p-3 text-center text-sm font-extrabold"></div>
+      </div>
+
+      <!-- Duel Finish Card -->
+      <div id="duelResultCard" class="hidden rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl sm:p-8">
+        <div id="duelResEmoji" class="text-5xl">🏆</div>
+        <h2 id="duelResTitle" class="mt-2 text-2xl font-black text-slate-900">Победа!</h2>
+        <p id="duelResSub" class="mt-1 text-sm font-semibold text-slate-600"></p>
+        <div id="duelResReward" class="mx-auto mt-4 inline-flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-2.5 text-sm font-extrabold text-amber-900"></div>
+        <div class="mt-5 flex flex-wrap justify-center gap-2">
+          <button id="btnDuelBackHome" type="button" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-indigo-700">
+            На главную
+          </button>
+          <button id="btnDuelRematch" type="button" class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-extrabold text-rose-700 transition hover:bg-rose-100">
+            Новая дуэль ⚔️
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section id="viewResults" class="hidden animate-in mx-auto max-w-3xl space-y-6">
       <div class="rounded-3xl border border-slate-200/80 bg-white p-6 text-center shadow-xl shadow-slate-200/60 sm:p-8">
         <div id="resEmoji" class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-3xl">🎉</div>
@@ -1193,6 +1377,7 @@
         <button type="button" data-shoptab="frame" class="shop-tab rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition">Рамки</button>
         <button type="button" data-shoptab="title" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Титулы</button>
         <button type="button" data-shoptab="badge" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Медали</button>
+        <button type="button" data-shoptab="theme" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Темы</button>
       </div>
       <div id="shopGrid" class="grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2"></div>
       <div class="border-t border-slate-100 bg-slate-50 px-5 py-3 text-center text-[11px] font-semibold text-slate-500">
@@ -1328,6 +1513,80 @@
         <span class="text-xs font-semibold text-slate-500">Готов(а) проверить смекалку?</span>
         <button id="btnOlympModalPractice" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.98]">
           Тренировать олимпиадные (×3 XP) →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Duel Lobby Modal -->
+  <div id="duelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md overflow-hidden rounded-3xl bg-white p-5 shadow-2xl animate-in">
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-xl text-white shadow-sm">⚔️</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Онлайн-дуэль 1 на 1</h3>
+            <p class="text-xs font-semibold text-slate-500">5 одинаковых задач · награда +60 XP и +50 🪙</p>
+          </div>
+        </div>
+        <button id="btnCloseDuelModal" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div id="duelLobbyError" class="hidden mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700"></div>
+
+      <!-- Setup view -->
+      <div id="duelLobbySetup" class="space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-slate-600">Создать комнату</div>
+          <select id="duelTopicSelect" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800">
+            <option value="all">Микс (все 13 тем)</option>
+            <option value="calc">№6 · Дроби и вычисления</option>
+            <option value="powers">№8 · Степени и корни</option>
+            <option value="eq">№9 · Уравнения</option>
+            <option value="geom">№15–18 · Геометрия</option>
+            <option value="alg8">Алгебра 8 класс</option>
+            <option value="geom8">Геометрия 8 класс</option>
+            <option value="review">Повторение 5–7 класс</option>
+            <option value="ege_plan">ЕГЭ №1 · Планиметрия</option>
+            <option value="olymp">Олимпиадные задачи</option>
+          </select>
+          <button id="btnCreateDuel" type="button" class="w-full rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]">
+            Создать дуэль
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+          <div class="h-px flex-1 bg-slate-200"></div>
+          <span>ИЛИ</span>
+          <div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+
+        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700">Войти по коду друга</div>
+          <div class="flex gap-2">
+            <input id="duelJoinCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="1234"
+              class="w-full flex-1 rounded-xl border-2 border-indigo-200 bg-white px-3 py-2 text-center text-lg font-black tracking-widest text-slate-900 focus:border-indigo-500" />
+            <button id="btnJoinDuel" type="button" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white transition hover:bg-indigo-700 active:scale-[0.98]">
+              Войти
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waiting view -->
+      <div id="duelLobbyWaiting" class="hidden space-y-4 py-3 text-center">
+        <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Назови этот код сопернику:</div>
+        <div id="duelCreatedCode" class="mx-auto inline-flex items-center justify-center rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50 px-8 py-4 text-4xl font-black tracking-[0.25em] text-rose-700">
+          0000
+        </div>
+        <div class="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600">
+          <span class="inline-block h-2.5 w-2.5 animate-ping rounded-full bg-rose-500"></span>
+          <span>Ждём подключения второго игрока...</span>
+        </div>
+        <button id="btnCancelDuelWait" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+          Отменить
         </button>
       </div>
     </div>
@@ -1686,7 +1945,7 @@
       pin: null, avatarEmoji: null, avatarPhoto: null, avatarColorIdx: null,
       dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
       coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null,
-      wheelLastDate: null
+      wheelLastDate: null, activeTheme: 'classic'
     });
 
     function defaultDB() {
@@ -1778,6 +2037,7 @@
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
         freezeUsedDate: st.freezeUsedDate || null,
         wheelLastDate: st.wheelLastDate || null,
+        activeTheme: st.activeTheme || 'classic',
         coins: typeof st.coins === 'number' ? st.coins : 50,
         ownedItems: Array.isArray(st.ownedItems) ? st.ownedItems : [],
         activeFrame: st.activeFrame || null,
@@ -1831,6 +2091,7 @@
               freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
               freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
               wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
+              activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
               coins: typeof data.coins === 'number' ? data.coins : local.coins,
               ownedItems: Array.isArray(data.ownedItems) ? data.ownedItems : local.ownedItems,
               activeFrame: data.activeFrame !== undefined ? data.activeFrame : local.activeFrame,
@@ -2085,7 +2346,7 @@
       return !Number.isNaN(u) && !Number.isNaN(e) && Math.abs(u - e) < 1e-6;
     }
     function showView(id) {
-      ['viewStudents', 'viewHome', 'viewQuiz', 'viewResults', 'viewLeaderboard', 'viewTeacher'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
+      ['viewStudents', 'viewHome', 'viewQuiz', 'viewDuel', 'viewResults', 'viewLeaderboard', 'viewTeacher'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function stopTimer() {
@@ -2602,11 +2863,21 @@
       { id: 'bg_owl', type: 'badge', name: 'Мудрая сова', icon: '🦉', price: 100 },
       { id: 'bg_diamond', type: 'badge', name: 'Бриллиант', icon: '💎', price: 120 },
       { id: 'bg_crown', type: 'badge', name: 'Корона', icon: '👑', price: 150 },
-      { id: 'bg_trophy', type: 'badge', name: 'Кубок 8 «Л»', icon: '🏆', price: 180 }
+      { id: 'bg_trophy', type: 'badge', name: 'Кубок 8 «Л»', icon: '🏆', price: 180 },
+      // Темы оформления
+      { id: 'th_classic', type: 'theme', themeKey: 'classic', name: 'Классика', desc: 'Светлая indigo-тема по умолчанию', price: 0, swatch: 'linear-gradient(135deg,#f8fafc,#e0e7ff)' },
+      { id: 'th_pastel',  type: 'theme', themeKey: 'pastel',  name: 'Пастель iPad', desc: 'Мягкий кремово-лавандовый фон', price: 90, swatch: 'linear-gradient(135deg,#fdf2f8,#e0f2fe)' },
+      { id: 'th_chalk',   type: 'theme', themeKey: 'chalk',   name: 'Школьная доска', desc: 'Изумрудная доска и меловой текст', price: 110, swatch: 'linear-gradient(135deg,#0d3b2e,#1f5c4a)' },
+      { id: 'th_dark',    type: 'theme', themeKey: 'dark',    name: 'Ночная тема', desc: 'Тёмно-сланцевый режим для вечера', price: 120, swatch: 'linear-gradient(135deg,#0f172a,#334155)' },
+      { id: 'th_neon',    type: 'theme', themeKey: 'neon',    name: 'Неон', desc: 'Космос с циановым свечением', price: 150, swatch: 'linear-gradient(135deg,#090d16,#06b6d4)' }
     ];
 
     let shopTab = 'frame';
-    function getShopItem(id) { return SHOP_ITEMS.find((x) => x.id === id) || null; }
+    function applyTheme(themeKey) {
+      if (!themeKey || themeKey === 'classic') document.body.removeAttribute('data-theme');
+      else document.body.setAttribute('data-theme', themeKey);
+    }
+        function getShopItem(id) { return SHOP_ITEMS.find((x) => x.id === id) || null; }
     function getFrameClass(st) {
       const it = st && st.activeFrame ? getShopItem(st.activeFrame) : null;
       return it ? it.ringClass : '';
@@ -2644,16 +2915,18 @@
           : 'shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100';
       });
 
-      const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : st.activeBadge);
+      const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : (shopTab === 'badge' ? st.activeBadge : (st.activeTheme ? 'th_' + st.activeTheme : 'th_classic')));
       const items = SHOP_ITEMS.filter((it) => it.type === shopTab);
       $('shopGrid').innerHTML = items.map((it) => {
-        const isOwned = owned.includes(it.id);
+        const isOwned = it.price === 0 || owned.includes(it.id);
         const isEquipped = activeId === it.id;
         let previewHtml = '';
         if (it.type === 'frame') {
           previewHtml = `<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-extrabold text-slate-700 ${it.preview}">8Л</div>`;
         } else if (it.type === 'badge') {
           previewHtml = `<div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-3xl ring-1 ring-amber-200">${it.icon}</div>`;
+        } else if (it.type === 'theme') {
+          previewHtml = `<div class="mx-auto h-12 w-24 rounded-2xl shadow-inner ring-2 ring-slate-200" style="background: ${it.swatch}"></div>`;
         } else {
           previewHtml = `<div class="mx-auto inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900 ring-1 ring-amber-300">${it.name}</div>`;
         }
@@ -2685,6 +2958,26 @@
           if (!it) return;
           const cur = getActiveStats();
           if (!Array.isArray(cur.ownedItems)) cur.ownedItems = [];
+          if (it.type === 'theme') {
+            if (act === 'buy') {
+              if ((cur.coins || 0) < it.price) return;
+              cur.coins -= it.price;
+              if (!cur.ownedItems.includes(id)) cur.ownedItems.push(id);
+              cur.activeTheme = it.themeKey;
+              showToast(`Тема применена: ${it.name}!`);
+            } else if (act === 'equip') {
+              cur.activeTheme = it.themeKey;
+              showToast(`Тема: ${it.name}`);
+            } else {
+              cur.activeTheme = 'classic';
+              showToast('Возвращена классическая тема');
+            }
+            cur.updatedAt = Date.now();
+            applyTheme(cur.activeTheme);
+            saveDB(); syncStudentToCloud(db.activeStudentId);
+            renderShop(); renderHome();
+            return;
+          }
           const field = it.type === 'frame' ? 'activeFrame' : (it.type === 'title' ? 'activeTitle' : 'activeBadge');
           if (act === 'buy') {
             if ((cur.coins || 0) < it.price) return;
@@ -2888,6 +3181,7 @@
       $('statAccuracy').textContent = stats.totalAnswered > 0 ? `${Math.round((stats.totalCorrect / stats.totalAnswered) * 100)}%` : '—';
       $('statStreak').textContent = `${stats.bestStreak}`;
 
+      applyTheme(stats.activeTheme || 'classic');
       renderHomeDailyAndStreak(stats);
       renderHomeHomeworkCard(stats);
       renderAchievements(stats);
@@ -3501,6 +3795,286 @@
     $('brandBtn').addEventListener('click', () => (db.activeStudentId ? renderHome() : renderStudentPicker($('studentSearch').value)));
     $('navProfileBtn').addEventListener('click', () => renderStudentPicker(''));
     $('btnSwitchStudentHero').addEventListener('click', () => renderStudentPicker(''));
+        // =========================================================================
+    // ONLINE DUELS (REAL-TIME VIA FIRESTORE duels/{code})
+    // =========================================================================
+    let duelState = { code: null, role: null, unsub: null, data: null, localIdx: 0, answered: false, rewarded: false };
+
+    function stopDuelListener() {
+      if (duelState.unsub) { try { duelState.unsub(); } catch (e) {} duelState.unsub = null; }
+    }
+
+    function openDuelModal() {
+      if (!db.activeStudentId) { renderStudentPicker(''); showToast('Сначала выбери себя в списке 8 «Л»'); return; }
+      if (!fbDb) { showToast('Нет подключения к Firebase — попробуй чуть позже'); return; }
+      $('duelLobbyError').classList.add('hidden');
+      $('duelLobbySetup').classList.remove('hidden');
+      $('duelLobbyWaiting').classList.add('hidden');
+      $('duelJoinCodeInput').value = '';
+      $('duelModal').classList.remove('hidden');
+      $('duelModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDuelModal() {
+      $('duelModal').classList.add('hidden');
+      $('duelModal').classList.remove('flex');
+    }
+
+    function showDuelError(msg) {
+      $('duelLobbyError').textContent = msg;
+      $('duelLobbyError').classList.remove('hidden');
+    }
+
+    function subscribeDuel(code) {
+      stopDuelListener();
+      duelState.unsub = fbDb.collection('duels').doc(code).onSnapshot((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data();
+        duelState.data = d;
+        if (d.status === 'playing' && !$('duelModal').classList.contains('hidden')) {
+          closeDuelModal();
+          duelState.localIdx = 0;
+          duelState.answered = false;
+          duelState.rewarded = false;
+          showView('viewDuel');
+          renderDuelQuestion();
+        }
+        if (!$('viewDuel').classList.contains('hidden')) {
+          renderDuelScoreboard(d);
+          const bothDone = (d.p1Done && d.p2Done);
+          if (bothDone) renderDuelResults(d);
+        }
+      }, () => {
+        showDuelError('Firebase закрыл доступ к коллекции duels — проверь Firestore Rules (инструкция в чате).');
+      });
+    }
+
+    async function createDuelRoom() {
+      if (!fbDb || !db.activeStudentId) return;
+      $('duelLobbyError').classList.add('hidden');
+      const me = getStudentById(db.activeStudentId);
+      const topic = $('duelTopicSelect').value;
+      const all = getAllTasks();
+      const pool = topic === 'all' ? all : all.filter((t) => t.topic === topic);
+      const picked = shuffle(pool.length >= 5 ? pool : all).slice(0, 5).map((t) => t.id);
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      duelState = { code, role: 'p1', unsub: null, data: null, localIdx: 0, answered: false, rewarded: false };
+      try {
+        await fbDb.collection('duels').doc(code).set({
+          code,
+          status: 'waiting',
+          topic,
+          taskIds: picked,
+          p1Id: me.id, p1Name: getShortName(me.fullName), p1Score: 0, p1Answers: [], p1Done: false,
+          p2Id: null, p2Name: 'Ожидание...', p2Score: 0, p2Answers: [], p2Done: false,
+          createdAt: Date.now()
+        });
+        $('duelCreatedCode').textContent = code;
+        $('duelLobbySetup').classList.add('hidden');
+        $('duelLobbyWaiting').classList.remove('hidden');
+        subscribeDuel(code);
+      } catch (err) {
+        showDuelError('Не удалось создать комнату. Проверь интернет и правила Firestore (duels).');
+      }
+    }
+
+    async function joinDuelRoom() {
+      if (!fbDb || !db.activeStudentId) return;
+      $('duelLobbyError').classList.add('hidden');
+      const code = $('duelJoinCodeInput').value.trim();
+      if (!/^\d{4}$/.test(code)) { showDuelError('Введи 4 цифры кода комнаты'); return; }
+      const me = getStudentById(db.activeStudentId);
+      try {
+        const ref = fbDb.collection('duels').doc(code);
+        const snap = await ref.get();
+        if (!snap.exists) { showDuelError('Комната с таким кодом не найдена'); return; }
+        const d = snap.data();
+        if (d.status !== 'waiting' && d.p2Id !== me.id) { showDuelError('В этой комнате уже играют двое'); return; }
+        duelState = { code, role: 'p2', unsub: null, data: d, localIdx: 0, answered: false, rewarded: false };
+        await ref.update({
+          p2Id: me.id, p2Name: getShortName(me.fullName), status: 'playing'
+        });
+        subscribeDuel(code);
+        closeDuelModal();
+        showView('viewDuel');
+        renderDuelScoreboard({ ...d, p2Name: getShortName(me.fullName), status: 'playing' });
+        renderDuelQuestion();
+      } catch (err) {
+        showDuelError('Не удалось войти в комнату. Проверь код и правила Firestore (duels).');
+      }
+    }
+
+    function renderDuelScoreboard(d) {
+      $('duelRoomCodeHud').textContent = d.code || duelState.code || '----';
+      $('duelP1Name').textContent = d.p1Name || 'Игрок 1';
+      $('duelP2Name').textContent = d.p2Name || 'Игрок 2';
+      $('duelP1Score').textContent = `${d.p1Score || 0}`;
+      $('duelP2Score').textContent = `${d.p2Score || 0}`;
+      const mkDots = (arr) => [0,1,2,3,4].map((i) => {
+        const v = Array.isArray(arr) ? arr[i] : undefined;
+        const cls = v === true ? 'bg-emerald-500' : v === false ? 'bg-rose-400' : 'bg-slate-200';
+        return `<span class="h-2.5 w-2.5 rounded-full ${cls}"></span>`;
+      }).join('');
+      $('duelP1Dots').innerHTML = mkDots(d.p1Answers);
+      $('duelP2Dots').innerHTML = mkDots(d.p2Answers);
+      $('duelStepLabel').textContent = duelState.localIdx < 5 ? `Задача ${duelState.localIdx + 1}/5` : 'Ожидание...';
+    }
+
+    function renderDuelQuestion() {
+      const d = duelState.data;
+      if (!d || !Array.isArray(d.taskIds)) return;
+      $('duelResultCard').classList.add('hidden');
+      $('duelQuestionCard').classList.remove('hidden');
+      if (duelState.localIdx >= d.taskIds.length) {
+        $('duelQText').innerHTML = 'Ты закончил(а) все 5 задач! Ждём, пока соперник дорешает...';
+        $('duelQExpr').classList.add('hidden');
+        $('duelQSvg').classList.add('hidden');
+        $('duelChoiceWrap').classList.add('hidden');
+        $('duelInputWrap').classList.add('hidden');
+        $('duelInlineFeedback').classList.add('hidden');
+        return;
+      }
+      const tid = d.taskIds[duelState.localIdx];
+      const task = getAllTasks().find((t) => t.id === tid) || getAllTasks()[0];
+      const topicObj = TOPICS.find((t) => t.id === task.topic);
+      duelState.answered = false;
+      $('duelQOge').textContent = `Задание ${task.oge}`;
+      $('duelQTopic').textContent = topicObj ? topicObj.title : '';
+      $('duelQText').innerHTML = task.question;
+      $('duelQExpr').innerHTML = task.expr || '';
+      $('duelQExpr').classList.toggle('hidden', !task.expr);
+      $('duelQSvg').innerHTML = task.svg || '';
+      $('duelQSvg').classList.toggle('hidden', !task.svg);
+      $('duelInlineFeedback').classList.add('hidden');
+
+      if (task.type === 'choice' && Array.isArray(task.options)) {
+        $('duelInputWrap').classList.add('hidden');
+        $('duelChoiceWrap').classList.remove('hidden');
+        $('duelChoiceWrap').innerHTML = task.options.map((opt, idx) => `
+          <button type="button" data-duelopt="${idx}" class="rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm font-bold text-slate-800 transition hover:border-rose-400 hover:bg-rose-50">
+            ${opt}
+          </button>`).join('');
+        $('duelChoiceWrap').querySelectorAll('[data-duelopt]').forEach((b) => {
+          b.addEventListener('click', () => submitDuelAnswer(task, Number(b.dataset.duelopt) === task.answer));
+        });
+      } else {
+        $('duelChoiceWrap').classList.add('hidden');
+        $('duelInputWrap').classList.remove('hidden');
+        const inp = $('duelAnswerInput');
+        inp.value = ''; inp.disabled = false;
+        $('btnDuelSubmit').disabled = false;
+        setTimeout(() => inp.focus(), 60);
+      }
+      renderDuelScoreboard(d);
+    }
+
+    async function submitDuelAnswer(task, isCorrect) {
+      if (duelState.answered || !duelState.data || !fbDb) return;
+      duelState.answered = true;
+      const fb = $('duelInlineFeedback');
+      fb.className = isCorrect
+        ? 'mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-center text-sm font-extrabold text-emerald-800'
+        : 'mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-center text-sm font-extrabold text-rose-800';
+      fb.innerHTML = isCorrect ? 'Верно! +1 очко ⚡' : `Мимо! Правильный ответ: ${task.displayAnswer}`;
+      fb.classList.remove('hidden');
+      playTone(isCorrect ? 'ok' : 'err');
+
+      const d = duelState.data;
+      const isP1 = duelState.role === 'p1';
+      const arrField = isP1 ? 'p1Answers' : 'p2Answers';
+      const scoreField = isP1 ? 'p1Score' : 'p2Score';
+      const doneField = isP1 ? 'p1Done' : 'p2Done';
+      const prevArr = Array.isArray(d[arrField]) ? [...d[arrField]] : [];
+      prevArr[duelState.localIdx] = !!isCorrect;
+      const newScore = prevArr.filter((v) => v === true).length;
+      const done = duelState.localIdx + 1 >= d.taskIds.length;
+
+      try {
+        await fbDb.collection('duels').doc(duelState.code).update({
+          [arrField]: prevArr,
+          [scoreField]: newScore,
+          [doneField]: done
+        });
+      } catch (e) {}
+
+      setTimeout(() => {
+        duelState.localIdx += 1;
+        if (duelState.data && duelState.data.p1Done && duelState.data.p2Done) {
+          renderDuelResults(duelState.data);
+        } else {
+          renderDuelQuestion();
+        }
+      }, 900);
+    }
+
+    function renderDuelResults(d) {
+      $('duelQuestionCard').classList.add('hidden');
+      $('duelResultCard').classList.remove('hidden');
+      const isP1 = duelState.role === 'p1';
+      const myScore = isP1 ? (d.p1Score || 0) : (d.p2Score || 0);
+      const oppScore = isP1 ? (d.p2Score || 0) : (d.p1Score || 0);
+      const oppName = isP1 ? (d.p2Name || 'Соперник') : (d.p1Name || 'Соперник');
+
+      let xpBonus = 15, coinBonus = 10;
+      if (myScore > oppScore) {
+        $('duelResEmoji').textContent = '🏆';
+        $('duelResTitle').textContent = 'Победа в дуэли!';
+        xpBonus = 60; coinBonus = 50;
+        if (typeof confetti === 'function') confetti({ particleCount: 95, spread: 70, origin: { y: 0.55 } });
+      } else if (myScore === oppScore) {
+        $('duelResEmoji').textContent = '🤝';
+        $('duelResTitle').textContent = 'Ничья!';
+        xpBonus = 30; coinBonus = 25;
+      } else {
+        $('duelResEmoji').textContent = '💪';
+        $('duelResTitle').textContent = 'Хороший бой!';
+      }
+      $('duelResSub').textContent = `Счёт: ${myScore} : ${oppScore} (соперник: ${oppName})`;
+      $('duelResReward').textContent = `Награда: +${xpBonus} XP · +${coinBonus} 🪙`;
+
+      if (!duelState.rewarded && db.activeStudentId) {
+        duelState.rewarded = true;
+        const st = getActiveStats();
+        const prevLv = getLevelInfo(st.xp || 0).num;
+        st.xp = (st.xp || 0) + xpBonus;
+        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + coinBonus;
+        st.updatedAt = Date.now();
+        const newLv = getLevelInfo(st.xp);
+        let lvCoins = 0, lvFreeze = 0;
+        if (newLv.num > prevLv) {
+          for (const lv of LEVELS) {
+            if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+          }
+          st.coins += lvCoins;
+          if (lvFreeze > 0) st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + lvFreeze);
+          setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 800);
+        }
+        saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader();
+      }
+    }
+
+    $('navDuelBtn').addEventListener('click', openDuelModal);
+    $('btnCloseDuelModal').addEventListener('click', closeDuelModal);
+    $('duelModal').addEventListener('click', (e) => { if (e.target === $('duelModal')) closeDuelModal(); });
+    $('btnCreateDuel').addEventListener('click', createDuelRoom);
+    $('btnJoinDuel').addEventListener('click', joinDuelRoom);
+    $('btnCancelDuelWait').addEventListener('click', () => { stopDuelListener(); closeDuelModal(); });
+    $('btnLeaveDuel').addEventListener('click', () => { stopDuelListener(); renderHome(); showView('viewHome'); });
+    $('btnDuelBackHome').addEventListener('click', () => { stopDuelListener(); renderHome(); showView('viewHome'); });
+    $('btnDuelRematch').addEventListener('click', () => { stopDuelListener(); showView('viewHome'); openDuelModal(); });
+    $('btnDuelSubmit').addEventListener('click', () => {
+      const d = duelState.data;
+      if (!d || duelState.localIdx >= d.taskIds.length) return;
+      const inp = $('duelAnswerInput');
+      if (normalizeNumberInput(inp.value) === '') { inp.focus(); return; }
+      const task = getAllTasks().find((t) => t.id === d.taskIds[duelState.localIdx]);
+      if (!task) return;
+      inp.disabled = true; $('btnDuelSubmit').disabled = true;
+      submitDuelAnswer(task, numbersEqual(inp.value, task.answer));
+    });
+    $('duelAnswerInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnDuelSubmit').click(); });
+
     $('navLeaderboardBtn').addEventListener('click', renderLeaderboard);
     $('btnPickerToLeaderboard').addEventListener('click', renderLeaderboard);
     $('btnHomeToLeaderboard').addEventListener('click', renderLeaderboard);
