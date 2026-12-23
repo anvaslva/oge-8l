@@ -2188,7 +2188,13 @@
         hasAccount: true,
         updatedAt: Date.now()
       };
-      fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch((err) => { console.warn('Sync error:', err && err.code); });
+      fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch((err) => {
+        console.warn('Sync error:', err && err.code);
+        if (err && err.code === 'permission-denied' && !window._syncPermWarned) {
+          window._syncPermWarned = true;
+          showToast('Нет доступа к облаку — проверь вход по ПИН-коду или Firestore Rules');
+        }
+      });
     }
 
     function syncClassMetaToCloud() {
@@ -2268,6 +2274,18 @@
             renderLeaderboard();
           } else {
             renderHeader();
+            const vh = document.getElementById('viewHome');
+            if (vh && !vh.classList.contains('hidden')) {
+              const st = getActiveStats();
+              const lv = getLevelInfo(st.xp);
+              const allCount = getAllTasks().length;
+              if ($('heroLevel')) $('heroLevel').textContent = `${lv.icon} Уровень ${lv.num} · ${lv.title}`;
+              if ($('xpProgressLabel')) $('xpProgressLabel').textContent = lv.label;
+              if ($('xpProgressBar')) $('xpProgressBar').style.width = `${lv.pct}%`;
+              if ($('statSolved')) $('statSolved').textContent = `${(st.solvedIds || []).length}/${allCount}`;
+              if ($('heroCoins')) $('heroCoins').textContent = `${typeof st.coins === 'number' ? st.coins : 50}`;
+              renderHomeWeeklyPrize();
+            }
           }
         }, () => {
           setCloudStatus(false, 'Офлайн');
