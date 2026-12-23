@@ -331,6 +331,26 @@
         <div id="achievementsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8"></div>
       </div>
 
+      <!-- Personal Knowledge-Gap Map -->
+      <div id="homeGapMapCard" class="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200">
+              <i data-lucide="target" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 sm:text-base">Личная карта пробелов</h2>
+              <p id="gapMapSummary" class="text-[11px] font-semibold text-slate-500">Загружаем прогресс по всем темам...</p>
+            </div>
+          </div>
+          <button id="btnTrainWeakest" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98]">
+            <i data-lucide="zap" class="h-3.5 w-3.5"></i>
+            <span id="btnTrainWeakestLabel">Подтянуть слабую тему</span>
+          </button>
+        </div>
+        <div id="gapMapGrid" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-900 sm:text-xl">Выбери тему ОГЭ</h2>
@@ -2521,6 +2541,81 @@
       card.classList.remove('hidden');
     }
 
+    let weakestTopicId = null;
+    function renderGapMap(st) {
+      const allTasks = getAllTasks();
+      const solvedSet = new Set(st.solvedIds || []);
+      const mistakeSet = new Set(st.mistakeIds || []);
+      let strongCount = 0, midCount = 0, weakCount = 0;
+
+      const rows = TOPICS.map((t) => {
+        const tTasks = allTasks.filter((x) => x.topic === t.id);
+        const total = tTasks.length || 1;
+        const solved = tTasks.filter((x) => solvedSet.has(x.id)).length;
+        const mistakes = tTasks.filter((x) => mistakeSet.has(x.id)).length;
+        const pct = Math.round((solved / total) * 100);
+
+        let status = 'new'; // new, weak, mid, strong
+        if (mistakes >= 2 || (mistakes >= 1 && pct < 50)) status = 'weak';
+        else if (pct >= 75 && mistakes === 0) status = 'strong';
+        else if (solved > 0 || mistakes > 0) status = 'mid';
+
+        if (status === 'strong') strongCount++;
+        else if (status === 'mid') midCount++;
+        else if (status === 'weak') weakCount++;
+
+        const priority = (mistakes * 100) + (status === 'weak' ? 500 : 0) + (100 - pct);
+        return { t, total, solved, mistakes, pct, status, priority };
+      });
+
+      // Pick weakest topic: prefer actual weak/mistakes, otherwise lowest mastery %
+      const sortedForWeak = [...rows].sort((a, b) => b.priority - a.priority);
+      weakestTopicId = sortedForWeak[0] ? sortedForWeak[0].t.id : (TOPICS[0]?.id || null);
+
+      const summary = $('gapMapSummary');
+      if (summary) {
+        summary.textContent = `Освоено: ${strongCount} · В процессе: ${midCount} · Пробелов: ${weakCount} из ${TOPICS.length} тем`;
+      }
+      const btnW = $('btnTrainWeakest');
+      const lblW = $('btnTrainWeakestLabel');
+      if (btnW && lblW && sortedForWeak[0]) {
+        const wt = sortedForWeak[0];
+        lblW.textContent = wt.mistakes > 0 ? `Закрыть пробел: ${wt.t.title}` : `Подтянуть: ${wt.t.title}`;
+        btnW.className = wt.mistakes > 0
+          ? 'inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98]'
+          : 'inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98]';
+      }
+
+      const grid = $('gapMapGrid');
+      if (!grid) return;
+      grid.innerHTML = rows.map((r) => {
+        const styles = {
+          strong: { card: 'border-emerald-200 bg-emerald-50/60 hover:border-emerald-300', bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800', text: 'Освоено' },
+          mid:    { card: 'border-amber-200 bg-amber-50/50 hover:border-amber-300',       bar: 'bg-amber-400',   badge: 'bg-amber-100 text-amber-800',     text: 'В процессе' },
+          weak:   { card: 'border-rose-300 bg-rose-50/70 hover:border-rose-400',          bar: 'bg-rose-500',    badge: 'bg-rose-100 text-rose-800',       text: `Пробел (${r.mistakes})` },
+          new:    { card: 'border-slate-200 bg-slate-50/60 hover:border-slate-300',       bar: 'bg-slate-300',   badge: 'bg-slate-100 text-slate-600',     text: 'Не начато' }
+        }[r.status];
+        return `
+          <button type="button" data-gaptopic="${r.t.id}" class="flex flex-col gap-1.5 rounded-2xl border p-3 text-left transition active:scale-[0.99] ${styles.card}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-xs font-extrabold text-slate-900">${r.t.title}</span>
+              <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${styles.badge}">${styles.text}</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-white/80 ring-1 ring-black/5">
+              <div class="h-full rounded-full transition-all duration-300 ${styles.bar}" style="width: ${Math.max(r.pct, r.mistakes > 0 ? 8 : 0)}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+              <span>${r.solved} / ${r.total} решено</span>
+              <span>${r.pct}%</span>
+            </div>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-gaptopic]').forEach((btn) => {
+        btn.addEventListener('click', () => startSession('topic', btn.dataset.gaptopic));
+      });
+    }
+
     function renderHome() {
       stopTimer();
       if (!db.activeStudentId) { renderStudentPicker(''); return; }
@@ -2560,6 +2655,7 @@
       renderHomeDailyAndStreak(stats);
       renderHomeHomeworkCard(stats);
       renderAchievements(stats);
+      renderGapMap(stats);
       const mCount = stats.mistakeIds.length;
       $('mistakeCountBadge').textContent = `${mCount}`;
       $('btnStartMistakes').classList.toggle('hidden', mCount === 0);
@@ -3504,6 +3600,7 @@
     // Homework Start & Teacher HW Builder
     $('btnStartHomework').addEventListener('click', () => startSession('homework'));
     $('btnStartDaily').addEventListener('click', () => startSession('daily'));
+    $('btnTrainWeakest').addEventListener('click', () => { if (weakestTopicId) startSession('topic', weakestTopicId); });
     $('btnOpenShop').addEventListener('click', openShopModal);
     $('btnCloseShop').addEventListener('click', closeShopModal);
     $('heroLevel').addEventListener('click', openLevelsModal);
