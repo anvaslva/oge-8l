@@ -2735,21 +2735,31 @@
     }
 
     const LEVELS = [
-      { num: 1,  min: 0,    max: 80,   title: 'Новичок',            icon: '🌱', coins: 0,   freeze: 0, perk: 'Стартовый уровень' },
-      { num: 2,  min: 80,   max: 180,  title: 'Считалкин',          icon: '🔢', coins: 25,  freeze: 0, perk: '+25 🪙 в копилку' },
-      { num: 3,  min: 180,  max: 320,  title: 'Искатель иксов',     icon: '🔍', coins: 35,  freeze: 0, perk: '+35 🪙 в копилку' },
-      { num: 4,  min: 320,  max: 500,  title: 'Охотник за дробями', icon: '🎯', coins: 40,  freeze: 1, perk: '+40 🪙 и +1 заморозка ❄️' },
-      { num: 5,  min: 500,  max: 720,  title: 'Знаток ОГЭ',         icon: '📘', coins: 50,  freeze: 0, perk: '+50 🪙 в копилку' },
-      { num: 6,  min: 720,  max: 980,  title: 'Гроза дискриминанта',icon: '⚡', coins: 60,  freeze: 0, perk: '+60 🪙 в копилку' },
-      { num: 7,  min: 980,  max: 1280, title: 'Друг Пифагора',      icon: '📐', coins: 70,  freeze: 1, perk: '+70 🪙 и +1 заморозка ❄️' },
-      { num: 8,  min: 1280, max: 1620, title: 'Мастер геометрии',   icon: '🧭', coins: 80,  freeze: 0, perk: '+80 🪙 в копилку' },
-      { num: 9,  min: 1620, max: 2000, title: 'Взломщик формул',    icon: '🔓', coins: 90,  freeze: 0, perk: '+90 🪙 в копилку' },
-      { num: 10, min: 2000, max: 2450, title: 'Босс 8 «Л»',         icon: '😎', coins: 120, freeze: 1, perk: '+120 🪙, +1 ❄️ и салют!' },
-      { num: 11, min: 2450, max: 2950, title: 'Гроза ФИПИ',         icon: '🛡️', coins: 130, freeze: 0, perk: '+130 🪙 в копилку' },
-      { num: 12, min: 2950, max: 3500, title: 'Олимпиец',           icon: '🏅', coins: 150, freeze: 0, perk: '+150 🪙 в копилку' },
-      { num: 13, min: 3500, max: 4100, title: 'Профессор',          icon: '🎓', coins: 170, freeze: 1, perk: '+170 🪙 и +1 заморозка ❄️' },
-      { num: 14, min: 4100, max: 4800, title: 'Легенда ЕГЭ',        icon: '🔥', coins: 200, freeze: 0, perk: '+200 🪙 в копилку' },
-      { num: 15, min: 4800, max: 5500, title: 'Магистр 8 «Л»',      icon: '👑', coins: 300, freeze: 1, perk: '+300 🪙 и статус легенды!' }
+      { num: 1,  min: 0,     max: 80,    title: 'Новичок',               icon: '🌱', coins: 0,    freeze: 0, perk: 'Стартовый уровень' },
+      { num: 2,  min: 80,    max: 180,   title: 'Считалкин',             icon: '🔢', coins: 25,   freeze: 0, perk: '+25 🪙 в копилку' },
+      { num: 3,  min: 180,   max: 320,   title: 'Искатель иксов',        icon: '🔍', coins: 35,   freeze: 0, perk: '+35 🪙 в копилку' },
+      { num: 4,  min: 320,   max: 500,   title: 'Охотник за дробями',    icon: '🎯', coins: 40,   freeze: 1, perk: '+40 🪙 и +1 заморозка ❄️' },
+      { num: 5,  min: 500,   max: 720,   title: 'Знаток ОГЭ',            icon: '📘', coins: 50,   freeze: 0, giftId: 'bg_lv5', giftName: 'уник. медаль «Знаток 8 «Л»» 💠', perk: '+50 🪙 и уник. медаль «Знаток 8 «Л»» 💠' },
+      { num: 6,  min: 720,   max: 980,   title: 'Гроза дискриминанта',   icon: '⚡', coins: 60,   freeze: 0, perk: '+60 🪙 в копилку' },
+      { num: 7,  min: 980,   max: 1280,  title: 'Друг Пифагора',         icon: '📐', coins: 70,   freeze: 1, perk: '+70 🪙 и +1 заморозка ❄️' },
+      { num: 8,  min: 1280,  max: 1620,  title: 'Мастер геометрии',      icon: '🧭', coins: 80,   freeze: 0, wheelBonus: true, perk: '+80 🪙 и доп. спин колеса 🎡' },
+      { num: 9,  min: 1620,  max: 2000,  title: 'Взломщик формул',       icon: '🔓', coins: 90,   freeze: 0, perk: '+90 🪙 в копилку' },
+      { num: 10, min: 2000,  max: 2450,  title: 'Босс 8 «Л»',            icon: '😎', coins: 120,  freeze: 1, giftId: 'fr_lv10', giftName: 'уник. рамка «Пламя 8 «Л»» 🔥', perk: '+120 🪙, +1 ❄️ и уник. рамка «Пламя 8 «Л»»!' },
+      { num: 11, min: 2450,  max: 2950,  title: 'Гроза ФИПИ',            icon: '🛡️', coins: 130,  freeze: 0, perk: '+130 🪙 в копилку' },
+      { num: 12, min: 2950,  max: 3500,  title: 'Олимпиец',              icon: '🏅', coins: 150,  freeze: 0, wheelBonus: true, perk: '+150 🪙 и доп. спин колеса 🎡' },
+      { num: 13, min: 3500,  max: 4100,  title: 'Профессор',             icon: '🎓', coins: 170,  freeze: 1, perk: '+170 🪙 и +1 заморозка ❄️' },
+      { num: 14, min: 4100,  max: 4800,  title: 'Легенда ЕГЭ',           icon: '🔥', coins: 200,  freeze: 0, perk: '+200 🪙 в копилку' },
+      { num: 15, min: 4800,  max: 5500,  title: 'Магистр 8 «Л»',         icon: '👑', coins: 300,  freeze: 1, giftId: 'ti_lv15', giftName: 'уник. титул «Архитектор Пятёрок 📐»', perk: '+300 🪙, +1 ❄️ и уник. титул «Архитектор Пятёрок»!' },
+      { num: 16, min: 5500,  max: 6250,  title: 'Сенсей 8 «Л»',          icon: '🥋', coins: 350,  freeze: 1, perk: '+350 🪙 и +1 заморозка ❄️' },
+      { num: 17, min: 6250,  max: 7050,  title: 'Властитель парабол',    icon: '📈', coins: 380,  freeze: 0, wheelBonus: true, perk: '+380 🪙 и доп. спин колеса 🎡' },
+      { num: 18, min: 7050,  max: 7900,  title: 'Гроссмейстер задач',    icon: '♟️', coins: 400,  freeze: 0, giftId: 'bg_lv18', giftName: 'уник. медаль «Кристалл разума» 🔮', perk: '+400 🪙 и уник. медаль «Кристалл разума» 🔮' },
+      { num: 19, min: 7900,  max: 8800,  title: 'Космонавт чисел',       icon: '🚀', coins: 450,  freeze: 1, perk: '+450 🪙 и +1 заморозка ❄️' },
+      { num: 20, min: 8800,  max: 9750,  title: 'Титан 8 «Л»',           icon: '🗿', coins: 500,  freeze: 1, giftId: 'fr_lv20', giftName: 'уник. рамка «Аметист-космос» 💜', perk: '+500 🪙, +1 ❄️ и уник. рамка «Аметист-космос»!' },
+      { num: 21, min: 9750,  max: 10750, title: 'Архитектор формул',     icon: '🏛️', coins: 550,  freeze: 0, wheelBonus: true, perk: '+550 🪙 и доп. спин колеса 🎡' },
+      { num: 22, min: 10750, max: 11800, title: 'Неоновый разум',        icon: '💠', coins: 600,  freeze: 1, perk: '+600 🪙 и +1 заморозка ❄️' },
+      { num: 23, min: 11800, max: 12900, title: 'Верховный олимпиец',    icon: '🏆', coins: 650,  freeze: 0, giftId: 'bg_lv23', giftName: 'уник. медаль «Платиновая сова» 🦢', perk: '+650 🪙 и уник. медаль «Платиновая сова» 🦢' },
+      { num: 24, min: 12900, max: 14100, title: 'Император ОГЭ',         icon: '⚔️', coins: 750,  freeze: 0, wheelBonus: true, perk: '+750 🪙 и доп. спин колеса 🎡' },
+      { num: 25, min: 14100, max: 15500, title: 'Бог математики 8 «Л»',  icon: '🌌', coins: 1000, freeze: 2, giftId: 'ti_lv25', giftName: 'уник. титул «Властелин 8 «Л» 🌌»', perk: '+1000 🪙, +2 ❄️, уник. титул «Властелин 8 «Л»» и мега-салют!' }
     ];
 
     function getLevelInfo(xp) {
@@ -2786,6 +2796,7 @@
                   ${isCurrent ? '<span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-extrabold text-white">Твой</span>' : ''}
                 </div>
                 <div class="text-[11px] font-semibold text-slate-500">${lv.min} XP · ${lv.perk}</div>
+                ${(lv.giftId || lv.wheelBonus) ? `<div class="mt-1 inline-flex items-center gap-1 rounded-full ${unlocked ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100/80 text-indigo-800'} px-2 py-0.5 text-[10px] font-extrabold">✨ ${lv.giftId ? 'Эксклюзив (только за уровень)' : 'Доп. спин колеса 🎡'}</div>` : ''}
               </div>
             </div>
             <span class="text-sm font-black ${unlocked ? 'text-emerald-600' : 'text-slate-300'}">${unlocked ? '✓' : '🔒'}</span>
@@ -2799,17 +2810,47 @@
       const m = $('levelsModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
+    function grantLevelGifts(st, lv) {
+      const extras = [];
+      if (!st || !lv) return extras;
+      if (lv.giftId) {
+        if (!Array.isArray(st.ownedItems)) st.ownedItems = ['th_classic'];
+        if (!st.ownedItems.includes(lv.giftId)) {
+          st.ownedItems.push(lv.giftId);
+          extras.push(lv.giftName || 'подарок из магазина');
+        }
+      }
+      if (lv.wheelBonus) {
+        st.wheelLastDate = '';
+        extras.push('+1 спин колеса 🎡');
+      }
+      return extras;
+    }
+
     function showLevelUpModal(lv, bonusCoins, bonusFreeze) {
       $('luTitle').textContent = `${lv.icon} Уровень ${lv.num}`;
       $('luSubtitle').textContent = lv.title;
       const parts = [];
       if (bonusCoins > 0) parts.push(`+${bonusCoins} 🪙`);
-      if (bonusFreeze > 0) parts.push(`+${bonusFreeze} ❄️ заморозка`);
-      $('luRewards').textContent = parts.length ? `Подарок: ${parts.join(' · ')}` : lv.perk;
+      if (bonusFreeze > 0) parts.push(`+${bonusFreeze} ❄️`);
+      if (db.activeStudentId) {
+        const st = getActiveStats();
+        const extras = grantLevelGifts(st, lv);
+        if (extras.length) {
+          extras.forEach((e) => parts.push(e));
+          st.updatedAt = Date.now();
+          saveDB(); syncStudentToCloud(db.activeStudentId);
+        }
+      }
+      $('luRewards').textContent = parts.length ? `Подарки: ${parts.join(' · ')}` : lv.perk;
       const m = $('levelUpModal');
       m.classList.remove('hidden'); m.classList.add('flex');
       if (typeof confetti === 'function') {
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 } });
+        const big = lv.num >= 20 || lv.num % 5 === 0;
+        confetti({ particleCount: big ? 140 : 90, spread: big ? 88 : 70, origin: { y: 0.55 } });
+      }
+      if (typeof window.mamaSay === 'function') {
+        window.mamaSay('ok', `Вот умница! Уже ${lv.num}-й уровень — «${lv.title}»! 🎉`);
       }
     }
     function closeLevelUpModal() {
@@ -3367,7 +3408,15 @@
       { id: 'ti_drop',   type: 'title', caseOnly: true, rarity: 'rare',   name: 'Дроп с первого кейса 🎰', price: 0, desc: 'Эксклюзив из сундука' },
       { id: 'ti_lucky',  type: 'title', caseOnly: true, rarity: 'common', name: 'Везунчик 🍀', price: 0, desc: 'Подарок из сундука' },
       { id: 'bg_dragon', type: 'badge', caseOnly: true, rarity: 'mythic', name: 'Золотой дракон', icon: '🐲', price: 0 },
-      { id: 'bg_unicorn',type: 'badge', caseOnly: true, rarity: 'rare',   name: 'Единорог математики', icon: '🦄', price: 0 }
+      { id: 'bg_unicorn',type: 'badge', caseOnly: true, rarity: 'rare',   name: 'Единорог математики', icon: '🦄', price: 0 },
+      // Эксклюзивные награды ТОЛЬКО за уровни (не продаются в магазине)
+      { id: 'bg_lv5',  type: 'badge', levelOnly: true, rarity: 'rare',   name: 'Знаток 8 «Л»', icon: '💠', price: 0 },
+      { id: 'fr_lv10', type: 'frame', levelOnly: true, rarity: 'rare',   name: 'Пламя 8 «Л»', price: 0, ringClass: 'ring-4 ring-orange-500 outline outline-2 outline-offset-1 outline-rose-500 shadow-lg shadow-orange-400/80', preview: 'bg-gradient-to-br from-orange-100 to-rose-100 ring-4 ring-orange-500' },
+      { id: 'ti_lv15', type: 'title', levelOnly: true, rarity: 'rare',   name: 'Архитектор Пятёрок 📐', price: 0, desc: 'Эксклюзив за 15 уровень' },
+      { id: 'bg_lv18', type: 'badge', levelOnly: true, rarity: 'mythic', name: 'Кристалл разума', icon: '🔮', price: 0 },
+      { id: 'fr_lv20', type: 'frame', levelOnly: true, rarity: 'mythic', name: 'Аметист-космос', price: 0, ringClass: 'ring-4 ring-violet-500 outline outline-2 outline-offset-2 outline-cyan-400 shadow-lg shadow-violet-500/80', preview: 'bg-gradient-to-br from-violet-900 via-indigo-800 to-cyan-600 text-white ring-4 ring-violet-500' },
+      { id: 'bg_lv23', type: 'badge', levelOnly: true, rarity: 'mythic', name: 'Платиновая сова', icon: '🦢', price: 0 },
+      { id: 'ti_lv25', type: 'title', levelOnly: true, rarity: 'mythic', name: 'Властелин 8 «Л» 🌌', price: 0, desc: 'Легендарный эксклюзив за 25 уровень!' }
     ];
 
     let shopTab = 'frame';
@@ -3556,7 +3605,7 @@
         return;
       }
       $('shopGrid').className = 'grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2';
-      const items = SHOP_ITEMS.filter((it) => it.type === shopTab && (!it.caseOnly || owned.includes(it.id)));
+      const items = SHOP_ITEMS.filter((it) => it.type === shopTab && ((!it.caseOnly && !it.levelOnly) || owned.includes(it.id)));
       $('shopGrid').innerHTML = items.map((it) => {
         const isOwned = it.price === 0 || owned.includes(it.id);
         const isEquipped = activeId === it.id;
