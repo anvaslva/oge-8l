@@ -355,6 +355,31 @@
         <div id="gapMapGrid" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
 
+      <!-- Olympiad School Learning Banner -->
+      <div class="flex flex-col gap-3 rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div class="flex items-start gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 text-2xl shadow-md shadow-amber-200">
+            🧠
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
+              <span>Обучающий разбор · 6 методов</span>
+            </div>
+            <h3 class="mt-1 text-sm font-extrabold text-slate-900 sm:text-base">Школа олимпиадника</h3>
+            <p class="text-xs font-medium text-slate-600">Разберись с принципом Дирихле, периодами степеней, факториалами, Гауссом и графами — с готовыми примерами по шагам.</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+          <button id="btnOpenOlympGuide" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98]">
+            <i data-lucide="graduation-cap" class="h-4 w-4"></i>
+            Открыть уроки
+          </button>
+          <button id="btnPracticeOlympQuick" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 active:scale-[0.98]">
+            Задачи (×3 XP) →
+          </button>
+        </div>
+      </div>
+
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-900 sm:text-xl">Выбери тему ОГЭ</h2>
@@ -1200,6 +1225,111 @@
         <button type="button" data-refcat="pro" class="ref-tab rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">ЕГЭ и Олимпиада</button>
       </div>
       <div id="refGuideList" class="grid flex-1 gap-3 overflow-y-auto p-5 text-sm sm:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <!-- Olympiad School Modal -->
+  <div id="olympGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl animate-in">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 px-5 py-4">
+        <div class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 text-xl text-white shadow-sm">🧠</span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Школа олимпиадника · 6 главных методов</h3>
+            <p class="text-xs font-semibold text-slate-600">Разбери идею по шагам и сразу попробуй задачи на ×3 XP</p>
+          </div>
+        </div>
+        <button id="btnCloseOlympGuide" class="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div id="olympGuideList" class="grid flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900">Метод 1</span><span class="text-lg">🔁</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Последняя цифра степени</h4>
+          <p class="text-xs text-slate-700">Не умножай число сто раз! Выпиши последние цифры первых 4–5 степеней — они всегда идут циклом.</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-amber-200/80 space-y-1">
+            <div><b>Пример:</b> последняя цифра 3<sup>2025</sup>?</div>
+            <div>1) Цикл троек: 3, 9, 7, 1 (длина <b>4</b>).</div>
+            <div>2) 2025 = 4 · 506 + <b>1</b> (остаток 1).</div>
+            <div>3) Значит, как у 3<sup>1</sup> → ответ <b>3</b>.</div>
+          </div>
+          <div class="text-[11px] font-bold text-amber-800">💡 Лайфхак: если остаток 0, бери 4-ю цифру цикла!</div>
+        </div>
+
+        <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-sky-200 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-900">Метод 2</span><span class="text-lg">0️⃣</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Нули в конце факториала (n!)</h4>
+          <p class="text-xs text-slate-700">Каждый ноль в конце даёт пара <b>2 · 5 = 10</b>. Двоек всегда с избытком, поэтому считай только множители <b>5</b>!</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-sky-200/80 space-y-1">
+            <div><b>Пример:</b> сколько нулей в 30!?</div>
+            <div>1) Чисел, кратных 5: 30 : 5 = <b>6</b>.</div>
+            <div>2) Чисел, кратных 25 (дают 2-ю пятёрку): <b>1</b> (это 25).</div>
+            <div>3) Всего нулей: 6 + 1 = <b>7</b>.</div>
+          </div>
+          <div class="text-[11px] font-bold text-sky-800">💡 Ловушка: не забывай про 25, 50, 75 — в них две пятёрки!</div>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-900">Метод 3</span><span class="text-lg">🐇</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Принцип Дирихле</h4>
+          <p class="text-xs text-slate-700">Если посадить <b>n + 1</b> кроликов в <b>n</b> клеток, то хотя бы в одной клетке окажутся <b>минимум 2 кролика</b>.</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-emerald-200/80 space-y-1">
+            <div><b>Пример:</b> в коробке 3 цвета носков. Сколько взять вслепую, чтобы точно была пара одного цвета?</div>
+            <div>1) «Клетки» — это 3 цвета.</div>
+            <div>2) Худший случай: все 3 разных цвета.</div>
+            <div>3) Берём ещё 1 → всего <b>4 носка</b>!</div>
+          </div>
+          <div class="text-[11px] font-bold text-emerald-800">💡 Думай про «самый неудачный случай» и добавь +1.</div>
+        </div>
+
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-indigo-200 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-900">Метод 4</span><span class="text-lg">➕</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Метод Гаусса (сумма парами)</h4>
+          <p class="text-xs text-slate-700">Чтобы сложить ряд чисел с равным шагом, сворачивай их парами: <b>первое + последнее</b> всегда даёт одинаковую сумму!</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-indigo-200/80 space-y-1">
+            <div><b>Пример:</b> сумма 1 + 2 + 3 + ... + 100?</div>
+            <div>1) 1 + 100 = 101, 2 + 99 = 101...</div>
+            <div>2) Всего пар: 100 : 2 = 50.</div>
+            <div>3) Сумма: 50 · 101 = <b>5050</b>.</div>
+          </div>
+          <div class="text-[11px] font-bold text-indigo-800">💡 Бонус: сумма первых n нечётных чисел равна n²!</div>
+        </div>
+
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-rose-200 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-900">Метод 5</span><span class="text-lg">🤝</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Рукопожатия и турниры (графы)</h4>
+          <p class="text-xs text-slate-700">Если каждый из <b>n</b> человек сыграл (или поздоровался) с каждым по разу, всего связей: <b>n · (n − 1) / 2</b>.</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-rose-200/80 space-y-1">
+            <div><b>Пример:</b> 10 друзей пожали друг другу руки.</div>
+            <div>1) Каждый пожал 9 рук → 10 · 9 = 90.</div>
+            <div>2) Каждое рукопожатие посчитано дважды!</div>
+            <div>3) Делим на 2: 90 : 2 = <b>45</b>.</div>
+          </div>
+          <div class="text-[11px] font-bold text-rose-800">💡 Та же формула работает для диагоналей: n(n − 3) / 2.</div>
+        </div>
+
+        <div class="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-violet-200 px-2.5 py-0.5 text-[10px] font-extrabold text-violet-900">Метод 6</span><span class="text-lg">✨</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900">Хитрости с квадратом (x + 1/x)</h4>
+          <p class="text-xs text-slate-700">Не нужно находить сам x! Если видишь <b>x + 1/x</b> и просят <b>x² + 1/x²</b> — просто возведи обе части в квадрат.</p>
+          <div class="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-violet-200/80 space-y-1">
+            <div><b>Пример:</b> x + 1/x = 4 → найди x² + 1/x².</div>
+            <div>1) (x + 1/x)² = x² + 2·x·(1/x) + 1/x² = 16.</div>
+            <div>2) Сокращаем x и 1/x: x² + 2 + 1/x² = 16.</div>
+            <div>3) Вычитаем 2: 16 − 2 = <b>14</b>.</div>
+          </div>
+          <div class="text-[11px] font-bold text-violet-800">💡 Для x − 1/x = a формула даёт x² + 1/x² = a² + 2!</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-3.5">
+        <span class="text-xs font-semibold text-slate-500">Готов(а) проверить смекалку?</span>
+        <button id="btnOlympModalPractice" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.98]">
+          Тренировать олимпиадные (×3 XP) →
+        </button>
+      </div>
     </div>
   </div>
 
@@ -3808,6 +3938,14 @@
 
     $('btnQuizFormulas').addEventListener('click', openFormulas);
     $('btnCloseFormulas').addEventListener('click', closeFormulas);
+    const openOlympGuide = () => { $('olympGuideModal').classList.remove('hidden'); $('olympGuideModal').classList.add('flex'); if (window.lucide) lucide.createIcons(); };
+    const closeOlympGuide = () => { $('olympGuideModal').classList.add('hidden'); $('olympGuideModal').classList.remove('flex'); };
+    $('btnOpenOlympGuide').addEventListener('click', openOlympGuide);
+    $('btnCloseOlympGuide').addEventListener('click', closeOlympGuide);
+    $('olympGuideModal').addEventListener('click', (e) => { if (e.target === $('olympGuideModal')) closeOlympGuide(); });
+    $('btnPracticeOlympQuick').addEventListener('click', () => startSession('topic', 'olymp'));
+    $('btnOlympModalPractice').addEventListener('click', () => { closeOlympGuide(); startSession('topic', 'olymp'); });
+
     document.querySelectorAll('.ref-tab').forEach((btn) => {
       btn.addEventListener('click', () => { refCat = btn.dataset.refcat; renderRefGuide(); });
     });
