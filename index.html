@@ -5053,12 +5053,15 @@
       const _genTopics = ['calc', 'powers', 'eq', 'prob', 'formulas', 'alg8', 'geom8', 'geom', 'review'];
 
       if (mode === 'topic') {
-        const staticTopic = _prioritizeUnsolved(allTasks.filter((t) => t.topic === topicId));
-        if (_genTopics.includes(topicId)) {
-          const fresh = Array.from({ length: 6 }, () => generateRandomTask(topicId));
-          queue = [...fresh, ...staticTopic.slice(0, 6)];
+        const topicAll = allTasks.filter((t) => t.topic === topicId);
+        const unsolved = shuffle(topicAll.filter((t) => !_solvedSet.has(t.id)));
+        if (unsolved.length > 0) {
+          queue = unsolved;
+        } else if (_genTopics.includes(topicId)) {
+          queue = Array.from({ length: 10 }, () => generateRandomTask(topicId));
+          setTimeout(() => showToast('🎉 Весь блок уже решён — даю новые сгенерированные задачи!'), 200);
         } else {
-          queue = staticTopic;
+          queue = shuffle(topicAll);
         }
       }
       else if (mode === 'mix') {
