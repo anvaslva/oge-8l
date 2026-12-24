@@ -4798,8 +4798,13 @@
         }
       }
       else if (mode === 'mix') {
-        const fresh = shuffle(_genTopics).slice(0, 5).map((tp) => generateRandomTask(tp));
-        const unseenStatic = _prioritizeUnsolved(allTasks).slice(0, 5);
+        const strictlyUnsolved = shuffle(allTasks.filter((t) => !_solvedSet.has(t.id)));
+        const unseenStatic = strictlyUnsolved.slice(0, 5);
+        const genNeeded = 10 - unseenStatic.length;
+        const fresh = Array.from({ length: genNeeded }, (_, i) => generateRandomTask(shuffle(_genTopics)[i % _genTopics.length]));
+        if (strictlyUnsolved.length === 0) {
+          setTimeout(() => showToast('🎉 Все задачи из банка уже решены — даю только новые сгенерированные!'), 200);
+        }
         queue = shuffle([...fresh, ...unseenStatic]);
       }
       else if (mode === 'blitz') {
