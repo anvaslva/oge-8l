@@ -2776,7 +2776,7 @@
         bestStreak: Math.max(safeNum(local.bestStreak, 0), safeNum(data.bestStreak, 0)),
         totalAnswered: Math.max(safeNum(local.totalAnswered, 0), safeNum(data.totalAnswered, 0)),
         totalCorrect: Math.max(safeNum(local.totalCorrect, 0), safeNum(data.totalCorrect, 0)),
-        solvedIds: preferCloud && Array.isArray(data.solvedIds) && data.solvedIds.length >= (local.solvedIds || []).length ? data.solvedIds : mergedSolved,
+        solvedIds: mergedSolved,
         mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : local.mistakeIds,
         avatarEmoji: data.avatarEmoji !== undefined ? data.avatarEmoji : local.avatarEmoji,
         avatarPhoto: data.avatarPhoto !== undefined ? data.avatarPhoto : local.avatarPhoto,
