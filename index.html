@@ -5241,8 +5241,12 @@
           stats.topicSolvesDate = todayKey;
           stats.topicSolvesToday = {};
         }
-        const topicCountToday = (stats.topicSolvesToday[task.topic] || 0) + 1;
-        stats.topicSolvesToday[task.topic] = topicCountToday;
+        const isGenTask = String(task.id).startsWith('gen_');
+        let topicCountToday = stats.topicSolvesToday[task.topic] || 0;
+        if (isGenTask) {
+          topicCountToday += 1;
+          stats.topicSolvesToday[task.topic] = topicCountToday;
+        }
         let repeatMult = 1;
         let repeatTag = '';
         if (!isFreshDaily) {
@@ -5252,12 +5256,9 @@
           } else if (task.topic === 'olymp') {
             repeatMult = 1;
             repeatTag = 'Олимпиада ×3 XP';
-          } else if (topicCountToday > 20) {
-            repeatMult = 0.25;
-            repeatTag = 'частый повтор темы';
-          } else if (topicCountToday > 10) {
+          } else if (isGenTask && topicCountToday > 20) {
             repeatMult = 0.5;
-            repeatTag = 'повтор темы';
+            repeatTag = 'частый повтор темы';
           }
         }
         session.lastRepeatTag = repeatTag;
