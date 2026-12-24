@@ -465,8 +465,8 @@
           <span id="cloudText">Локально</span>
         </div>
 
-        <button id="soundToggle" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" title="Звук" aria-label="Звук">
-          <i data-lucide="volume-2" class="h-4 w-4"></i>
+        <button id="btnOpenSettings" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" title="Настройки" aria-label="Настройки">
+          <i data-lucide="settings" class="h-4 w-4"></i>
         </button>
       </div>
     </div>
@@ -915,7 +915,7 @@
             <div id="feedbackXP" class="hidden shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-xs font-extrabold text-emerald-700"></div>
           </div>
 
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div id="feedbackSolutionWrap" class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
               <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
               Пошаговое решение
@@ -2682,6 +2682,8 @@
       return {
         activeStudentId: null,
         soundOn: true,
+        mamaHintsOn: true,
+        showSolutionOnCorrect: true,
         requirePin: true,
         customTasks: [],
         homework: null,
@@ -3602,8 +3604,10 @@
         if ($('hdrStreakVal')) $('hdrStreakVal').textContent = '0';
         if ($('hdrSolvedCount')) $('hdrSolvedCount').textContent = `0 / ${getAllTasks().length}`;
       }
-      const icon = db.soundOn ? 'volume-2' : 'volume-x';
-      $('soundToggle').innerHTML = `<i data-lucide="${icon}" class="h-4 w-4"></i>`;
+      if ($('soundToggle')) {
+        const icon = db.soundOn ? 'volume-2' : 'volume-x';
+        $('soundToggle').innerHTML = `<i data-lucide="${icon}" class="h-4 w-4"></i>`;
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -5287,6 +5291,8 @@
       }
       const solLines = Array.isArray(task.solution) && task.solution.length ? task.solution : ['Проверь вычисления и сравни с правильным ответом.'];
       $('feedbackSolution').innerHTML = solLines.map((line, i) => `<div class="flex gap-2"><span class="font-bold text-indigo-600">${i + 1}.</span><span>${line}</span></div>`).join('');
+      const showSol = !isCorrect || db.showSolutionOnCorrect !== false;
+      if ($('feedbackSolutionWrap')) $('feedbackSolutionWrap').classList.toggle('hidden', !showSol);
       $('feedbackPanel').classList.remove('hidden');
       $('btnHint').disabled = true; $('btnHint').classList.add('opacity-50');
       const pct = session.mode === 'blitz' ? Math.min(100, Math.round(((120 - session.secondsLeft) / 120) * 100)) : Math.round(((session.index + 1) / session.queue.length) * 100);
@@ -5432,14 +5438,22 @@
           const bothDone = (d.p1Done && d.p2Done);
           if (bothDone) renderDuelResults(d);
         }
-      }, () => {
-        showDuelError('Firebase закрыл доступ к коллекции duels — проверь Firestore Rules (инструкция в чате).');
+      }, (err) => {
+        if (err && err.code === 'permission-denied') {
+          showDuelError('Для дуэли нужно войти по ПИН-коду: нажми «Сменить ученика», выбери своё имя и введи ПИН-код.');
+        } else {
+          showDuelError(`Ошибка подключения к дуэли (${(err && err.code) || 'сеть'}). Проверь интернет.`);
+        }
       });
     }
 
     async function createDuelRoom() {
       if (!fbDb || !db.activeStudentId) return;
       $('duelLobbyError').classList.add('hidden');
+      if (fbAuth && !fbAuth.currentUser) {
+        showDuelError('Для создания дуэли нужно войти по ПИН-коду: нажми «Сменить ученика», выбери своё имя и введи ПИН-код.');
+        return;
+      }
       const me = getStudentById(db.activeStudentId);
       const topic = $('duelTopicSelect').value;
       const all = getAllTasks();
@@ -5462,13 +5476,23 @@
         $('duelLobbyWaiting').classList.remove('hidden');
         subscribeDuel(code);
       } catch (err) {
-        showDuelError('Не удалось создать комнату. Проверь интернет и правила Firestore (duels).');
+        if (err && err.code === 'permission-denied') {
+          showDuelError('Нет доступа к дуэлям: выйди через «Сменить ученика» и снова войди по ПИН-коду.');
+        } else if (err && err.code === 'unavailable') {
+          showDuelError('Нет связи с сервером. Проверь интернет и попробуй ещё раз.');
+        } else {
+          showDuelError(`Не удалось создать комнату (${(err && err.code) || 'ошибка сети'}).`);
+        }
       }
     }
 
     async function joinDuelRoom() {
       if (!fbDb || !db.activeStudentId) return;
       $('duelLobbyError').classList.add('hidden');
+      if (fbAuth && !fbAuth.currentUser) {
+        showDuelError('Для входа в дуэль нужно войти по ПИН-коду: нажми «Сменить ученика», выбери своё имя и введи ПИН-код.');
+        return;
+      }
       const code = $('duelJoinCodeInput').value.trim();
       if (!/^\d{4}$/.test(code)) { showDuelError('Введи 4 цифры кода комнаты'); return; }
       const me = getStudentById(db.activeStudentId);
@@ -5488,7 +5512,13 @@
         renderDuelScoreboard({ ...d, p2Name: getShortName(me.fullName), status: 'playing' });
         renderDuelQuestion();
       } catch (err) {
-        showDuelError('Не удалось войти в комнату. Проверь код и правила Firestore (duels).');
+        if (err && err.code === 'permission-denied') {
+          showDuelError('Нет доступа к дуэлям: выйди через «Сменить ученика» и снова войди по ПИН-коду.');
+        } else if (err && err.code === 'unavailable') {
+          showDuelError('Нет связи с сервером. Проверь интернет и попробуй ещё раз.');
+        } else {
+          showDuelError(`Не удалось войти в комнату (${(err && err.code) || 'ошибка сети'}).`);
+        }
       }
     }
 
@@ -6481,7 +6511,6 @@
               const already = getSolvedSet().has(id);
               fb.textContent = already ? `Вот умница! Верно: ${task.disp}` : `Вот умница! Верно! +20 XP · +15 🪙`;
               card.querySelector('.mcko-sol').classList.remove('hidden');
-              if (typeof window.mamaSay === 'function') window.mamaSay('ok', 'Вот умница! МЦКО точно сдашь отлично! ✨');
               if (!already && db.activeStudentId) {
                 const st = getActiveStats();
                 if (!Array.isArray(st.mckoSolved)) st.mckoSolved = [];
@@ -6713,7 +6742,6 @@
               const already = getSolvedSet().has(id);
               fb.className = 'edu-fb mt-2.5 rounded-xl bg-emerald-100 px-3 py-2 text-xs font-extrabold text-emerald-800';
               fb.textContent = already ? `Вот умница! Верно: ${task.disp}` : 'Вот умница! Верно! +15 XP · +10 🪙';
-              if (typeof window.mamaSay === 'function') window.mamaSay('ok', 'Вот умница! Теория усвоена на отлично! 📚');
               if (!already && db.activeStudentId) {
                 const st = getActiveStats();
                 if (!Array.isArray(st.eduSolved)) st.eduSolved = [];
@@ -6806,6 +6834,7 @@
       }
 
       window.mamaSay = function (mood, customMsg) {
+        if (db && db.mamaHintsOn === false) return;
         const msg = customMsg || (mood === 'ok' ? 'Вот умница!' : mood === 'err' ? 'Беда…' : tips[tipIdx]);
         setMood(mood);
         showBubble(msg, mood === 'ok' ? 4200 : 5200);
@@ -7298,7 +7327,7 @@
       $('btnHint').disabled = true; $('btnHint').classList.add('opacity-50');
     });
     $('btnNextQuestion').addEventListener('click', nextQuestion);
-    $('soundToggle').addEventListener('click', () => { db.soundOn = !db.soundOn; saveDB(); renderHeader(); });
+    if ($('soundToggle')) $('soundToggle').addEventListener('click', () => { db.soundOn = !db.soundOn; saveDB(); renderHeader(); });
 
     // Share code
     function handleCopyMyCode() {
@@ -7405,6 +7434,94 @@
     initFirebaseSync();
     if (db.activeStudentId && STUDENTS.some((s) => s.id === db.activeStudentId)) renderHome();
     else renderStudentPicker('');
+  </script>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
+            <i data-lucide="settings" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Настройки</h3>
+            <p class="text-xs text-slate-500">Сохраняются для твоего браузера</p>
+          </div>
+        </div>
+        <button id="btnCloseSettings" type="button" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200" aria-label="Закрыть">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 p-5">
+        <label class="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900">Мама Владимировна</div>
+            <div class="text-xs text-slate-500">Похвала «Вот умница!» и советы при ответах</div>
+          </div>
+          <input id="optMamaHints" type="checkbox" class="h-5 w-5 shrink-0 accent-sky-600" />
+        </label>
+        <label class="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900">Звуковые эффекты</div>
+            <div class="text-xs text-slate-500">Щелчки, звуки правильных ответов и наград</div>
+          </div>
+          <input id="optSoundOn" type="checkbox" class="h-5 w-5 shrink-0 accent-sky-600" />
+        </label>
+        <label class="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900">Пошаговое решение</div>
+            <div class="text-xs text-slate-500">Показывать разбор даже при правильном ответе</div>
+          </div>
+          <input id="optShowSolCorrect" type="checkbox" class="h-5 w-5 shrink-0 accent-sky-600" />
+        </label>
+      </div>
+      <div class="flex justify-end border-t border-slate-100 bg-slate-50/50 px-5 py-3">
+        <button id="btnDoneSettings" type="button" class="rounded-2xl bg-sky-600 px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 active:scale-[0.98]">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Settings modal (per-device preferences)
+    (function initSettingsModal() {
+      const modal = $('settingsModal');
+      if (!modal) return;
+      const syncChecks = () => {
+        if ($('optMamaHints')) $('optMamaHints').checked = db.mamaHintsOn !== false;
+        if ($('optSoundOn')) $('optSoundOn').checked = db.soundOn !== false;
+        if ($('optShowSolCorrect')) $('optShowSolCorrect').checked = db.showSolutionOnCorrect !== false;
+      };
+      const open = () => {
+        syncChecks();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      };
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      if ($('btnOpenSettings')) $('btnOpenSettings').addEventListener('click', open);
+      if ($('btnCloseSettings')) $('btnCloseSettings').addEventListener('click', close);
+      if ($('btnDoneSettings')) $('btnDoneSettings').addEventListener('click', close);
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      if ($('optMamaHints')) $('optMamaHints').addEventListener('change', (e) => {
+        db.mamaHintsOn = !!e.target.checked;
+        if (!db.mamaHintsOn && $('mamaBubble')) $('mamaBubble').classList.add('hidden');
+        saveDB();
+      });
+      if ($('optSoundOn')) $('optSoundOn').addEventListener('change', (e) => {
+        db.soundOn = !!e.target.checked;
+        saveDB();
+        renderHeader();
+      });
+      if ($('optShowSolCorrect')) $('optShowSolCorrect').addEventListener('change', (e) => {
+        db.showSolutionOnCorrect = !!e.target.checked;
+        saveDB();
+      });
+    })();
+
   </script>
 </body>
 </html>
