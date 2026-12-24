@@ -2827,7 +2827,7 @@
         solvedIds: Array.isArray(st.solvedIds) ? st.solvedIds : [],
         mistakeIds: Array.isArray(st.mistakeIds) ? st.mistakeIds : [],
         avatarEmoji: st.avatarEmoji || null,
-        avatarPhoto: st.avatarPhoto || null,
+        avatarPhoto: (typeof st.avatarPhoto === 'string' && st.avatarPhoto.length <= 200000) ? st.avatarPhoto : null,
         avatarColorIdx: st.avatarColorIdx !== undefined ? st.avatarColorIdx : null,
         dayStreak: st.dayStreak || 0,
         lastActiveDate: st.lastActiveDate || null,
@@ -2851,6 +2851,11 @@
       }
       fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch((err) => {
         console.warn('Sync error:', err && err.code);
+        if (payload.avatarPhoto && err && (err.code === 'invalid-argument' || /size|exceeds|large/i.test(String(err.message || '')))) {
+          const slim = { ...payload, avatarPhoto: null };
+          fbDb.collection('students').doc(studentId).set(slim, { merge: true }).catch(() => {});
+          return;
+        }
         if (err && err.code === 'permission-denied' && !window._syncPermWarned) {
           window._syncPermWarned = true;
           showToast('Нет доступа к облаку — проверь вход по ПИН-коду или Firestore Rules');
@@ -2877,13 +2882,32 @@
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
 
-        // Listen to all 29 students in real time
+        // Listen to all students in real time
         fbDb.collection('students').onSnapshot((snap) => {
           setCloudStatus(true, 'Онлайн');
+          const cloudStatsById = {};
+          snap.forEach((d) => { cloudStatsById[d.id] = d.data() || {}; });
+          // Capture active student's local progress before merging so we can push upward if local is ahead
+          const activeId = db.activeStudentId;
+          const prevActiveLocal = activeId ? (db.students[activeId] || emptyStudentStats()) : null;
           snap.docChanges().forEach((change) => {
             mergeCloudStudentData(change.doc.id, change.doc.data() || {});
           });
           saveDB();
+          // Reconcile upward once per session/value jump if active student has higher local XP or more solved tasks than Firestore
+          if (activeId && prevActiveLocal) {
+            const cData = cloudStatsById[activeId] || {};
+            const cXp = (typeof cData.xp === 'number' && Number.isFinite(cData.xp)) ? cData.xp : 0;
+            const cSolved = Array.isArray(cData.solvedIds) ? cData.solvedIds.length : 0;
+            const lXp = (typeof prevActiveLocal.xp === 'number' && Number.isFinite(prevActiveLocal.xp)) ? prevActiveLocal.xp : 0;
+            const lSolved = Array.isArray(prevActiveLocal.solvedIds) ? prevActiveLocal.solvedIds.length : 0;
+            const pushKey = `${activeId}:${lXp}:${lSolved}`;
+            if (!window._autoPushedKeys) window._autoPushedKeys = {};
+            if ((lXp > cXp || lSolved > cSolved) && !window._autoPushedKeys[pushKey]) {
+              window._autoPushedKeys[pushKey] = true;
+              syncStudentToCloud(activeId);
+            }
+          }
           // Refresh visible view smoothly without interrupting an active quiz
           const viewStudents = document.getElementById('viewStudents');
           const viewLb = document.getElementById('viewLeaderboard');
@@ -4052,7 +4076,7 @@
               showToast(`❄️ Заморозка куплена! Теперь у тебя ${st.freezeCount} шт.`);
             }
             playTone('ok');
-            saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); renderShop();
+            stats.updatedAt = Date.now(); saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); renderShop();
           });
         });
         return;
