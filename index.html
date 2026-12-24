@@ -344,6 +344,56 @@
     body[data-theme="classic"] main {
       padding-top: 18px !important;
     }
+
+    /* ===== Extra Purchasable Themes ===== */
+    body[data-theme="ocean"] {
+      background:
+        radial-gradient(760px 560px at 10% 6%, rgba(34, 211, 238, 0.45), transparent 60%),
+        radial-gradient(680px 520px at 90% 10%, rgba(14, 165, 233, 0.35), transparent 58%),
+        linear-gradient(180deg, #e0f7fa 0%, #cffafe 50%, #e0f2fe 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body[data-theme="ocean"] header {
+      background: rgba(236, 254, 255, 0.78) !important;
+      backdrop-filter: saturate(180%) blur(22px) !important;
+      border-bottom: 1px solid rgba(103, 232, 249, 0.6) !important;
+    }
+    body[data-theme="sakura"] {
+      background:
+        radial-gradient(720px 520px at 10% 4%, rgba(249, 168, 212, 0.48), transparent 60%),
+        radial-gradient(660px 520px at 92% 12%, rgba(253, 186, 116, 0.28), transparent 58%),
+        linear-gradient(180deg, #fff1f2 0%, #fce7f3 55%, #fff7ed 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body[data-theme="sakura"] header {
+      background: rgba(255, 241, 242, 0.78) !important;
+      backdrop-filter: saturate(180%) blur(22px) !important;
+      border-bottom: 1px solid rgba(251, 207, 232, 0.8) !important;
+    }
+    body[data-theme="mint"] {
+      background:
+        radial-gradient(740px 540px at 8% 6%, rgba(110, 231, 183, 0.45), transparent 60%),
+        radial-gradient(640px 500px at 92% 12%, rgba(94, 234, 212, 0.35), transparent 58%),
+        linear-gradient(180deg, #ecfdf5 0%, #d1fae5 55%, #f0fdfa 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body[data-theme="mint"] header {
+      background: rgba(236, 253, 245, 0.78) !important;
+      backdrop-filter: saturate(180%) blur(22px) !important;
+      border-bottom: 1px solid rgba(167, 243, 208, 0.8) !important;
+    }
+    body[data-theme="sunset"] {
+      background:
+        radial-gradient(740px 540px at 10% 4%, rgba(253, 186, 116, 0.48), transparent 60%),
+        radial-gradient(680px 540px at 90% 10%, rgba(216, 180, 254, 0.45), transparent 58%),
+        linear-gradient(180deg, #fff7ed 0%, #fae8ff 55%, #fef3c7 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body[data-theme="sunset"] header {
+      background: rgba(255, 247, 237, 0.78) !important;
+      backdrop-filter: saturate(180%) blur(22px) !important;
+      border-bottom: 1px solid rgba(253, 186, 116, 0.65) !important;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -1859,6 +1909,7 @@
         <button type="button" data-shoptab="badge" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Медали</button>
         <button type="button" data-shoptab="theme" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Темы</button>
         <button type="button" data-shoptab="case" class="shop-tab rounded-xl bg-gradient-to-r from-fuchsia-100 to-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-fuchsia-900 ring-1 ring-fuchsia-300 transition hover:opacity-90">Кейс 🎁</button>
+        <button type="button" data-shoptab="boost" class="shop-tab rounded-xl bg-gradient-to-r from-sky-100 to-cyan-100 px-3.5 py-1.5 text-xs font-extrabold text-sky-900 ring-1 ring-sky-300 transition hover:opacity-90">Бусты ⚡</button>
       </div>
       <div id="shopGrid" class="grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2"></div>
       <div class="border-t border-slate-100 bg-slate-50 px-5 py-3 text-center text-[11px] font-semibold text-slate-500">
@@ -3639,6 +3690,9 @@
       { id: 'fr_ruby', type: 'frame', name: 'Рубин', price: 100, ringClass: 'ring-4 ring-rose-500 shadow-lg shadow-rose-400/60', preview: 'bg-rose-50 ring-4 ring-rose-500' },
       { id: 'fr_violet', type: 'frame', name: 'Космос', price: 130, ringClass: 'ring-4 ring-fuchsia-500 shadow-lg shadow-purple-400/70', preview: 'bg-fuchsia-50 ring-4 ring-fuchsia-500' },
       { id: 'fr_legend', type: 'frame', name: 'Легенда', price: 200, ringClass: 'ring-4 ring-amber-300 outline outline-2 outline-offset-2 outline-fuchsia-500 shadow-lg shadow-amber-300/70', preview: 'bg-gradient-to-br from-amber-100 to-fuchsia-100 ring-4 ring-amber-300' },
+      { id: 'fr_ice', type: 'frame', name: 'Лёд', price: 110, ringClass: 'ring-4 ring-sky-300 shadow-lg shadow-sky-300/80', preview: 'bg-sky-50 ring-4 ring-sky-300' },
+      { id: 'fr_sakura', type: 'frame', name: 'Сакура', price: 120, ringClass: 'ring-4 ring-pink-300 shadow-lg shadow-pink-300/70', preview: 'bg-pink-50 ring-4 ring-pink-300' },
+      { id: 'fr_aurora', type: 'frame', name: 'Северное сияние', price: 240, ringClass: 'ring-4 ring-cyan-400 outline outline-2 outline-offset-2 outline-emerald-400 shadow-lg shadow-cyan-300/80', preview: 'bg-gradient-to-br from-cyan-100 via-emerald-100 to-sky-100 ring-4 ring-cyan-400' },
       // Титулы
       { id: 'ti_fipi', type: 'title', name: 'Агент ФИПИ', price: 90, desc: 'Секретный статус в рейтинге' },
       { id: 'ti_brain', type: 'title', name: 'Главный по формулам', price: 100, desc: 'Знаток всех шпаргалок' },
@@ -3650,6 +3704,10 @@
       { id: 'ti_sigma', type: 'title', name: 'Сигма математики 🗿', price: 130, desc: 'Спокойно решает всё подряд' },
       { id: 'ti_aura', type: 'title', name: '+10000 ауры ✨', price: 140, desc: 'Для тех, кто тащит 8 «Л»' },
       { id: 'ti_goat', type: 'title', name: 'GOAT 8 «Л» 🐐', price: 200, desc: 'Легендарный мем-титул' },
+      { id: 'ti_koval', type: 'title', name: 'Поэт математики ✨', price: 115, desc: 'В духе Софьи Ковалевской' },
+      { id: 'ti_mcko', type: 'title', name: 'Покоритель МЦКО 📋', price: 135, desc: 'Готов(а) к диагностике 8 класса' },
+      { id: 'ti_main', type: 'title', name: 'Main character 8 «Л» 🌟', price: 160, desc: 'Главный герой этого урока' },
+      { id: 'ti_nobeada', type: 'title', name: 'Без «Беда…» 😎', price: 180, desc: 'Мама Владимировна гордится!' },
       // Медали
       { id: 'bg_rocket', type: 'badge', name: 'Ракета', icon: '🚀', price: 80 },
       { id: 'bg_star', type: 'badge', name: 'Суперзвезда', icon: '🌟', price: 90 },
@@ -3657,12 +3715,20 @@
       { id: 'bg_diamond', type: 'badge', name: 'Бриллиант', icon: '💎', price: 120 },
       { id: 'bg_crown', type: 'badge', name: 'Корона', icon: '👑', price: 150 },
       { id: 'bg_trophy', type: 'badge', name: 'Кубок 8 «Л»', icon: '🏆', price: 180 },
+      { id: 'bg_fox', type: 'badge', name: 'Хитрый лис', icon: '🦊', price: 95 },
+      { id: 'bg_comet', type: 'badge', name: 'Комета', icon: '☄️', price: 115 },
+      { id: 'bg_panda', type: 'badge', name: 'Дзен-панда', icon: '🐼', price: 130 },
+      { id: 'bg_crystal', type: 'badge', name: 'Голубой алмаз', icon: '💠', price: 160 },
       // Темы оформления
-      { id: 'th_classic', type: 'theme', themeKey: 'classic', name: 'Классика', desc: 'Светлая indigo-тема по умолчанию', price: 0, swatch: 'linear-gradient(135deg,#f8fafc,#e0e7ff)' },
+      { id: 'th_classic', type: 'theme', themeKey: 'classic', name: 'Классика', desc: 'Небесно-голубая Apple Bento', price: 0, swatch: 'linear-gradient(135deg,#e0f2fe,#7dd3fc)' },
       { id: 'th_pastel',  type: 'theme', themeKey: 'pastel',  name: 'Пастель iPad', desc: 'Мягкий кремово-лавандовый фон', price: 90, swatch: 'linear-gradient(135deg,#fdf2f8,#e0f2fe)' },
       { id: 'th_chalk',   type: 'theme', themeKey: 'chalk',   name: 'Школьная доска', desc: 'Изумрудная доска и меловой текст', price: 110, swatch: 'linear-gradient(135deg,#0d3b2e,#1f5c4a)' },
       { id: 'th_dark',    type: 'theme', themeKey: 'dark',    name: 'Ночная тема', desc: 'Тёмно-сланцевый режим для вечера', price: 120, swatch: 'linear-gradient(135deg,#0f172a,#334155)' },
       { id: 'th_neon',    type: 'theme', themeKey: 'neon',    name: 'Неон', desc: 'Космос с циановым свечением', price: 150, swatch: 'linear-gradient(135deg,#090d16,#06b6d4)' },
+      { id: 'th_ocean',   type: 'theme', themeKey: 'ocean',   name: 'Океан', desc: 'Глубокий бирюзово-голубой градиент', price: 110, swatch: 'linear-gradient(135deg,#e0f2fe,#67e8f9)' },
+      { id: 'th_sakura',  type: 'theme', themeKey: 'sakura',  name: 'Сакура', desc: 'Нежно-розовый весенний фон', price: 120, swatch: 'linear-gradient(135deg,#fff1f2,#fbcfe8)' },
+      { id: 'th_mint',    type: 'theme', themeKey: 'mint',    name: 'Мята', desc: 'Свежий изумрудно-мятный стиль', price: 115, swatch: 'linear-gradient(135deg,#ecfdf5,#a7f3d0)' },
+      { id: 'th_sunset',  type: 'theme', themeKey: 'sunset',  name: 'Закат', desc: 'Тёплый персиково-лавандовый свет', price: 140, swatch: 'linear-gradient(135deg,#ffedd5,#e9d5ff)' },
       // Эксклюзивный лут ТОЛЬКО из «Сундука легенды 8 «Л»»
       { id: 'fr_galaxy', type: 'frame', caseOnly: true, rarity: 'mythic', name: 'Галактика', price: 0, ringClass: 'ring-4 ring-fuchsia-400 outline outline-2 outline-offset-2 outline-amber-300 shadow-lg shadow-fuchsia-400/70', preview: 'bg-gradient-to-br from-indigo-900 via-fuchsia-700 to-amber-400 text-white ring-4 ring-fuchsia-400' },
       { id: 'fr_bolt',   type: 'frame', caseOnly: true, rarity: 'rare',   name: 'Молния',    price: 0, ringClass: 'ring-4 ring-yellow-400 outline outline-2 outline-offset-1 outline-cyan-400 shadow-lg shadow-yellow-300/80', preview: 'bg-yellow-50 ring-4 ring-yellow-400' },
@@ -3837,6 +3903,74 @@
       });
 
       const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : (shopTab === 'badge' ? st.activeBadge : (st.activeTheme ? 'th_' + st.activeTheme : 'th_classic')));
+      if (shopTab === 'boost') {
+        const now = Date.now();
+        const xpLeftMin = st.xpBoostUntil && st.xpBoostUntil > now ? Math.ceil((st.xpBoostUntil - now) / 60000) : 0;
+        const coinLeftMin = st.coinBoostUntil && st.coinBoostUntil > now ? Math.ceil((st.coinBoostUntil - now) / 60000) : 0;
+        const freezes = typeof st.freezeCount === 'number' ? st.freezeCount : 1;
+        const boosts = [
+          {
+            id: 'boost_xp2', icon: '⚡', name: 'Буст ×2 XP (30 мин)', price: 150,
+            desc: 'Удваивает весь опыт за правильные ответы в задачах на 30 минут.',
+            status: xpLeftMin > 0 ? `Активен: ещё ${xpLeftMin} мин` : '',
+            canBuy: coins >= 150
+          },
+          {
+            id: 'boost_coin2', icon: '🪙', name: 'Буст ×2 монетки (30 мин)', price: 150,
+            desc: 'Удваивает все монеты за правильные ответы в задачах на 30 минут.',
+            status: coinLeftMin > 0 ? `Активен: ещё ${coinLeftMin} мин` : '',
+            canBuy: coins >= 150
+          },
+          {
+            id: 'boost_freeze', icon: '❄️', name: 'Заморозка серии (+1)', price: 120,
+            desc: 'Спасёт твою серию дней, если вдруг пропустишь занятие (максимум 5).',
+            status: `Сейчас: ${freezes} / 5`,
+            canBuy: coins >= 120 && freezes < 5
+          }
+        ];
+        $('shopGrid').className = 'flex-1 overflow-y-auto p-5 grid gap-3 sm:grid-cols-2';
+        $('shopGrid').innerHTML = boosts.map((b) => `
+          <div class="flex flex-col justify-between rounded-2xl border border-sky-200 bg-sky-50/60 p-4 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">${b.icon}</span>
+                ${b.status ? `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">${b.status}</span>` : ''}
+              </div>
+              <h4 class="mt-2.5 text-sm font-extrabold text-slate-900">${b.name}</h4>
+              <p class="mt-1 text-xs font-medium leading-snug text-slate-600">${b.desc}</p>
+            </div>
+            <button type="button" data-buyboost="${b.id}" ${b.canBuy ? '' : 'disabled'} class="mt-3.5 w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45">
+              Купить · ${b.price} 🪙
+            </button>
+          </div>
+        `).join('');
+        $('shopGrid').querySelectorAll('[data-buyboost]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.buyboost;
+            const bObj = boosts.find((x) => x.id === bid);
+            if (!bObj) return;
+            const curCoins = typeof st.coins === 'number' ? st.coins : 50;
+            if (curCoins < bObj.price) { showToast('Не хватает монеток 🪙'); return; }
+            st.coins = curCoins - bObj.price;
+            st.updatedAt = Date.now();
+            const nowMs = Date.now();
+            if (bid === 'boost_xp2') {
+              st.xpBoostUntil = Math.max(nowMs, st.xpBoostUntil || 0) + 30 * 60 * 1000;
+              showToast('⚡ Буст ×2 XP активирован на 30 минут!');
+            } else if (bid === 'boost_coin2') {
+              st.coinBoostUntil = Math.max(nowMs, st.coinBoostUntil || 0) + 30 * 60 * 1000;
+              showToast('🪙 Буст ×2 монетки активирован на 30 минут!');
+            } else if (bid === 'boost_freeze') {
+              st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + 1);
+              showToast(`❄️ Заморозка куплена! Теперь у тебя ${st.freezeCount} шт.`);
+            }
+            playTone('ok');
+            saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); renderShop();
+          });
+        });
+        return;
+      }
+
       if (shopTab === 'case') {
         const canOpen = coins >= 800;
         $('shopGrid').className = 'flex-1 overflow-y-auto p-5';
@@ -4982,7 +5116,15 @@
         else if (streakToast) setTimeout(() => showToast(streakToast), 200);
         let baseCoins = task.topic === 'olymp' ? 30 : ((task.isPart2 || task.topic === 'ege_plan') ? 20 : 10);
         if (isFreshDaily) baseCoins *= 2;
-        const gainedCoins = baseCoins + (session.streak >= 3 ? 5 : 0);
+        const _nowBoost = Date.now();
+        const _xpBoostActive = !!(stats.xpBoostUntil && stats.xpBoostUntil > _nowBoost);
+        const _coinBoostActive = !!(stats.coinBoostUntil && stats.coinBoostUntil > _nowBoost);
+        if (_xpBoostActive) {
+          gainedXP *= 2;
+          session.lastRepeatTag = session.lastRepeatTag ? `${session.lastRepeatTag}, ×2 буст` : '×2 буст';
+        }
+        let gainedCoins = baseCoins + (session.streak >= 3 ? 5 : 0);
+        if (_coinBoostActive) gainedCoins *= 2;
         const prevLvNum = getLevelInfo(stats.xp || 0).num;
         stats.coins = (typeof stats.coins === 'number' ? stats.coins : 50) + gainedCoins;
         session.lastGainedCoins = gainedCoins;
