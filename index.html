@@ -5249,6 +5249,9 @@
           if (isStaticRepeat) {
             repeatMult = 0.35;
             repeatTag = 'повтор задачи';
+          } else if (task.topic === 'olymp') {
+            repeatMult = 1;
+            repeatTag = 'Олимпиада ×3 XP';
           } else if (topicCountToday > 20) {
             repeatMult = 0.25;
             repeatTag = 'частый повтор темы';
