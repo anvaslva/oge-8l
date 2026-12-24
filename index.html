@@ -2725,6 +2725,7 @@
     let fbDb = null;
     let cloudOnline = false;
     const claimedStudents = {}; // studentId -> true if server doc exists
+    const authVerifiedStudents = {}; // studentId -> true only when Firebase Auth user was verified
 
     function setCloudStatus(online, label) {
       cloudOnline = online;
@@ -2750,9 +2751,74 @@
       return `oge8l-${String(pin)}`;
     }
 
-    function syncStudentToCloud(studentId) {
+    function mergeCloudStudentData(id, data) {
+      if (!id || !data) return;
+      if (data.hasAccount) claimedStudents[id] = true;
+      if (data.authVerified) {
+        claimedStudents[id] = true;
+        authVerifiedStudents[id] = true;
+      }
+      const local = db.students[id] || emptyStudentStats();
+      const safeNum = (v, fb = 0) => (typeof v === 'number' && Number.isFinite(v)) ? v : fb;
+      const localXp = safeNum(local.xp, 0);
+      const cloudXp = safeNum(data.xp, 0);
+      const localTs = safeNum(local.updatedAt, 0);
+      const cloudTs = safeNum(data.updatedAt, 0);
+      // Only let cloud replace local if cloud is actually newer OR has higher XP; never regress local progress on stale snapshots
+      const preferCloud = (cloudTs >= localTs) || (cloudXp > localXp);
+      const mergedSolved = Array.from(new Set([
+        ...(Array.isArray(local.solvedIds) ? local.solvedIds : []),
+        ...(Array.isArray(data.solvedIds) ? data.solvedIds : [])
+      ]));
+      db.students[id] = {
+        ...local,
+        xp: Math.max(localXp, cloudXp),
+        bestStreak: Math.max(safeNum(local.bestStreak, 0), safeNum(data.bestStreak, 0)),
+        totalAnswered: Math.max(safeNum(local.totalAnswered, 0), safeNum(data.totalAnswered, 0)),
+        totalCorrect: Math.max(safeNum(local.totalCorrect, 0), safeNum(data.totalCorrect, 0)),
+        solvedIds: preferCloud && Array.isArray(data.solvedIds) && data.solvedIds.length >= (local.solvedIds || []).length ? data.solvedIds : mergedSolved,
+        mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : local.mistakeIds,
+        avatarEmoji: data.avatarEmoji !== undefined ? data.avatarEmoji : local.avatarEmoji,
+        avatarPhoto: data.avatarPhoto !== undefined ? data.avatarPhoto : local.avatarPhoto,
+        avatarColorIdx: data.avatarColorIdx !== undefined ? data.avatarColorIdx : local.avatarColorIdx,
+        dayStreak: typeof data.dayStreak === 'number' ? data.dayStreak : local.dayStreak,
+        lastActiveDate: data.lastActiveDate !== undefined ? data.lastActiveDate : local.lastActiveDate,
+        dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
+        freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
+        freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
+        wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
+        activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
+        coins: (cloudTs > localTs && typeof data.coins === 'number' && Number.isFinite(data.coins)) ? Math.max(0, data.coins) : safeNum(local.coins, 50),
+        ownedItems: Array.from(new Set([
+          ...(Array.isArray(local.ownedItems) ? local.ownedItems : []),
+          ...(Array.isArray(data.ownedItems) ? data.ownedItems : [])
+        ])),
+        activeFrame: (cloudTs > localTs && data.activeFrame !== undefined) ? data.activeFrame : local.activeFrame,
+        activeTitle: (cloudTs > localTs && data.activeTitle !== undefined) ? data.activeTitle : local.activeTitle,
+        activeBadge: (cloudTs > localTs && data.activeBadge !== undefined) ? data.activeBadge : local.activeBadge,
+        updatedAt: Math.max(localTs, cloudTs) || null
+      };
+    }
+
+    async function fetchStudentFromCloud(studentId) {
+      if (!fbDb || !studentId) return false;
+      try {
+        const doc = await fbDb.collection('students').doc(studentId).get();
+        if (doc.exists) {
+          mergeCloudStudentData(studentId, doc.data() || {});
+          saveDB();
+          return true;
+        }
+      } catch (err) {
+        console.warn('Fetch student error:', err && err.code);
+      }
+      return false;
+    }
+
+    function syncStudentToCloud(studentId, opts = {}) {
       if (!fbDb || !studentId) return;
       const st = getStudentStats(studentId);
+      const isSignedAsStudent = !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === studentEmail(studentId));
       const payload = {
         xp: Number.isFinite(Number(st.xp)) ? Number(st.xp) : 0,
         bestStreak: Number.isFinite(Number(st.bestStreak)) ? Number(st.bestStreak) : 0,
@@ -2775,9 +2841,14 @@
         activeFrame: st.activeFrame || null,
         activeTitle: st.activeTitle || null,
         activeBadge: st.activeBadge || null,
-        hasAccount: true,
         updatedAt: Date.now()
       };
+      if (opts.markAuthVerified || isSignedAsStudent || authVerifiedStudents[studentId]) {
+        payload.hasAccount = true;
+        payload.authVerified = true;
+        claimedStudents[studentId] = true;
+        authVerifiedStudents[studentId] = true;
+      }
       fbDb.collection('students').doc(studentId).set(payload, { merge: true }).catch((err) => {
         console.warn('Sync error:', err && err.code);
         if (err && err.code === 'permission-denied' && !window._syncPermWarned) {
@@ -2810,49 +2881,7 @@
         fbDb.collection('students').onSnapshot((snap) => {
           setCloudStatus(true, 'Онлайн');
           snap.docChanges().forEach((change) => {
-            const id = change.doc.id;
-            const data = change.doc.data() || {};
-            if (data.hasAccount) claimedStudents[id] = true;
-            const local = db.students[id] || emptyStudentStats();
-            const safeNum = (v, fb = 0) => (typeof v === 'number' && Number.isFinite(v)) ? v : fb;
-            const localXp = safeNum(local.xp, 0);
-            const cloudXp = safeNum(data.xp, 0);
-            const localTs = safeNum(local.updatedAt, 0);
-            const cloudTs = safeNum(data.updatedAt, 0);
-            // Only let cloud replace local if cloud is actually newer OR has higher XP; never regress local progress on stale snapshots
-            const preferCloud = (cloudTs >= localTs) || (cloudXp > localXp);
-            const mergedSolved = Array.from(new Set([
-              ...(Array.isArray(local.solvedIds) ? local.solvedIds : []),
-              ...(Array.isArray(data.solvedIds) ? data.solvedIds : [])
-            ]));
-            db.students[id] = {
-              ...local,
-              xp: Math.max(localXp, cloudXp),
-              bestStreak: Math.max(safeNum(local.bestStreak, 0), safeNum(data.bestStreak, 0)),
-              totalAnswered: Math.max(safeNum(local.totalAnswered, 0), safeNum(data.totalAnswered, 0)),
-              totalCorrect: Math.max(safeNum(local.totalCorrect, 0), safeNum(data.totalCorrect, 0)),
-              solvedIds: preferCloud && Array.isArray(data.solvedIds) && data.solvedIds.length >= (local.solvedIds || []).length ? data.solvedIds : mergedSolved,
-              mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : local.mistakeIds,
-              avatarEmoji: data.avatarEmoji !== undefined ? data.avatarEmoji : local.avatarEmoji,
-              avatarPhoto: data.avatarPhoto !== undefined ? data.avatarPhoto : local.avatarPhoto,
-              avatarColorIdx: data.avatarColorIdx !== undefined ? data.avatarColorIdx : local.avatarColorIdx,
-              dayStreak: typeof data.dayStreak === 'number' ? data.dayStreak : local.dayStreak,
-              lastActiveDate: data.lastActiveDate !== undefined ? data.lastActiveDate : local.lastActiveDate,
-              dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
-              freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
-              freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
-              wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
-              activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
-              coins: (cloudTs > localTs && typeof data.coins === 'number' && Number.isFinite(data.coins)) ? Math.max(0, data.coins) : safeNum(local.coins, 50),
-              ownedItems: Array.from(new Set([
-                ...(Array.isArray(local.ownedItems) ? local.ownedItems : []),
-                ...(Array.isArray(data.ownedItems) ? data.ownedItems : [])
-              ])),
-              activeFrame: (cloudTs > localTs && data.activeFrame !== undefined) ? data.activeFrame : local.activeFrame,
-              activeTitle: (cloudTs > localTs && data.activeTitle !== undefined) ? data.activeTitle : local.activeTitle,
-              activeBadge: (cloudTs > localTs && data.activeBadge !== undefined) ? data.activeBadge : local.activeBadge,
-              updatedAt: Math.max(localTs, cloudTs) || null
-            };
+            mergeCloudStudentData(change.doc.id, change.doc.data() || {});
           });
           saveDB();
           // Refresh visible view smoothly without interrupting an active quiz
@@ -3186,10 +3215,10 @@
     // =========================================================================
     // PIN KEYPAD MODAL CONTROLLER
     // =========================================================================
-    let pinState = { mode: 'student-verify', studentId: null, value: '', maxLen: 4, onSuccess: null };
+    let pinState = { mode: 'student-verify', studentId: null, value: '', maxLen: 4, onSuccess: null, submitting: false };
 
     function openPinModal({ mode, studentId = null, title, sub, avatarHtml, maxLen = 4, onSuccess }) {
-      pinState = { mode, studentId, value: '', maxLen, onSuccess };
+      pinState = { mode, studentId, value: '', maxLen, onSuccess, submitting: false };
       $('pinModalTitle').textContent = title;
       $('pinModalSub').textContent = sub;
       $('pinModalAvatar').innerHTML = avatarHtml;
@@ -3214,7 +3243,7 @@
     }
 
     function handlePinDigit(d) {
-      if (pinState.value.length >= pinState.maxLen) return;
+      if (pinState.submitting || pinState.value.length >= pinState.maxLen) return;
       pinState.value += d;
       $('pinError').classList.add('hidden');
       renderPinDots();
@@ -3236,96 +3265,177 @@
     }
 
     async function verifyPinInput() {
+      if (pinState.submitting) return;
+      pinState.submitting = true;
       const entered = pinState.value;
-      if (pinState.mode === 'student-create') {
-        const id = pinState.studentId;
-        if (fbAuth && cloudOnline) {
-          try {
-            await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
-            claimedStudents[id] = true;
-            const st = getStudentStats(id);
-            db.students[id] = { ...st, pin: entered };
-            saveDB();
-            syncStudentToCloud(id);
-            closePinModal(); playTone('ok');
-            showToast('Личный аккаунт создан и защищён ПИН-кодом!');
-            if (pinState.onSuccess) pinState.onSuccess();
-            return;
-          } catch (err) {
-            if (err && err.code === 'auth/email-already-in-use') {
-              // Already claimed by owner on another device -> try signing in!
-              try {
-                await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
-                claimedStudents[id] = true;
-                closePinModal(); playTone('ok');
-                showToast('Вход в твой аккаунт выполнен!');
-                if (pinState.onSuccess) pinState.onSuccess();
-                return;
-              } catch (e2) {
-                showPinError('Этот аккаунт уже занят — введён неверный ПИН-код.');
+      const finishOk = (id, msg, markAuth = false) => {
+        const st = getStudentStats(id);
+        db.students[id] = { ...st, pin: entered };
+        saveDB();
+        if (markAuth) syncStudentToCloud(id, { markAuthVerified: true });
+        pinState.submitting = false;
+        closePinModal();
+        playTone('ok');
+        if (msg) showToast(msg);
+        if (pinState.onSuccess) pinState.onSuccess();
+      };
+      const failPin = (msg) => {
+        pinState.submitting = false;
+        showPinError(msg);
+      };
+      const isCredError = (err) => !!(err && (
+        err.code === 'auth/wrong-password' ||
+        err.code === 'auth/invalid-credential' ||
+        err.code === 'auth/invalid-login-credentials'
+      ));
+
+      try {
+        if (pinState.mode === 'student-create') {
+          const id = pinState.studentId;
+          if (fbAuth) {
+            try {
+              await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+              claimedStudents[id] = true;
+              authVerifiedStudents[id] = true;
+              await fetchStudentFromCloud(id);
+              finishOk(id, 'Личный аккаунт создан и защищён ПИН-кодом!', true);
+              return;
+            } catch (err) {
+              if (err && err.code === 'auth/email-already-in-use') {
+                // Already claimed by owner on another device -> try signing in!
+                try {
+                  await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+                  claimedStudents[id] = true;
+                  authVerifiedStudents[id] = true;
+                  await fetchStudentFromCloud(id);
+                  finishOk(id, 'Вход в твой аккаунт выполнен!', true);
+                  return;
+                } catch (e2) {
+                  if (e2 && e2.code === 'auth/too-many-requests') {
+                    failPin('Слишком много попыток. Подожди минуту и попробуй снова.');
+                  } else {
+                    failPin('Этот аккаунт уже занят — введён неверный ПИН-код.');
+                  }
+                  return;
+                }
+              }
+              if (err && err.code === 'auth/too-many-requests') {
+                failPin('Слишком много попыток. Подожди минуту и попробуй снова.');
                 return;
               }
+              if (err && err.code === 'auth/network-request-failed') {
+                failPin('Нет связи с сервером. Проверь интернет и попробуй ещё раз.');
+                return;
+              }
+              if (err && err.code === 'auth/operation-not-allowed') {
+                failPin('Вход по ПИН-коду временно отключён в настройках облака.');
+                return;
+              }
+              console.warn('Create account error:', err && err.code);
+              failPin('Не удалось создать облачный аккаунт. Попробуй ещё раз.');
+              return;
             }
           }
-        }
-        const st = getStudentStats(id);
-        db.students[id] = { ...st, pin: entered };
-        saveDB();
-        closePinModal(); playTone('ok');
-        showToast('ПИН-код сохранён!');
-        if (pinState.onSuccess) pinState.onSuccess();
-      } else if (pinState.mode === 'student-change') {
-        const id = pinState.studentId;
-        if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === studentEmail(id)) {
-          try { await fbAuth.currentUser.updatePassword(studentServerPass(entered)); } catch (e) {}
-        }
-        const st = getStudentStats(id);
-        db.students[id] = { ...st, pin: entered };
-        saveDB();
-        closePinModal(); playTone('ok');
-        showToast('Новый ПИН-код сохранён!');
-        if (pinState.onSuccess) pinState.onSuccess();
-      } else if (pinState.mode === 'student-verify') {
-        const id = pinState.studentId;
-        if (fbAuth && cloudOnline) {
-          try {
-            await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
-            claimedStudents[id] = true;
-            closePinModal(); playTone('ok');
-            if (pinState.onSuccess) pinState.onSuccess();
+          finishOk(id, 'ПИН-код сохранён локально (нет связи с облаком).', false);
+        } else if (pinState.mode === 'student-change') {
+          const id = pinState.studentId;
+          if (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === studentEmail(id)) {
+            try {
+              await fbAuth.currentUser.updatePassword(studentServerPass(entered));
+            } catch (e) {
+              if (e && e.code === 'auth/requires-recent-login') {
+                failPin('Для смены ПИН-кода выйди из профиля и войди заново.');
+                return;
+              }
+              if (e && e.code === 'auth/network-request-failed') {
+                failPin('Нет связи с сервером. Не удалось обновить ПИН-код.');
+                return;
+              }
+              console.warn('Update PIN error:', e && e.code);
+            }
+          } else if (fbAuth && authVerifiedStudents[id]) {
+            failPin('Сначала войди в свой аккаунт заново по текущему ПИН-коду.');
             return;
-          } catch (err) {
-            if (err && (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials')) {
-              showPinError('Неверный ПИН-код от этого аккаунта.');
+          }
+          finishOk(id, 'Новый ПИН-код сохранён!', true);
+        } else if (pinState.mode === 'student-verify') {
+          const id = pinState.studentId;
+          if (fbAuth) {
+            try {
+              await fbAuth.signInWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+              claimedStudents[id] = true;
+              authVerifiedStudents[id] = true;
+              await fetchStudentFromCloud(id);
+              finishOk(id, 'Вход выполнен! Прогресс синхронизирован.', true);
               return;
-            }
-            if (err && err.code === 'auth/user-not-found') {
-              // Account was only local before -> register it on Firebase now
-              try {
-                await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
-                claimedStudents[id] = true;
-                syncStudentToCloud(id);
-              } catch (e2) {}
-              closePinModal(); playTone('ok');
-              if (pinState.onSuccess) pinState.onSuccess();
+            } catch (err) {
+              if (err && err.code === 'auth/too-many-requests') {
+                failPin('Слишком много попыток. Подожди минуту и попробуй снова.');
+                return;
+              }
+              // Legacy fix: older versions wrote hasAccount:true without creating Firebase Auth user.
+              // With Email Enumeration Protection enabled, Firebase returns auth/invalid-credential
+              // instead of auth/user-not-found, so safely attempt creation if authVerified isn't set.
+              const maybeMissingUser = (err && err.code === 'auth/user-not-found') ||
+                (isCredError(err) && !authVerifiedStudents[id]);
+              if (maybeMissingUser) {
+                try {
+                  await fbAuth.createUserWithEmailAndPassword(studentEmail(id), studentServerPass(entered));
+                  claimedStudents[id] = true;
+                  authVerifiedStudents[id] = true;
+                  await fetchStudentFromCloud(id);
+                  finishOk(id, 'Аккаунт подключён к облаку! Добро пожаловать.', true);
+                  return;
+                } catch (e2) {
+                  if (e2 && e2.code === 'auth/email-already-in-use') {
+                    // User really DOES exist in Firebase Auth -> PIN was genuinely wrong.
+                    authVerifiedStudents[id] = true;
+                    failPin('Неверный ПИН-код от этого аккаунта.');
+                    return;
+                  }
+                  if (e2 && e2.code === 'auth/network-request-failed') {
+                    failPin('Нет связи с сервером. Проверь интернет и попробуй ещё раз.');
+                    return;
+                  }
+                  console.warn('Repair account error:', e2 && e2.code);
+                  failPin('Неверный ПИН-код или ошибка входа. Попробуй ещё раз.');
+                  return;
+                }
+              }
+              if (isCredError(err)) {
+                failPin('Неверный ПИН-код от этого аккаунта.');
+                return;
+              }
+              if (err && err.code === 'auth/network-request-failed') {
+                const st = getStudentStats(id);
+                if (st.pin && entered === st.pin) {
+                  finishOk(id, 'Вход выполнен офлайн.', false);
+                } else {
+                  failPin('Нет связи с сервером. Проверь интернет и попробуй ещё раз.');
+                }
+                return;
+              }
+              console.warn('Sign-in error:', err && err.code);
+              failPin('Не удалось войти в аккаунт. Проверь интернет и попробуй снова.');
               return;
             }
           }
+          const st = getStudentStats(id);
+          if (st.pin && entered === st.pin) {
+            finishOk(id, '', false);
+          } else {
+            failPin('Неверный ПИН-код. Попробуй ещё раз.');
+          }
         }
-        const st = getStudentStats(id);
-        if (entered === st.pin) {
-          closePinModal(); playTone('ok');
-          if (pinState.onSuccess) pinState.onSuccess();
-        } else {
-          showPinError('Неверный ПИН-код. Попробуй ещё раз.');
-        }
+      } finally {
+        pinState.submitting = false;
       }
     }
 
     function attemptSelectStudent(id, skipPin = false) {
       const s = getStudentById(id);
       const st = getStudentStats(id);
-      const isClaimed = !!claimedStudents[id];
+      const isClaimed = !!claimedStudents[id] || !!authVerifiedStudents[id];
       if (!skipPin && db.requirePin) {
         if (!st.pin && !isClaimed) {
           openPinModal({
@@ -3503,7 +3613,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span class="truncate text-sm font-extrabold text-slate-900 sm:text-base">${mainName}</span>
-                  ${(st.pin || claimedStudents[s.id]) && db.requirePin ? '<i data-lucide="lock" class="h-3 w-3 shrink-0 text-emerald-600"></i>' : ''}
+                  ${(st.pin || claimedStudents[s.id] || authVerifiedStudents[s.id]) && db.requirePin ? '<i data-lucide="lock" class="h-3 w-3 shrink-0 text-emerald-600"></i>' : ''}
                 </div>
                 ${patronymic ? `<div class="truncate text-[11px] font-medium text-slate-500">${patronymic}</div>` : ''}
                 <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
