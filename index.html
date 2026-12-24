@@ -2669,9 +2669,14 @@
     // STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'oge8l_class_trainer_v1';
+    function getTopicCompletionCoins(topicId, totalCount) {
+      const hard = ['part2', 'ege_plan', 'olymp'].includes(topicId);
+      return (hard || totalCount >= 20) ? 150 : 100;
+    }
+
     const emptyStudentStats = () => ({
       xp: 0, bestStreak: 0, totalAnswered: 0, totalCorrect: 0,
-      solvedIds: [], mistakeIds: [], updatedAt: null,
+      solvedIds: [], mistakeIds: [], completedTopics: [], updatedAt: null,
       pin: null, avatarEmoji: null, avatarPhoto: null, avatarColorIdx: null,
       dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
       coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null,
@@ -2791,6 +2796,10 @@
         wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
         activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
         coins: (cloudTs > localTs && typeof data.coins === 'number' && Number.isFinite(data.coins)) ? Math.max(0, data.coins) : safeNum(local.coins, 50),
+        completedTopics: Array.from(new Set([
+          ...(Array.isArray(local.completedTopics) ? local.completedTopics : []),
+          ...(Array.isArray(data.completedTopics) ? data.completedTopics : [])
+        ])),
         ownedItems: Array.from(new Set([
           ...(Array.isArray(local.ownedItems) ? local.ownedItems : []),
           ...(Array.isArray(data.ownedItems) ? data.ownedItems : [])
@@ -2839,6 +2848,7 @@
         wheelLastDate: st.wheelLastDate || null,
         activeTheme: st.activeTheme || 'classic',
         coins: typeof st.coins === 'number' ? st.coins : 50,
+        completedTopics: Array.isArray(st.completedTopics) ? st.completedTopics : [],
         ownedItems: Array.isArray(st.ownedItems) ? st.ownedItems : [],
         activeFrame: st.activeFrame || null,
         activeTitle: st.activeTitle || null,
@@ -4571,9 +4581,14 @@
               <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">${t.desc}</p>
             </div>
             <div class="mt-5">
-              <div class="mb-1.5 flex items-center justify-between text-xs font-semibold">
+              <div class="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold">
                 <span class="text-slate-500">Освоено ${solvedCount} из ${tTasks.length}</span>
                 <span class="${pct === 100 ? 'text-emerald-600' : 'text-indigo-600'}">${pct}%</span>
+              </div>
+              <div class="mb-2 flex items-center justify-between text-[11px] font-bold">
+                ${Array.isArray(stats.completedTopics) && stats.completedTopics.includes(t.id)
+                  ? `<span class="text-emerald-600">✅ Награда +${getTopicCompletionCoins(t.id, tTasks.length)} 🪙 получена</span>`
+                  : `<span class="text-amber-600">🎁 За весь блок: +${getTopicCompletionCoins(t.id, tTasks.length)} 🪙</span>`}
               </div>
               <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                 <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-500" style="width: ${pct}%"></div>
@@ -5261,6 +5276,25 @@
         }
         if (!String(task.id).startsWith('gen_') && !stats.solvedIds.includes(task.id)) stats.solvedIds.push(task.id);
         stats.mistakeIds = stats.mistakeIds.filter((id) => id !== task.id);
+        // Award one-time bonus coins when an entire topic block reaches 100%
+        if (!String(task.id).startsWith('gen_') && task.topic) {
+          if (!Array.isArray(stats.completedTopics)) stats.completedTopics = [];
+          const _topicTasks = getAllTasks().filter((q) => q.topic === task.topic);
+          if (_topicTasks.length > 0 && !stats.completedTopics.includes(task.topic)) {
+            const _allDone = _topicTasks.every((q) => stats.solvedIds.includes(q.id));
+            if (_allDone) {
+              stats.completedTopics.push(task.topic);
+              const _bonus = getTopicCompletionCoins(task.topic, _topicTasks.length);
+              stats.coins = (typeof stats.coins === 'number' ? stats.coins : 50) + _bonus;
+              const _tObj = TOPICS.find((t) => t.id === task.topic);
+              const _tTitle = _tObj ? _tObj.title : task.topic;
+              setTimeout(() => {
+                showToast(`🏆 Блок «${_tTitle}» пройден полностью! +${_bonus} 🪙`);
+                if (typeof window.mamaSay === 'function') window.mamaSay('ok', `Вот умница! Весь блок «${_tTitle}» закрыт на 100% — держи +${_bonus} 🪙!`);
+              }, 450);
+            }
+          }
+        }
         playTone('ok');
       } else {
         session.streak = 0;
