@@ -4554,6 +4554,21 @@
       { id: 'ti_lucky',  type: 'title', caseOnly: true, rarity: 'common', name: 'Везунчик 🍀', price: 0, desc: 'Подарок из сундука' },
       { id: 'bg_dragon', type: 'badge', caseOnly: true, rarity: 'mythic', name: 'Золотой дракон', icon: '🐲', price: 0 },
       { id: 'bg_unicorn',type: 'badge', caseOnly: true, rarity: 'rare',   name: 'Единорог математики', icon: '🦄', price: 0 },
+      { id: 'fr_aurora', type: 'frame', caseOnly: true, rarity: 'mythic', name: 'Северное сияние', price: 0, ringClass: 'ring-4 ring-emerald-400 outline outline-2 outline-offset-2 outline-fuchsia-400 shadow-lg shadow-emerald-400/70', preview: 'bg-gradient-to-br from-emerald-500 via-cyan-500 to-fuchsia-600 text-white ring-4 ring-emerald-400' },
+      { id: 'fr_cyber',  type: 'frame', caseOnly: true, rarity: 'rare',   name: 'Кибер-неон',      price: 0, ringClass: 'ring-4 ring-cyan-400 outline outline-2 outline-offset-1 outline-pink-500 shadow-lg shadow-cyan-400/70', preview: 'bg-slate-900 text-cyan-300 ring-4 ring-cyan-400' },
+      { id: 'ti_legend', type: 'title', caseOnly: true, rarity: 'mythic', name: 'Живая легенда 8 «Л» 👑', price: 0, desc: 'Мифический дроп из сундука!' },
+      { id: 'ti_ninja',  type: 'title', caseOnly: true, rarity: 'rare',   name: 'Ниндзя формул 🥷', price: 0, desc: 'Редкий титул из сундука' },
+      { id: 'ti_coffee', type: 'title', caseOnly: true, rarity: 'common', name: 'На кофеине и алгебре ☕', price: 0, desc: 'Забавный дроп из сундука' },
+      { id: 'bg_phoenix',type: 'badge', caseOnly: true, rarity: 'mythic', name: 'Феникс знаний', icon: '🔥', price: 0 },
+      { id: 'bg_rocket', type: 'badge', caseOnly: true, rarity: 'rare',   name: 'Ракета ОГЭ', icon: '🚀', price: 0 },
+      { id: 'ti_belly',     type: 'title', caseOnly: true, rarity: 'common', name: 'Мой животик хочет кушать 😋', price: 0, desc: 'Мемный статус из сундука' },
+      { id: 'ti_whatidid',  type: 'title', caseOnly: true, rarity: 'common', name: 'Да что я сделал 🤷', price: 0, desc: 'Мемный статус из сундука' },
+      { id: 'ti_silent',    type: 'title', caseOnly: true, rarity: 'common', name: 'Я молчала 🤫', price: 0, desc: 'Мемный статус из сундука' },
+      { id: 'ti_touchbook', type: 'title', caseOnly: true, rarity: 'rare',   name: 'У меня сенсорный учебник 📱', price: 0, desc: 'Редкий мемный статус из сундука' },
+      { id: 'ti_dvizhuha',  type: 'title', caseOnly: true, rarity: 'rare',   name: 'Движуха 🔥', price: 0, desc: 'Редкий мемный статус из сундука' },
+      { id: 'ti_morning',   type: 'title', caseOnly: true, rarity: 'mythic', name: 'Утренний расстрел ☕💥', price: 0, desc: 'Мифический статус 8 «Л»!' },
+      { id: 'ti_nonetu',    type: 'title', caseOnly: true, rarity: 'rare',   name: 'Нет слова «нету» ✍️', price: 0, desc: 'Редкий статус из сундука' },
+      { id: 'ti_rmtwo',     type: 'title', caseOnly: true, rarity: 'mythic', name: 'Уберите двойку 🙏', price: 0, desc: 'Мифический статус из сундука!' },
       // Эксклюзивные награды ТОЛЬКО за уровни (не продаются в магазине)
       { id: 'bg_lv5',  type: 'badge', levelOnly: true, rarity: 'rare',   name: 'Знаток 8 «Л»', icon: '💠', price: 0 },
       { id: 'fr_lv10', type: 'frame', levelOnly: true, rarity: 'rare',   name: 'Пламя 8 «Л»', price: 0, ringClass: 'ring-4 ring-orange-500 outline outline-2 outline-offset-1 outline-rose-500 shadow-lg shadow-orange-400/80', preview: 'bg-gradient-to-br from-orange-100 to-rose-100 ring-4 ring-orange-500' },
@@ -4586,21 +4601,40 @@
     const LOOT_TABLE = {
       mythic: [
         { kind: 'item', id: 'ti_mama', label: 'Титул: Любимчик Мамы Владимировны 💖' },
+        { kind: 'item', id: 'ti_legend', label: 'Титул: Живая легенда 8 «Л» 👑' },
         { kind: 'item', id: 'fr_galaxy', label: 'Рамка: Галактика 🌌' },
-        { kind: 'item', id: 'bg_dragon', label: 'Медаль: Золотой дракон 🐲' }
+        { kind: 'item', id: 'fr_aurora', label: 'Рамка: Северное сияние 🌈' },
+        { kind: 'item', id: 'bg_dragon', label: 'Медаль: Золотой дракон 🐲' },
+        { kind: 'item', id: 'bg_phoenix', label: 'Медаль: Феникс знаний 🔥' },
+        { kind: 'item', id: 'ti_morning', label: 'Титул: Утренний расстрел ☕💥' },
+        { kind: 'item', id: 'ti_rmtwo', label: 'Титул: Уберите двойку 🙏' },
+        { kind: 'jackpot', xp: 350, coins: 400, label: '💎 МЕГА-ДЖЕКПОТ: +350 XP и +400 🪙!' }
       ],
       rare: [
         { kind: 'item', id: 'ti_squad', label: 'Титул: Из отряда Мамы Владимировны ⚡' },
         { kind: 'item', id: 'ti_drop', label: 'Титул: Дроп с первого кейса 🎰' },
+        { kind: 'item', id: 'ti_ninja', label: 'Титул: Ниндзя формул 🥷' },
         { kind: 'item', id: 'fr_bolt', label: 'Рамка: Молния ⚡' },
+        { kind: 'item', id: 'fr_cyber', label: 'Рамка: Кибер-неон 💠' },
         { kind: 'item', id: 'bg_unicorn', label: 'Медаль: Единорог математики 🦄' },
-        { kind: 'xp', val: 200, label: '+200 XP мега-буст!' }
+        { kind: 'item', id: 'bg_rocket', label: 'Медаль: Ракета ОГЭ 🚀' },
+        { kind: 'item', id: 'ti_touchbook', label: 'Титул: У меня сенсорный учебник 📱' },
+        { kind: 'item', id: 'ti_dvizhuha', label: 'Титул: Движуха 🔥' },
+        { kind: 'item', id: 'ti_nonetu', label: 'Титул: Нет слова «нету» ✍️' },
+        { kind: 'xp', val: 200, label: '+200 XP мега-буст!' },
+        { kind: 'xpBoost', val: 45, label: '⚡ Буст ×2 XP на 45 минут!' },
+        { kind: 'coinBoost', val: 45, label: '🪙 Буст ×2 монетки на 45 минут!' }
       ],
       common: [
         { kind: 'item', id: 'ti_lucky', label: 'Титул: Везунчик 🍀' },
+        { kind: 'item', id: 'ti_coffee', label: 'Титул: На кофеине и алгебре ☕' },
+        { kind: 'item', id: 'ti_belly', label: 'Титул: Мой животик хочет кушать 😋' },
+        { kind: 'item', id: 'ti_whatidid', label: 'Титул: Да что я сделал 🤷' },
+        { kind: 'item', id: 'ti_silent', label: 'Титул: Я молчала 🤫' },
         { kind: 'xp', val: 100, label: '+100 XP бонус!' },
         { kind: 'freeze', val: 1, label: '+1 заморозка серии ❄️' },
-        { kind: 'coins', val: 250, label: 'Кешбэк +250 🪙!' }
+        { kind: 'coins', val: 250, label: 'Кешбэк +250 🪙!' },
+        { kind: 'xpBoost', val: 20, label: '⚡ Буст ×2 XP на 20 минут!' }
       ]
     };
     let caseOpening = false;
@@ -4665,6 +4699,18 @@
         } else if (drop.kind === 'coins') {
           cur.coins += drop.val;
           msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div>`;
+        } else if (drop.kind === 'xpBoost') {
+          const nowMs = Date.now();
+          cur.xpBoostUntil = Math.max(nowMs, parseBoostTs(cur.xpBoostUntil)) + drop.val * 60 * 1000;
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div><div class="mt-1 text-xs text-amber-200">Уже активен в шапке сайта!</div>`;
+        } else if (drop.kind === 'coinBoost') {
+          const nowMs = Date.now();
+          cur.coinBoostUntil = Math.max(nowMs, parseBoostTs(cur.coinBoostUntil)) + drop.val * 60 * 1000;
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div><div class="mt-1 text-xs text-emerald-200">Уже активен в шапке сайта!</div>`;
+        } else if (drop.kind === 'jackpot') {
+          cur.xp = (cur.xp || 0) + drop.xp;
+          cur.coins += drop.coins;
+          msgHtml = `${rarBadge}<div class="mt-1 text-base">${drop.label}</div>`;
         }
 
         cur.updatedAt = Date.now();
@@ -4679,6 +4725,7 @@
         }
 
         saveDB(); syncStudentToCloud(db.activeStudentId);
+        renderHeader();
         renderHome();
         playTone('ok');
         if (typeof confetti === 'function') {
@@ -4809,13 +4856,25 @@
               </button>
               <div class="mt-2 text-[11px] font-semibold text-fuchsia-200/80">Дубликат? Вернём +350 🪙 кешбэком!</div>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-2">
-              <div class="font-extrabold text-fuchsia-700">🌟 Мифическое (10%):</div>
-              <div class="text-slate-700">• Титул <b>«Любимчик Мамы Владимировны 💖»</b><br>• Рамка <b>«Галактика»</b><br>• Медаль <b>🐲 Золотой дракон</b></div>
-              <div class="font-extrabold text-sky-700 pt-1">⚡ Редкое (30%):</div>
-              <div class="text-slate-700">• Титулы <b>«Из отряда Мамы Владимировны ⚡»</b> и <b>«Дроп с первого кейса 🎰»</b><br>• Рамка <b>«Молния»</b>, медаль <b>🦄</b> или <b>+200 XP</b></div>
-              <div class="font-extrabold text-emerald-700 pt-1">🍀 Бонус (60%):</div>
-              <div class="text-slate-700">• Титул <b>«Везунчик 🍀»</b>, <b>+100 XP</b>, <b>+1 ❄️</b> или <b>+250 🪙</b></div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs space-y-2.5">
+              <div>
+                <div class="font-extrabold text-fuchsia-700">🌟 Мифическое (10%):</div>
+                <ul class="mt-0.5 space-y-0.5 text-slate-700">
+                  ${LOOT_TABLE.mythic.map((x) => `<li>• ${x.label}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <div class="font-extrabold text-sky-700">⚡ Редкое (30%):</div>
+                <ul class="mt-0.5 space-y-0.5 text-slate-700">
+                  ${LOOT_TABLE.rare.map((x) => `<li>• ${x.label}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <div class="font-extrabold text-emerald-700">🍀 Обычное / Бонус (60%):</div>
+                <ul class="mt-0.5 space-y-0.5 text-slate-700">
+                  ${LOOT_TABLE.common.map((x) => `<li>• ${x.label}</li>`).join('')}
+                </ul>
+              </div>
             </div>
           </div>`;
         const openBtn = $('btnOpenLootCase');
@@ -7897,14 +7956,18 @@
     $('btnStartDaily').addEventListener('click', () => startSession('daily'));
     $('btnTrainWeakest').addEventListener('click', () => { if (weakestTopicId) startSession('topic', weakestTopicId); });
     const WHEEL_PRIZES = [
-      { label: '+25 🪙',  type: 'coins',  val: 25,  color: '#f59e0b' },
-      { label: '+50 XP',  type: 'xp',     val: 50,  color: '#6366f1' },
-      { label: '+40 🪙',  type: 'coins',  val: 40,  color: '#ec4899' },
-      { label: '+1 ❄️',   type: 'freeze', val: 1,   color: '#0ea5e9' },
-      { label: '+75 XP',  type: 'xp',     val: 75,  color: '#8b5cf6' },
-      { label: '+60 🪙',  type: 'coins',  val: 60,  color: '#10b981' },
-      { label: '+100 🪙', type: 'coins',  val: 100, color: '#ef4444' },
-      { label: '+100 XP', type: 'xp',     val: 100, color: '#f97316' }
+      { label: '+25 🪙',    type: 'coins',     val: 25,  color: '#f59e0b' },
+      { label: '+50 XP',    type: 'xp',        val: 50,  color: '#6366f1' },
+      { label: '⚡×2 15м',  type: 'xpBoost',   val: 15,  color: '#d97706' },
+      { label: '+40 🪙',    type: 'coins',     val: 40,  color: '#ec4899' },
+      { label: '+1 ❄️',     type: 'freeze',    val: 1,   color: '#0ea5e9' },
+      { label: '+150 XP',   type: 'xp',        val: 150, color: '#7c3aed' },
+      { label: '+60 🪙',    type: 'coins',     val: 60,  color: '#10b981' },
+      { label: '🪙×2 15м',  type: 'coinBoost', val: 15,  color: '#059669' },
+      { label: '+100 🪙',   type: 'coins',     val: 100, color: '#ef4444' },
+      { label: '+75 XP',    type: 'xp',        val: 75,  color: '#8b5cf6' },
+      { label: '+200 🪙',   type: 'coins',     val: 200, color: '#dc2626' },
+      { label: '+100 XP',   type: 'xp',        val: 100, color: '#f97316' }
     ];
     let wheelAngle = 0;
     let wheelSpinning = false;
@@ -7919,11 +7982,11 @@
         const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
         const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
         const mid = (i * step + step / 2 - 90) * Math.PI / 180;
-        const tx = cx + 64 * Math.cos(mid), ty = cy + 64 * Math.sin(mid);
+        const tx = cx + 66 * Math.cos(mid), ty = cy + 66 * Math.sin(mid);
         const rot = i * step + step / 2;
         return `
-          <path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${p.color}" stroke="#ffffff" stroke-width="2" />
-          <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot}, ${tx.toFixed(2)}, ${ty.toFixed(2)})">${p.label}</text>`;
+          <path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${p.color}" stroke="#ffffff" stroke-width="1.8" />
+          <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="#ffffff" font-size="9" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot}, ${tx.toFixed(2)}, ${ty.toFixed(2)})">${p.label}</text>`;
       }).join('');
       return `<svg viewBox="0 0 200 200" class="h-full w-full">${paths}</svg>`;
     }
@@ -7981,6 +8044,8 @@
         if (prize.type === 'coins') cur.coins = (typeof cur.coins === 'number' ? cur.coins : 50) + prize.val;
         else if (prize.type === 'xp') cur.xp = (cur.xp || 0) + prize.val;
         else if (prize.type === 'freeze') cur.freezeCount = Math.min(5, (typeof cur.freezeCount === 'number' ? cur.freezeCount : 1) + prize.val);
+        else if (prize.type === 'xpBoost') cur.xpBoostUntil = Math.max(Date.now(), parseBoostTs(cur.xpBoostUntil)) + prize.val * 60 * 1000;
+        else if (prize.type === 'coinBoost') cur.coinBoostUntil = Math.max(Date.now(), parseBoostTs(cur.coinBoostUntil)) + prize.val * 60 * 1000;
         cur.updatedAt = Date.now();
 
         const newLv = getLevelInfo(cur.xp || 0);
@@ -7997,6 +8062,7 @@
         }
 
         saveDB(); syncStudentToCloud(db.activeStudentId);
+        renderHeader();
         renderHome();
         playTone('ok');
         if (typeof confetti === 'function') confetti({ particleCount: 75, spread: 65, origin: { y: 0.55 } });
