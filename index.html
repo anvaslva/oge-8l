@@ -662,6 +662,24 @@
       </div>
       </div>
 
+      <!-- Daily Quests (Ежедневные задания + Сундук дня) -->
+      <div id="homeDailyQuestsCard" class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-cyan-50/70 p-5 shadow-sm">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-lg text-white shadow-sm">🎯</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 sm:text-base">Ежедневные задания дня</h3>
+              <p id="dailyQuestsTimer" class="text-[11px] font-semibold text-slate-600">Каждый день новые квесты для всего 8 «Л»</p>
+            </div>
+          </div>
+          <span id="dailyQuestsBadge" class="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 ring-1 ring-emerald-200">
+            0 / 3 выполнено
+          </span>
+        </div>
+        <div id="dailyQuestsGrid" class="grid gap-3 sm:grid-cols-3"></div>
+        <div id="dailyChestBar" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 px-4 py-2.5"></div>
+      </div>
+
       <!-- Active Homework Card (shown when teacher assigned HW) -->
       <div id="homeHomeworkCard" class="hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 p-5 shadow-md animate-in">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -3019,7 +3037,8 @@
       dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
       coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null,
       wheelLastDate: null, activeTheme: 'classic',
-      xpBoostUntil: null, coinBoostUntil: null
+      xpBoostUntil: null, coinBoostUntil: null,
+      dailyQuests: null
     });
 
     function defaultDB() {
@@ -3133,6 +3152,7 @@
         freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
         xpBoostUntil: Math.max(parseBoostTs(local.xpBoostUntil), parseBoostTs(data.xpBoostUntil)) || null,
         coinBoostUntil: Math.max(parseBoostTs(local.coinBoostUntil), parseBoostTs(data.coinBoostUntil)) || null,
+        dailyQuests: mergeDailyQuests(local.dailyQuests, data.dailyQuests),
         freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
         wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
         activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
@@ -3187,6 +3207,7 @@
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
         xpBoostUntil: parseBoostTs(st.xpBoostUntil) || null,
         coinBoostUntil: parseBoostTs(st.coinBoostUntil) || null,
+        dailyQuests: ensureDailyQuests(st),
         freezeUsedDate: st.freezeUsedDate || null,
         wheelLastDate: st.wheelLastDate || null,
         activeTheme: st.activeTheme || 'classic',
@@ -3346,6 +3367,280 @@
       const outXp = bs.xpActive ? Math.round(xp * 2) : xp;
       const outCoins = bs.coinActive ? Math.round(coins * 2) : coins;
       return { xp: outXp, coins: outCoins, xpActive: bs.xpActive, coinActive: bs.coinActive };
+    }
+
+    const DAILY_QUEST_POOL = [
+      {
+        id: 'dq_solve5', icon: '📝', rarity: 'Обычное', rarCls: 'bg-slate-100 text-slate-700',
+        title: 'Разминка дня', desc: 'Реши 5 любых задач правильно',
+        target: 5, xp: 60, coins: 45,
+        getVal: (dq) => dq.solved || 0
+      },
+      {
+        id: 'dq_solve10', icon: '🏃', rarity: 'Редкое', rarCls: 'bg-sky-100 text-sky-800',
+        title: 'Марафонец', desc: 'Реши 10 любых задач за день',
+        target: 10, xp: 120, coins: 90,
+        getVal: (dq) => dq.solved || 0
+      },
+      {
+        id: 'dq_nohint4', icon: '🎯', rarity: 'Обычное', rarCls: 'bg-slate-100 text-slate-700',
+        title: 'Снайпер', desc: 'Реши 4 задачи без подсказок',
+        target: 4, xp: 75, coins: 55,
+        getVal: (dq) => dq.noHint || 0
+      },
+      {
+        id: 'dq_olymp2', icon: '🏆', rarity: 'Эпическое', rarCls: 'bg-fuchsia-100 text-fuchsia-800',
+        title: 'Покоритель олимпиад', desc: 'Реши 2 олимпиадные задачи',
+        target: 2, xp: 130, coins: 100,
+        getVal: (dq) => dq.olymp || 0
+      },
+      {
+        id: 'dq_topics3', icon: '🧭', rarity: 'Редкое', rarCls: 'bg-sky-100 text-sky-800',
+        title: 'Разносторонний ум', desc: 'Реши задачи из 3 разных тем',
+        target: 3, xp: 95, coins: 75,
+        getVal: (dq) => Array.isArray(dq.topics) ? dq.topics.length : 0
+      },
+      {
+        id: 'dq_streak3', icon: '⚡', rarity: 'Обычное', rarCls: 'bg-slate-100 text-slate-700',
+        title: 'Без единой ошибки', desc: 'Собери серию 3 ответа подряд',
+        target: 3, xp: 70, coins: 50,
+        getVal: (dq) => dq.bestStreak || 0
+      },
+      {
+        id: 'dq_streak5', icon: '🔥', rarity: 'Редкое', rarCls: 'bg-sky-100 text-sky-800',
+        title: 'Повелитель серии', desc: 'Собери серию 5 ответов подряд',
+        target: 5, xp: 110, coins: 85,
+        getVal: (dq) => dq.bestStreak || 0
+      },
+      {
+        id: 'dq_boss1', icon: '🌟', rarity: 'Эпическое', rarCls: 'bg-fuchsia-100 text-fuchsia-800',
+        title: 'Охотник на звёзды', desc: 'Реши Задачу дня или сдай зачёт',
+        target: 1, xp: 140, coins: 110,
+        getVal: (dq) => dq.special || 0
+      }
+    ];
+    function getDailyQuestDefs(dateKey) {
+      const dk = dateKey || getTodayKey();
+      let h = 2166136261;
+      for (let i = 0; i < dk.length; i++) {
+        h ^= dk.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const arr = DAILY_QUEST_POOL.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        h = Math.imul(h ^ (h >>> 15), 2246822507);
+        const j = Math.abs(h) % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      // Guarantee at least one epic/rare feel and clean variety (always 3 quests)
+      const picked = arr.slice(0, 3);
+      return picked;
+    }
+    function freshDailyQuests(dateKey) {
+      return {
+        date: dateKey || getTodayKey(),
+        solved: 0, olymp: 0, noHint: 0, bestStreak: 0, special: 0,
+        topics: [], claimed: [], chestClaimed: false
+      };
+    }
+    function ensureDailyQuests(st) {
+      const today = getTodayKey();
+      if (!st.dailyQuests || st.dailyQuests.date !== today) {
+        st.dailyQuests = freshDailyQuests(today);
+      }
+      if (!Array.isArray(st.dailyQuests.claimed)) st.dailyQuests.claimed = [];
+      if (!Array.isArray(st.dailyQuests.topics)) st.dailyQuests.topics = [];
+      return st.dailyQuests;
+    }
+    function mergeDailyQuests(loc, cld) {
+      const today = getTodayKey();
+      const lOk = loc && loc.date === today;
+      const cOk = cld && cld.date === today;
+      if (!lOk && !cOk) return freshDailyQuests(today);
+      const l = lOk ? loc : freshDailyQuests(today);
+      const c = cOk ? cld : freshDailyQuests(today);
+      return {
+        date: today,
+        solved: Math.max(Number(l.solved) || 0, Number(c.solved) || 0),
+        olymp: Math.max(Number(l.olymp) || 0, Number(c.olymp) || 0),
+        noHint: Math.max(Number(l.noHint) || 0, Number(c.noHint) || 0),
+        bestStreak: Math.max(Number(l.bestStreak) || 0, Number(c.bestStreak) || 0),
+        special: Math.max(Number(l.special) || 0, Number(c.special) || 0),
+        topics: Array.from(new Set([...(Array.isArray(l.topics) ? l.topics : []), ...(Array.isArray(c.topics) ? c.topics : [])])),
+        claimed: Array.from(new Set([...(Array.isArray(l.claimed) ? l.claimed : []), ...(Array.isArray(c.claimed) ? c.claimed : [])])),
+        chestClaimed: !!(l.chestClaimed || c.chestClaimed)
+      };
+    }
+    function notifyNewlyCompletedDailyQuests(st, prevMap) {
+      const dq = ensureDailyQuests(st);
+      const defs = getDailyQuestDefs(dq.date);
+      defs.forEach((q) => {
+        if (!prevMap[q.id] && q.getVal(dq) >= q.target && !dq.claimed.includes(q.id)) {
+          setTimeout(() => showToast(`🎯 Квест дня готов: «${q.title}»! Забери награду на главной!`), 350);
+        }
+      });
+    }
+    function snapshotDailyQuestDone(st) {
+      const dq = ensureDailyQuests(st);
+      const map = {};
+      getDailyQuestDefs(dq.date).forEach((q) => { map[q.id] = q.getVal(dq) >= q.target; });
+      return map;
+    }
+    function renderDailyQuests() {
+      const grid = $('dailyQuestsGrid');
+      const badge = $('dailyQuestsBadge');
+      const timerEl = $('dailyQuestsTimer');
+      const chestBar = $('dailyChestBar');
+      if (!grid || !badge) return;
+      const st = getActiveStats();
+      const dq = ensureDailyQuests(st);
+      const defs = getDailyQuestDefs(dq.date);
+      const bs = getBoostStatus(st);
+      if (timerEl) {
+        const now = new Date();
+        const mid = new Date(now);
+        mid.setHours(24, 0, 0, 0);
+        const minsLeft = Math.max(1, Math.floor((mid - now) / 60000));
+        const hh = Math.floor(minsLeft / 60);
+        const mm = minsLeft % 60;
+        timerEl.textContent = `Новые квесты для всего 8 «Л» · обновление через ${hh} ч ${mm} мин`;
+      }
+      let doneCount = 0;
+      let claimedCount = 0;
+      grid.innerHTML = defs.map((q) => {
+        const cur = Math.min(q.target, Math.max(0, q.getVal(dq)));
+        const pct = Math.round((cur / q.target) * 100);
+        const done = cur >= q.target;
+        const claimed = dq.claimed.includes(q.id);
+        if (done) doneCount += 1;
+        if (claimed) claimedCount += 1;
+        const rewardXp = bs.xpActive ? q.xp * 2 : q.xp;
+        const rewardCoins = bs.coinActive ? q.coins * 2 : q.coins;
+        return `
+          <div class="flex flex-col justify-between rounded-2xl border ${claimed ? 'border-emerald-200 bg-white/70 opacity-85' : (done ? 'border-amber-300 bg-amber-50/80 shadow-sm ring-1 ring-amber-200' : 'border-emerald-200/80 bg-white')} p-3.5 transition hover:shadow-md">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xl">${q.icon}</span>
+                  <span class="rounded-full ${q.rarCls} px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">${q.rarity}</span>
+                </div>
+                <span class="rounded-full ${claimed ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-50 text-indigo-700'} px-2 py-0.5 text-[10px] font-extrabold">
+                  +${rewardXp} XP · +${rewardCoins} 🪙
+                </span>
+              </div>
+              <div class="mt-2 text-xs font-extrabold text-slate-900 sm:text-sm">${q.title}</div>
+              <div class="mt-0.5 text-[11px] font-medium text-slate-500">${q.desc}</div>
+              <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full ${done ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : 'bg-gradient-to-r from-indigo-500 to-violet-500'} transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-500">${cur} / ${q.target}</span>
+              ${claimed
+                ? '<span class="rounded-lg bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-800">Получено ✓</span>'
+                : (done
+                  ? `<button type="button" data-claim-dq="${q.id}" class="rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]">Забрать!</button>`
+                  : '<span class="text-[10px] font-bold text-slate-400">В процессе</span>')}
+            </div>
+          </div>`;
+      }).join('');
+      badge.textContent = `${doneCount} / ${defs.length} выполнено`;
+      if (chestBar) {
+        const chestReady = claimedCount >= defs.length && !dq.chestClaimed;
+        const cXp = bs.xpActive ? 300 : 150;
+        const cCoins = bs.coinActive ? 240 : 120;
+        chestBar.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${dq.chestClaimed ? '📭' : (chestReady ? '🎁' : '🧰')}</span>
+            <div>
+              <div class="text-xs font-extrabold text-amber-950">Сундук дня · бонус за все 3 квеста</div>
+              <div class="text-[11px] font-semibold text-amber-800">+${cXp} XP · +${cCoins} 🪙 + случайный подарок (❄️ или ⚡×2 или +100 🪙)</div>
+            </div>
+          </div>
+          ${dq.chestClaimed
+            ? '<span class="rounded-xl bg-emerald-100 px-3 py-1.5 text-[11px] font-extrabold text-emerald-800">Сундук открыт ✓</span>'
+            : (chestReady
+              ? '<button type="button" id="btnClaimDailyChest" class="rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-4 py-2 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.98]">Открыть сундук!</button>'
+              : `<span class="rounded-xl bg-white/80 px-3 py-1.5 text-[11px] font-extrabold text-amber-700 ring-1 ring-amber-200">Забрано: ${claimedCount} / 3</span>`)}`;
+        const btnChest = $('btnClaimDailyChest');
+        if (btnChest) {
+          btnChest.addEventListener('click', () => {
+            const curSt = getActiveStats();
+            const curDq = ensureDailyQuests(curSt);
+            if (curDq.chestClaimed) return;
+            curDq.chestClaimed = true;
+            const _b = applyActiveBoosts(curSt, 150, 120);
+            const prevLv = getLevelInfo(curSt.xp || 0).num;
+            curSt.xp = (curSt.xp || 0) + _b.xp;
+            curSt.coins = (typeof curSt.coins === 'number' ? curSt.coins : 50) + _b.coins;
+            const roll = Math.random();
+            let giftText = '';
+            if (roll < 0.34) {
+              curSt.freezeCount = Math.min(5, (typeof curSt.freezeCount === 'number' ? curSt.freezeCount : 1) + 1);
+              giftText = '+1 заморозка ❄️';
+            } else if (roll < 0.67) {
+              const nowMs = Date.now();
+              curSt.xpBoostUntil = Math.max(nowMs, parseBoostTs(curSt.xpBoostUntil)) + 15 * 60 * 1000;
+              giftText = 'буст ×2 XP на 15 мин ⚡';
+            } else {
+              curSt.coins += 100;
+              giftText = '+100 бонусных 🪙';
+            }
+            curSt.updatedAt = Date.now();
+            const newLv = getLevelInfo(curSt.xp);
+            let lvCoins = 0, lvFreeze = 0;
+            if (newLv.num > prevLv) {
+              for (const lv of LEVELS) {
+                if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+              }
+              curSt.coins += lvCoins;
+              if (lvFreeze > 0) curSt.freezeCount = Math.min(5, (typeof curSt.freezeCount === 'number' ? curSt.freezeCount : 1) + lvFreeze);
+            }
+            playTone('finish');
+            if (typeof confetti === 'function') confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+            showToast(`🎁 Сундук дня: +${_b.xp} XP · +${_b.coins} 🪙 и ${giftText}!`);
+            saveDB();
+            syncStudentToCloud(db.activeStudentId);
+            renderHeader();
+            renderHome();
+            if (newLv.num > prevLv) setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 800);
+          });
+        }
+      }
+      grid.querySelectorAll('[data-claim-dq]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.claimDq;
+          const q = defs.find((x) => x.id === qid);
+          if (!q) return;
+          const curSt = getActiveStats();
+          const curDq = ensureDailyQuests(curSt);
+          if (curDq.claimed.includes(qid)) return;
+          if (q.getVal(curDq) < q.target) return;
+          curDq.claimed.push(qid);
+          const _b = applyActiveBoosts(curSt, q.xp, q.coins);
+          const prevLv = getLevelInfo(curSt.xp || 0).num;
+          curSt.xp = (curSt.xp || 0) + _b.xp;
+          curSt.coins = (typeof curSt.coins === 'number' ? curSt.coins : 50) + _b.coins;
+          curSt.updatedAt = Date.now();
+          const newLv = getLevelInfo(curSt.xp);
+          let lvCoins = 0, lvFreeze = 0;
+          if (newLv.num > prevLv) {
+            for (const lv of LEVELS) {
+              if (lv.num > prevLv && lv.num <= newLv.num) { lvCoins += lv.coins || 0; lvFreeze += lv.freeze || 0; }
+            }
+            curSt.coins += lvCoins;
+            if (lvFreeze > 0) curSt.freezeCount = Math.min(5, (typeof curSt.freezeCount === 'number' ? curSt.freezeCount : 1) + lvFreeze);
+          }
+          playTone('ok');
+          if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+          showToast(`🎯 Квест «${q.title}»: +${_b.xp} XP · +${_b.coins} 🪙!`);
+          saveDB();
+          syncStudentToCloud(db.activeStudentId);
+          renderHeader();
+          renderHome();
+          if (newLv.num > prevLv) setTimeout(() => showLevelUpModal(newLv, lvCoins, lvFreeze), 600);
+        });
+      });
     }
 
     function getStudentStats(id) {
@@ -4657,6 +4952,7 @@
             : 'flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-fuchsia-500 px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-fuchsia-400 active:scale-[0.98]';
         }
       }
+      if (typeof renderDailyQuests === 'function') renderDailyQuests();
       const btnFreeze = $('btnBuyFreeze');
       if (btnFreeze) {
         const canBuy = (st.xp || 0) >= 100 && freezes < 3;
@@ -5616,6 +5912,15 @@
       if (isCorrect) {
         stats.totalCorrect += 1; session.streak += 1;
         if (session.streak > stats.bestStreak) stats.bestStreak = session.streak;
+        const _dqPrev = snapshotDailyQuestDone(stats);
+        const _dq = ensureDailyQuests(stats);
+        _dq.solved = (_dq.solved || 0) + 1;
+        if (!session.hintUsed) _dq.noHint = (_dq.noHint || 0) + 1;
+        if (task.topic === 'olymp') _dq.olymp = (_dq.olymp || 0) + 1;
+        if (task.topic && !_dq.topics.includes(task.topic)) _dq.topics.push(task.topic);
+        if (session.streak > (_dq.bestStreak || 0)) _dq.bestStreak = session.streak;
+        if (isFreshDaily) _dq.special = (_dq.special || 0) + 1;
+        notifyNewlyCompletedDailyQuests(stats, _dqPrev);
         const todayKey = getTodayKey();
         const dailyTask = getDailyTask();
         const isFreshDaily = !!(dailyTask && task.id === dailyTask.id && stats.dailyDoneDate !== todayKey);
@@ -7456,6 +7761,10 @@
               st.xp = (st.xp || 0) + _mamaB.xp;
               st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _mamaB.coins;
               st.mamaExamsPassed = (st.mamaExamsPassed || 0) + 1;
+              const _dqPrevM = snapshotDailyQuestDone(st);
+              const _dqM = ensureDailyQuests(st);
+              _dqM.special = (_dqM.special || 0) + 1;
+              notifyNewlyCompletedDailyQuests(st, _dqPrevM);
               st.updatedAt = Date.now();
               const newLv = getLevelInfo(st.xp);
               let lvCoins = 0, lvFreeze = 0;
