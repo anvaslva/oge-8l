@@ -2812,6 +2812,8 @@
         lastActiveDate: data.lastActiveDate !== undefined ? data.lastActiveDate : local.lastActiveDate,
         dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
         freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
+        xpBoostUntil: Math.max(safeNum(local.xpBoostUntil, 0), safeNum(data.xpBoostUntil, 0)) || null,
+        coinBoostUntil: Math.max(safeNum(local.coinBoostUntil, 0), safeNum(data.coinBoostUntil, 0)) || null,
         freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
         wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
         activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
@@ -2864,6 +2866,8 @@
         lastActiveDate: st.lastActiveDate || null,
         dailyDoneDate: st.dailyDoneDate || null,
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
+        xpBoostUntil: Number.isFinite(Number(st.xpBoostUntil)) ? Number(st.xpBoostUntil) : null,
+        coinBoostUntil: Number.isFinite(Number(st.coinBoostUntil)) ? Number(st.coinBoostUntil) : null,
         freezeUsedDate: st.freezeUsedDate || null,
         wheelLastDate: st.wheelLastDate || null,
         activeTheme: st.activeTheme || 'classic',
@@ -3177,6 +3181,20 @@
       const m = $('levelsModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
+    function syncAllUnlockedLevelGifts(st) {
+      if (!st) return [];
+      const curLvNum = getLevelInfo(st.xp || 0).num;
+      if (!Array.isArray(st.ownedItems)) st.ownedItems = ['th_classic'];
+      const added = [];
+      for (const lv of LEVELS) {
+        if (lv.num <= curLvNum && lv.giftId && !st.ownedItems.includes(lv.giftId)) {
+          st.ownedItems.push(lv.giftId);
+          added.push(lv.giftName || 'подарок за уровень');
+        }
+      }
+      return added;
+    }
+
     function grantLevelGifts(st, lv) {
       const extras = [];
       if (!st || !lv) return extras;
@@ -3203,6 +3221,8 @@
       if (db.activeStudentId) {
         const st = getActiveStats();
         const extras = grantLevelGifts(st, lv);
+        const missed = syncAllUnlockedLevelGifts(st);
+        missed.forEach((m) => { if (!extras.includes(m)) extras.push(m); });
         if (extras.length) {
           extras.forEach((e) => parts.push(e));
           st.updatedAt = Date.now();
@@ -4037,6 +4057,13 @@
 
     function renderShop() {
       const st = getActiveStats();
+      const _retroGifts = syncAllUnlockedLevelGifts(st);
+      if (_retroGifts.length && db.activeStudentId) {
+        st.updatedAt = Date.now();
+        saveDB();
+        syncStudentToCloud(db.activeStudentId);
+        showToast(`🎁 Выданы награды за уровень: ${_retroGifts.join(', ')}`);
+      }
       const coins = typeof st.coins === 'number' ? st.coins : 50;
       const owned = Array.isArray(st.ownedItems) ? st.ownedItems : [];
       $('shopCoinBalance').textContent = `${coins} 🪙`;
@@ -4110,7 +4137,7 @@
               showToast(`❄️ Заморозка куплена! Теперь у тебя ${st.freezeCount} шт.`);
             }
             playTone('ok');
-            stats.updatedAt = Date.now(); saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); renderShop();
+            st.updatedAt = Date.now(); saveDB(); syncStudentToCloud(db.activeStudentId); renderHeader(); renderHome(); renderShop();
           });
         });
         return;
@@ -4577,6 +4604,12 @@
       renderHomeHomeworkCard(stats);
       renderHomeWeeklyPrize();
       renderHomeExamsCard();
+      const _homeRetroGifts = syncAllUnlockedLevelGifts(stats);
+      if (_homeRetroGifts.length && db.activeStudentId) {
+        stats.updatedAt = Date.now();
+        saveDB();
+        syncStudentToCloud(db.activeStudentId);
+      }
       renderAchievements(stats);
       renderGapMap(stats);
       const mCount = stats.mistakeIds.length;
