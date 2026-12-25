@@ -1826,7 +1826,7 @@
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <div class="flex gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+      <div class="flex flex-wrap gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5">
         <button type="button" data-shoptab="frame" class="shop-tab rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition">Рамки</button>
         <button type="button" data-shoptab="title" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Титулы</button>
         <button type="button" data-shoptab="badge" class="shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">Медали</button>
@@ -1836,7 +1836,7 @@
       </div>
       <div id="shopGrid" class="grid flex-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2"></div>
       <div class="border-t border-slate-100 bg-slate-50 px-5 py-3 text-center text-[11px] font-semibold text-slate-500">
-        Зарабатывай 🪙 за каждую решённую задачу: 10 (обычная), 20 (Часть 2 / ЕГЭ), 30 (Олимпиада) и ×2 за Задачу дня!
+        Зарабатывай 🪙 за каждую задачу: 10 (обычная), 20 (Часть 2 / ЕГЭ), 30 (Олимпиада), ×2 за Задачу дня и +100/+150 за весь блок!
       </div>
     </div>
   </div>
@@ -4043,8 +4043,8 @@
 
       document.querySelectorAll('.shop-tab').forEach((btn) => {
         btn.className = btn.dataset.shoptab === shopTab
-          ? 'shop-tab rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition'
-          : 'shop-tab rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100';
+          ? 'shop-tab shrink-0 whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white transition'
+          : 'shop-tab shrink-0 whitespace-nowrap rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100';
       });
 
       const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : (shopTab === 'badge' ? st.activeBadge : (st.activeTheme ? 'th_' + st.activeTheme : 'th_classic')));
