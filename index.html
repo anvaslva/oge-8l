@@ -460,6 +460,8 @@
           <span class="hidden md:inline">Учитель</span>
         </button>
 
+        <div id="hdrBoostBadges" class="hidden items-center gap-1"></div>
+
         <div id="cloudStatusBadge" class="hidden items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-200 sm:flex" title="Статус облачной синхронизации Firebase">
           <span id="cloudDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
           <span id="cloudText">Локально</span>
@@ -3016,7 +3018,8 @@
       pin: null, avatarEmoji: null, avatarPhoto: null, avatarColorIdx: null,
       dayStreak: 0, lastActiveDate: null, dailyDoneDate: null, freezeCount: 1, freezeUsedDate: null,
       coins: 50, ownedItems: [], activeFrame: null, activeTitle: null, activeBadge: null,
-      wheelLastDate: null, activeTheme: 'classic'
+      wheelLastDate: null, activeTheme: 'classic',
+      xpBoostUntil: null, coinBoostUntil: null
     });
 
     function defaultDB() {
@@ -3128,8 +3131,8 @@
         lastActiveDate: data.lastActiveDate !== undefined ? data.lastActiveDate : local.lastActiveDate,
         dailyDoneDate: data.dailyDoneDate !== undefined ? data.dailyDoneDate : local.dailyDoneDate,
         freezeCount: typeof data.freezeCount === 'number' ? data.freezeCount : local.freezeCount,
-        xpBoostUntil: Math.max(safeNum(local.xpBoostUntil, 0), safeNum(data.xpBoostUntil, 0)) || null,
-        coinBoostUntil: Math.max(safeNum(local.coinBoostUntil, 0), safeNum(data.coinBoostUntil, 0)) || null,
+        xpBoostUntil: Math.max(parseBoostTs(local.xpBoostUntil), parseBoostTs(data.xpBoostUntil)) || null,
+        coinBoostUntil: Math.max(parseBoostTs(local.coinBoostUntil), parseBoostTs(data.coinBoostUntil)) || null,
         freezeUsedDate: data.freezeUsedDate !== undefined ? data.freezeUsedDate : local.freezeUsedDate,
         wheelLastDate: data.wheelLastDate !== undefined ? data.wheelLastDate : local.wheelLastDate,
         activeTheme: data.activeTheme !== undefined ? data.activeTheme : local.activeTheme,
@@ -3182,8 +3185,8 @@
         lastActiveDate: st.lastActiveDate || null,
         dailyDoneDate: st.dailyDoneDate || null,
         freezeCount: typeof st.freezeCount === 'number' ? st.freezeCount : 1,
-        xpBoostUntil: Number.isFinite(Number(st.xpBoostUntil)) ? Number(st.xpBoostUntil) : null,
-        coinBoostUntil: Number.isFinite(Number(st.coinBoostUntil)) ? Number(st.coinBoostUntil) : null,
+        xpBoostUntil: parseBoostTs(st.xpBoostUntil) || null,
+        coinBoostUntil: parseBoostTs(st.coinBoostUntil) || null,
         freezeUsedDate: st.freezeUsedDate || null,
         wheelLastDate: st.wheelLastDate || null,
         activeTheme: st.activeTheme || 'classic',
@@ -3320,6 +3323,31 @@
       const idx = STUDENTS.findIndex((s) => s.id === id);
       return idx >= 0 ? idx : 0;
     }
+    function parseBoostTs(v) {
+      if (v === null || v === undefined || v === '') return 0;
+      const n = Number(v);
+      return (Number.isFinite(n) && n > 0) ? n : 0;
+    }
+    function getBoostStatus(st) {
+      const now = Date.now();
+      const xpUntil = st ? parseBoostTs(st.xpBoostUntil) : 0;
+      const coinUntil = st ? parseBoostTs(st.coinBoostUntil) : 0;
+      const xpActive = xpUntil > now;
+      const coinActive = coinUntil > now;
+      return {
+        xpActive,
+        coinActive,
+        xpLeftMin: xpActive ? Math.ceil((xpUntil - now) / 60000) : 0,
+        coinLeftMin: coinActive ? Math.ceil((coinUntil - now) / 60000) : 0
+      };
+    }
+    function applyActiveBoosts(st, xp, coins) {
+      const bs = getBoostStatus(st);
+      const outXp = bs.xpActive ? Math.round(xp * 2) : xp;
+      const outCoins = bs.coinActive ? Math.round(coins * 2) : coins;
+      return { xp: outXp, coins: outCoins, xpActive: bs.xpActive, coinActive: bs.coinActive };
+    }
+
     function getStudentStats(id) {
       if (!db.students[id]) db.students[id] = emptyStudentStats();
       return { ...emptyStudentStats(), ...db.students[id] };
@@ -3961,7 +3989,19 @@
         const totalBank = getAllTasks().length;
         const solvedCnt = Array.isArray(st.solvedIds) ? st.solvedIds.length : 0;
         if ($('hdrSolvedCount')) $('hdrSolvedCount').textContent = `${solvedCnt} / ${totalBank}`;
+        const _hb = $('hdrBoostBadges');
+        if (_hb) {
+          const _bs = getBoostStatus(st);
+          const _pills = [];
+          if (_bs.xpActive) _pills.push(`<span class="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300" title="Активен буст ×2 XP">⚡×2 ${ _bs.xpLeftMin }м</span>`);
+          if (_bs.coinActive) _pills.push(`<span class="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900 ring-1 ring-emerald-300" title="Активен буст ×2 монетки">🪙×2 ${ _bs.coinLeftMin }м</span>`);
+          _hb.innerHTML = _pills.join('');
+          _hb.classList.toggle('hidden', _pills.length === 0);
+          _hb.classList.toggle('flex', _pills.length > 0);
+        }
       } else {
+        const _hb = $('hdrBoostBadges');
+        if (_hb) { _hb.innerHTML = ''; _hb.classList.add('hidden'); _hb.classList.remove('flex'); }
         wrap.className = 'flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-extrabold text-white ring-2 ring-white shadow-sm';
         wrap.textContent = '8Л';
         $('hdrStudentName').textContent = 'Выбрать';
@@ -4392,9 +4432,9 @@
 
       const activeId = shopTab === 'frame' ? st.activeFrame : (shopTab === 'title' ? st.activeTitle : (shopTab === 'badge' ? st.activeBadge : (st.activeTheme ? 'th_' + st.activeTheme : 'th_classic')));
       if (shopTab === 'boost') {
-        const now = Date.now();
-        const xpLeftMin = st.xpBoostUntil && st.xpBoostUntil > now ? Math.ceil((st.xpBoostUntil - now) / 60000) : 0;
-        const coinLeftMin = st.coinBoostUntil && st.coinBoostUntil > now ? Math.ceil((st.coinBoostUntil - now) / 60000) : 0;
+        const _bsShop = getBoostStatus(st);
+        const xpLeftMin = _bsShop.xpLeftMin;
+        const coinLeftMin = _bsShop.coinLeftMin;
         const freezes = typeof st.freezeCount === 'number' ? st.freezeCount : 1;
         const boosts = [
           {
@@ -4443,10 +4483,10 @@
             st.updatedAt = Date.now();
             const nowMs = Date.now();
             if (bid === 'boost_xp2') {
-              st.xpBoostUntil = Math.max(nowMs, st.xpBoostUntil || 0) + 30 * 60 * 1000;
+              st.xpBoostUntil = Math.max(nowMs, parseBoostTs(st.xpBoostUntil)) + 30 * 60 * 1000;
               showToast('⚡ Буст ×2 XP активирован на 30 минут!');
             } else if (bid === 'boost_coin2') {
-              st.coinBoostUntil = Math.max(nowMs, st.coinBoostUntil || 0) + 30 * 60 * 1000;
+              st.coinBoostUntil = Math.max(nowMs, parseBoostTs(st.coinBoostUntil)) + 30 * 60 * 1000;
               showToast('🪙 Буст ×2 монетки активирован на 30 минут!');
             } else if (bid === 'boost_freeze') {
               st.freezeCount = Math.min(5, (typeof st.freezeCount === 'number' ? st.freezeCount : 1) + 1);
@@ -5622,15 +5662,16 @@
         else if (streakToast) setTimeout(() => showToast(streakToast), 200);
         let baseCoins = task.topic === 'olymp' ? 30 : ((task.isPart2 || task.topic === 'ege_plan') ? 20 : 10);
         if (isFreshDaily) baseCoins *= 2;
-        const _nowBoost = Date.now();
-        const _xpBoostActive = !!(stats.xpBoostUntil && stats.xpBoostUntil > _nowBoost);
-        const _coinBoostActive = !!(stats.coinBoostUntil && stats.coinBoostUntil > _nowBoost);
-        if (_xpBoostActive) {
-          gainedXP *= 2;
-          session.lastRepeatTag = session.lastRepeatTag ? `${session.lastRepeatTag}, ×2 буст` : '×2 буст';
-        }
         let gainedCoins = baseCoins + (session.streak >= 3 ? 5 : 0);
-        if (_coinBoostActive) gainedCoins *= 2;
+        const _boosted = applyActiveBoosts(stats, gainedXP, gainedCoins);
+        gainedXP = _boosted.xp;
+        gainedCoins = _boosted.coins;
+        if (_boosted.xpActive) {
+          session.lastRepeatTag = session.lastRepeatTag ? `${session.lastRepeatTag}, ×2 XP буст` : '×2 XP буст';
+        }
+        if (_boosted.coinActive) {
+          session.lastRepeatTag = session.lastRepeatTag ? `${session.lastRepeatTag}, ×2 🪙 буст` : '×2 🪙 буст';
+        }
         const prevLvNum = getLevelInfo(stats.xp || 0).num;
         stats.coins = (typeof stats.coins === 'number' ? stats.coins : 50) + gainedCoins;
         session.lastGainedCoins = gainedCoins;
@@ -6065,8 +6106,9 @@
         duelState.rewarded = true;
         const st = getActiveStats();
         const prevLv = getLevelInfo(st.xp || 0).num;
-        st.xp = (st.xp || 0) + xpBonus;
-        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + coinBonus;
+        const _dBoost = applyActiveBoosts(st, xpBonus, coinBonus);
+        st.xp = (st.xp || 0) + _dBoost.xp;
+        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _dBoost.coins;
         st.updatedAt = Date.now();
         const newLv = getLevelInfo(st.xp);
         let lvCoins = 0, lvFreeze = 0;
@@ -6623,8 +6665,9 @@
         if (!db.activeStudentId) return;
         const st = getActiveStats();
         const prevLv = getLevelInfo(st.xp || 0).num;
-        st.xp = (st.xp || 0) + xp;
-        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + coins;
+        const _mgBoost = applyActiveBoosts(st, xp, coins);
+        st.xp = (st.xp || 0) + _mgBoost.xp;
+        st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _mgBoost.coins;
         if (typeof extraUpdate === 'function') extraUpdate(st);
         st.updatedAt = Date.now();
         const newLv = getLevelInfo(st.xp);
@@ -6926,8 +6969,9 @@
                 if (!Array.isArray(st.mckoSolved)) st.mckoSolved = [];
                 st.mckoSolved.push(id);
                 const prevLv = getLevelInfo(st.xp || 0).num;
-                st.xp = (st.xp || 0) + 20;
-                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 15;
+                const _mckoB = applyActiveBoosts(st, 20, 15);
+                st.xp = (st.xp || 0) + _mckoB.xp;
+                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _mckoB.coins;
                 st.updatedAt = Date.now();
                 const newLv = getLevelInfo(st.xp);
                 let lvCoins = 0, lvFreeze = 0;
@@ -7157,8 +7201,9 @@
                 if (!Array.isArray(st.eduSolved)) st.eduSolved = [];
                 st.eduSolved.push(id);
                 const prevLv = getLevelInfo(st.xp || 0).num;
-                st.xp = (st.xp || 0) + 15;
-                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 10;
+                const _eduB = applyActiveBoosts(st, 15, 10);
+                st.xp = (st.xp || 0) + _eduB.xp;
+                st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _eduB.coins;
                 st.updatedAt = Date.now();
                 const newLv = getLevelInfo(st.xp);
                 let lvCoins = 0, lvFreeze = 0;
@@ -7407,8 +7452,9 @@
             if (db.activeStudentId) {
               const st = getActiveStats();
               const prevLv = getLevelInfo(st.xp || 0).num;
-              st.xp = (st.xp || 0) + 100;
-              st.coins = (typeof st.coins === 'number' ? st.coins : 50) + 80;
+              const _mamaB = applyActiveBoosts(st, 100, 80);
+              st.xp = (st.xp || 0) + _mamaB.xp;
+              st.coins = (typeof st.coins === 'number' ? st.coins : 50) + _mamaB.coins;
               st.mamaExamsPassed = (st.mamaExamsPassed || 0) + 1;
               st.updatedAt = Date.now();
               const newLv = getLevelInfo(st.xp);
