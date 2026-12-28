@@ -517,6 +517,103 @@
       padding: 0.1em 0.28em 0;
     }
 
+  
+    /* === Персональные новогодние открытки === */
+    #nyGreetingModal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+    }
+    #nyGreetingModal.ny-open { display: flex; }
+    .ny-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      background: linear-gradient(160deg, #fffdf9 0%, #fef2f2 48%, #ecfdf5 100%);
+      border: 2px solid rgba(220, 38, 38, 0.25);
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.42);
+      animation: nyCardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes nyCardPop {
+      from { opacity: 0; transform: scale(0.9) translateY(14px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ny-card-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(185, 28, 28, 0.2);
+      background: rgba(255, 255, 255, 0.85);
+      color: #7f1d1d;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ny-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #991b1b;
+      background: rgba(254, 226, 226, 0.9);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      margin-bottom: 12px;
+    }
+    .ny-card-emoji { font-size: 46px; line-height: 1.1; margin-bottom: 8px; }
+    .ny-card-title { font-size: 22px; font-weight: 900; color: #7f1d1d; margin: 0 0 10px; line-height: 1.25; }
+    .ny-card-text { font-size: 15px; line-height: 1.55; color: #1e293b; font-weight: 600; margin: 0 0 12px; white-space: pre-line; }
+    .ny-card-wish {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #065f46;
+      font-weight: 700;
+      background: rgba(209, 250, 229, 0.6);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin: 0 0 18px;
+    }
+    .ny-card-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -8px rgba(185, 28, 28, 0.55);
+      transition: transform 0.12s ease;
+    }
+    .ny-card-btn:hover { transform: translateY(-1px); }
+    .ny-card-open-btn {
+      border: 1px solid rgba(5, 150, 105, 0.35);
+      background: rgba(236, 253, 245, 0.95);
+      color: #065f46;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .ny-card-open-btn:hover { background: #d1fae5; }
+
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -4942,6 +5039,7 @@
     function enterStudentProfile(id) {
       db.activeStudentId = id;
       saveDB();
+      if (typeof window.openNyGreeting === 'function') { setTimeout(() => window.openNyGreeting(id, false), 300); }
       $('rouletteBanner').classList.add('hidden');
       $('rouletteBanner').classList.remove('flex');
       renderHome();
@@ -9167,7 +9265,7 @@
         const banner = document.createElement('div');
         banner.id = 'nyHolidayBanner';
         banner.className = 'ny-banner';
-        banner.innerHTML = '<span>🎄 С Новым годом, 8 «Л»! Новогоднее оформление активно до 14 января ✨</span><button id="nySnowToggle" type="button" class="ny-toggle-btn"></button>';
+        banner.innerHTML = '<span>🎄 С Новым годом, 8 «Л»! Новогоднее оформление активно до 14 января ✨</span><span style="display:inline-flex;gap:6px;flex-wrap:wrap;"><button id="nyOpenCardBtn" type="button" class="ny-card-open-btn">🎁 Моя открытка</button><button id="nySnowToggle" type="button" class="ny-toggle-btn"></button></span>';
         mainEl.parentNode.insertBefore(banner, mainEl);
       }
 
@@ -9205,6 +9303,108 @@
         });
       }
       syncSnow();
+    })();
+
+  
+    // === СЛОВАРЬ ПЕРСОНАЛЬНЫХ НОВОГОДНИХ ПОЗДРАВЛЕНИЙ (s01–s30) ===
+    // Замени title / text / wish / emoji для любого ученика — открытка обновится автоматически!
+    const NEW_YEAR_GREETINGS = {
+      s01: {"emoji": "🍕", "title": "С Новым годом, Борис!", "text": "Борис, спасибо за твое огромное сердце, эмпатию и умение так вовремя поддержать — ту самую пиццу, когда я расстроилась, я точно не забуду! Ты очень искренний, эмоциональный и безумно смешно шутишь.", "wish": "Пусть в новом году вокруг будет столько же тепла, сколько ты даришь другим, и побольше поводов для радости! ✨"}, // Балаян Борис Гарегинович
+      s02: {"emoji": "💄", "title": "С Новым годом, Женя!", "text": "Женя, у тебя невероятный вкус: ты всегда красиво красишься, модно одеваешься и очень мило рисуешь! И главное правило нового года — не слушай Екатерину Викторовну, ты супер!", "wish": "Пусть вдохновение не заканчивается, рисунки радуют, а каждый день приносит уверенность в себе! ✨"}, // Герасимова Евгения Андреевна
+      s03: {"emoji": "⭐", "title": "С Новым годом, Артём!", "text": "Желаю в новом году уверенно двигаться к своим целям, смело браться за любые задачи и чаще улыбаться.", "wish": "Больше крутых идей, энергии и побед в 8 «Л»! 🚀"}, // Гилемханов Артём Айратович
+      s04: {"emoji": "🤝", "title": "С Новым годом, Руслан!", "text": "Руслан, ты очень умный, харизматичный, настоящий дипломат и смешно шутишь — с тобой никогда не скучно! Правда, в новом году давай чуть-чуть поменьше крепких словечек, окей? 😉", "wish": "Пусть твой талант договариваться и чувство юмора открывают любые двери! 🔥"}, // Дей Руслан Артёмович
+      s05: {"emoji": "🎨", "title": "С Новым годом, Ярослав!", "text": "Ярослав, ты очень разносторонний и творческий человек — в тебе куча потенциала! Очень надеюсь, что в новом году ты всё-таки подружишься с дисциплиной и перестанешь лениться.", "wish": "Пусть креативность и энергия превращаются в крутые результаты и пятёрки! ✨"}, // Дей Ярослав Артёмович
+      s06: {"emoji": "🎬", "title": "С Новым годом, Елизавета!", "text": "Лиза, ты очень милая, скромная и невероятно приятная в общении, а твои прикольные липсинги — отдельный вид искусства!", "wish": "Пусть новый год будет таким же светлым и добрым, как ты, и подарит море классных моментов! 🎀"}, // Дубовицкая Елизавета Дмитриевна
+      s07: {"emoji": "⚽", "title": "С Новым годом, Леонид!", "text": "Лёня, ты умный и целеустремлённый спортсмен-футболист — держать такой настрой круто! Но домашку в новом году всё-таки придётся делать. 😉", "wish": "И главное новогоднее желание: пусть животик хочет кушать только на переменах, а не на уроках! 🍕⚽"}, // Кабак Леонид Владимирович
+      s08: {"emoji": "🌟", "title": "С Новым годом, Татьяна!", "text": "Таня, ты невероятно умная, целеустремлённая отличница, при этом разносторонняя, весёлая, ответственная и инициативная — на таких, как ты, держится весь класс!", "wish": "Пусть все твои проекты и цели сбываются легко, а сил и улыбок хватает на всё! 👑"}, // Кожененкова Татьяна Анатольевна
+      s09: {"emoji": "🏃", "title": "С Новым годом, Максим!", "text": "Максим, ты почти каждый день на тренировках, успеваешь заниматься разными видами спорта, круто шутишь и до последнего борешься за каждую оценку — настоящий боец!", "wish": "Пусть спортивный характер помогает и в учёбе, и побед будет ещё больше! 🏆"}, // Колясте Максим Игоревич
+      s10: {"emoji": "🌸", "title": "С Новым годом, Алёна!", "text": "Алёна, спасибо за твою доброту и ответственность — с тобой всегда спокойно и приятно работать.", "wish": "Пусть новый год принесёт тепло, радостные события и побольше поводов для улыбки! ✨"}, // Коровкина Алёна Дмитриевна
+      s11: {"emoji": "🎨", "title": "С Новым годом, Арина!", "text": "Арина, ты очень красиво рисуешь и заряжаешь всех вокруг своей весёлой энергией!", "wish": "Пусть новый год подарит море вдохновения, ярких красок и счастливых дней! 💫"}, // Коровкина Арина Дмитриевна
+      s12: {"emoji": "⚽", "title": "С Новым годом, Кимик!", "text": "Кимик, ты настоящий бомбардир на поле и главный источник смеха в классе! В новом году желаю побольше голов — и поменьше коронного «а чё я сделал».", "wish": "И пожалуйста, в 2027-м не качайся на стуле! 😄🏆"}, // Манасян Кимик Варданович
+      s13: {"emoji": "🌍", "title": "С Новым годом, Владислав!", "text": "Влад, ты очень умный и эрудированный — все задачи по математике тебе по плечу, а за спиной уже столько разных стран!", "wish": "Пусть в новом году будет ещё больше путешествий, открытий и ярких побед! 🧠✈️"}, // Мухортов Владислав
+      s14: {"emoji": "😄", "title": "С Новым годом, Артём!", "text": "Артём, ты очень умный, эрудированный и с отличным чувством юмора — с тобой любой урок становится интереснее.", "wish": "Только одно новогоднее пожелание: не надо стрелять в учителей стилусом! 🎯😂"}, // Нестайко Артём Сергеевич
+      s15: {"emoji": "🦊", "title": "С Новым годом, Виктория!", "text": "Вика, ты спортсменка, красавица, немного хитрая — в этом весь твой шарм! И круто, что рядом с тобой такая классная лучшая подруга, как Арина.", "wish": "Пусть новый год будет полон побед, смеха и самых тёплых моментов вдвоём и со всем классом! ✨"}, // Пасечник Виктория Андреевна
+      s16: {"emoji": "🎧", "title": "С Новым годом, Мария!", "text": "Маша, ты очень красиво красишься, удивительно романтичная, грамотно и красиво строишь свою речь — а ещё у тебя потрясающий музыкальный вкус!", "wish": "Пусть новый год звучит как твой любимый плейлист и дарит только красивые эмоции! 💫"}, // Погуца Мария
+      s17: {"emoji": "🇦🇹", "title": "С Новым годом, Ксения!", "text": "Ксения, ты умница и красавица! Изучать немецкий язык и мечтать об учёбе в Австрии — это очень крутая и достойная цель.", "wish": "Frohes neues Jahr! Пусть каждая ступенька уверенно ведёт тебя к твоей мечте! ✨"}, // Путова Ксения Степановна
+      s18: {"emoji": "⚽", "title": "С Новым годом, Тимофей!", "text": "Тимофей, ты отличник, спортсмен-футболист, очень интересный, разносторонний и смешной. Особенно восхищает, как ты стараешься разобраться во всём новом и непонятном!", "wish": "Пусть любознательность и упорство принесут тебе кучу побед и на поле, и в учёбе! 🏆"}, // Радионов Тимофей Андреевич
+      s19: {"emoji": "♟️", "title": "С Новым годом, Ваша Светлость Тимур!", "text": "Тимур, ты профессионально играешь в шахматы и блестяще разбираешься в математике! Пусть этот год принесёт яркие партии, тепло для тебя и твоего младшего братика (ему большой привет!) и самые добрые воспоминания из Краснодара.", "wish": "Шах и мат всем сложным задачам — только побед, Россия в сердце и удачи во всём! ♟️✨"}, // Рамазанов Тимур Арсланович
+      s20: {"emoji": "🎭", "title": "С Новым годом, Дмитрий!", "text": "Дима, ты настоящий креативщик и оптимист — придумать 1000 отговорок на ходу умеет не каждый! И очень здорово, что ты умеешь искренне радоваться своим достижениям.", "wish": "Пусть в новом году будет больше реальных побед, чем отговорок! 😄🚀"}, // Скляр Дмитрий Максимович
+      s21: {"emoji": "🐾", "title": "С Новым годом, Борис!", "text": "Борис, желание поступить на ветеринара и помогать животным — это очень доброе и благородное дело!", "wish": "Пусть новый год приблизит тебя к этой мечте, а учёба даётся легко и с интересом! 🐶🐱✨"}, // Слюсарь Борис Станиславович
+      s22: {"emoji": "🐱", "title": "С Новым годом, Екатерина!", "text": "Катя, у тебя самые милые рисунки котиков, ты очень умная, уверенно решаешь задания второй части ОГЭ, играешь на гитаре и учишь английский язык — просто комбо талантов!", "wish": "Пусть в новом году музыка, рисование и математика приносят только кайф и пятёрки! 🎸✨"}, // Строева Екатерина Ефимовна
+      s23: {"emoji": "🥊", "title": "С Новым годом, Фёдор!", "text": "Фёдор, ты главный весёлый хулиган класса с безграничной фантазией! Кикбоксинг и вайбкодинг — мощное сочетание. Давай только в новом году чуть фильтровать крепкие выражения на уроках 😉", "wish": "Пусть твои проекты компилируются без багов, а энергия бьёт только в цель! 💻🔥"}, // Субботин Фёдор Иванович
+      s24: {"emoji": "☕", "title": "С Новым годом, Илья!", "text": "Илья, в тебе сразу ум, харизма и чувство юмора — прям как кофе 3 в 1! Бодришь и поднимаешь настроение всему классу. И прости за снежок в лоб! ❄️😄", "wish": "Пусть новый год будет таким же ярким, бодрым и успешным! ⚡✨"}, // Терляков Илья Олегович
+      s25: {"emoji": "⚽", "title": "С Новым годом, Тимур!", "text": "Тимур, ты спортсмен-футболист, умничка, при этом очень добрый, отзывчивый и ответственный человек — редкое и крутое сочетание!", "wish": "Пусть в новом году тебя ждут громкие победы на поле и только приятные события! 🏆"}, // Урюмцев Тимур Максимович
+      s26: {"emoji": "🩺", "title": "С Новым годом, Оксана!", "text": "Оксана, ты красавица и умница, у тебя отличная мечта — поступить в медицинский, а твои красивые липсинги всегда поднимают настроение!", "wish": "Пусть путь к мечте будет лёгким, а в новом году тебя окружает море тепла и улыбок! ✨"}, // Ушакова Оксана Денисовна
+      s27: {"emoji": "👑", "title": "С Новым годом, Пётр!", "text": "Пётр, ты самый ответственный, отзывчивый, интересный, уникальный, активный, добрый отличник и настоящий дипломат. Такие ученики появляются раз в 100 лет!", "wish": "Береги этот свет в себе — пусть новый год откроет перед тобой самые большие возможности! 🌟"}, // Фирсов Петр Николаевич
+      s28: {"emoji": "💃", "title": "С Новым годом, Анна!", "text": "Аня, ты красавица с потрясающими кудряшками, отлично танцуешь, круто шутишь и мечтаешь стать хореографом! Не слушай Екатерину Викторовну — и береги ваш легендарный один мозг на двоих с Оксаной! 😂", "wish": "Пусть новый год подарит яркие танцы, уверенность и исполнение самой главной мечты! ✨"}, // Харитонович Анна Сергеевна
+      s29: {"emoji": "⚽", "title": "С Новым годом, Артём!", "text": "Артём, ты отличный спортсмен и футболист, при этом очень скромный и ответственный — на тебя всегда можно положиться.", "wish": "Пусть новый год принесёт ещё больше красивых голов, побед и хорошего настроения! 🏆"}, // Шостак Артём
+      s30: {"emoji": "💰", "title": "С Новым годом, Карина Дмитриевна!", "text": "Пусть зарплата будет мильон, а уроков — как можно меньше и только с хорошими детьми! Пусть Новый год принесёт побольше денег и добрых событий.", "wish": "И пусть он окончательно избавит от мужиков-идиотов — только достойные люди рядом, спокойствие и счастье! 🎄💎✨"} // Карина Дмитриевна
+    };
+
+    (function initNewYearGreetings() {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const isNewYearSeason = (month === 12) || (month === 1 && day <= 14);
+      if (!isNewYearSeason) return;
+
+      const todayKey = `${now.getFullYear()}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+      let modal = document.getElementById('nyGreetingModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'nyGreetingModal';
+        modal.innerHTML = `
+          <div class="ny-card" role="dialog" aria-modal="true" aria-labelledby="nyCardTitle">
+            <button id="nyCardClose" type="button" class="ny-card-close" aria-label="Закрыть">✕</button>
+            <div class="ny-card-badge">🎄 Новогодняя открытка 8 «Л» · до 14 января</div>
+            <div id="nyCardEmoji" class="ny-card-emoji">🎄</div>
+            <h3 id="nyCardTitle" class="ny-card-title">С Новым годом!</h3>
+            <p id="nyCardText" class="ny-card-text"></p>
+            <div id="nyCardWish" class="ny-card-wish"></div>
+            <button id="nyCardOk" type="button" class="ny-card-btn">Спасибо, поехали решать! ✨</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      const closeModal = () => modal.classList.remove('ny-open');
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById('nyCardClose').addEventListener('click', closeModal);
+      document.getElementById('nyCardOk').addEventListener('click', closeModal);
+
+      window.openNyGreeting = function(studentId, force) {
+        const sid = studentId || (typeof db !== 'undefined' && db.activeStudentId);
+        if (!sid) return;
+        const g = NEW_YEAR_GREETINGS[sid];
+        if (!g) return;
+        const seenKey = `oge8l_ny_greet_${sid}_${todayKey}`;
+        if (!force && localStorage.getItem(seenKey) === '1') return;
+
+        document.getElementById('nyCardEmoji').textContent = g.emoji || '🎄';
+        document.getElementById('nyCardTitle').textContent = g.title || 'С Новым годом!';
+        document.getElementById('nyCardText').textContent = g.text || '';
+        const wishEl = document.getElementById('nyCardWish');
+        if (g.wish) { wishEl.textContent = g.wish; wishEl.style.display = 'block'; }
+        else { wishEl.style.display = 'none'; }
+
+        modal.classList.add('ny-open');
+        localStorage.setItem(seenKey, '1');
+      };
+
+      const openBtn = document.getElementById('nyOpenCardBtn');
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          const sid = (typeof db !== 'undefined' && db.activeStudentId) ? db.activeStudentId : null;
+          if (sid) window.openNyGreeting(sid, true);
+          else alert('Сначала выбери своё имя, чтобы открыть личную новогоднюю открытку!');
+        });
+      }
+
+      // Show once per day on initial load if student is already logged in
+      if (typeof db !== 'undefined' && db.activeStudentId) {
+        setTimeout(() => window.openNyGreeting(db.activeStudentId, false), 450);
+      }
     })();
 
   </script>
